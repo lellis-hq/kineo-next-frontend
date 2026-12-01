@@ -147,7 +147,10 @@ export function unwrapCollection<T, TMeta = ApiPaginated<T>["meta"]>(
   }
   if (raw && typeof raw === "object" && "data" in raw && "meta" in raw) {
     const envelope = raw as { data: T[]; meta: TMeta };
-    return { kind: "envelope", rows: envelope.data ?? [], meta: envelope.meta };
+    // A null or object `data` is contract drift, not an empty collection.
+    if (Array.isArray(envelope.data)) {
+      return { kind: "envelope", rows: envelope.data, meta: envelope.meta };
+    }
   }
   return { kind: "unknown", rows: [] };
 }

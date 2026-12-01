@@ -1,15 +1,30 @@
 import type { NextRequest } from "next/server";
 import { GeoUnavailableError } from "@/lib/geo/fetch";
 import { normalizeSearchText } from "@/lib/geo/normalize";
+import { allowGeoRequest, geoRequestKey } from "@/lib/geo/rate-limit";
 import { searchPlaces } from "@/lib/geo/suggest";
 
 const CACHE = "public, max-age=86400, stale-while-revalidate=604800";
+
+const TOO_MANY = Response.json(
+  { error: "Trop de recherches, réessayez dans une minute" },
+  {
+    status: 429,
+    headers: { "Cache-Control": "no-store", "Retry-After": "60" },
+  },
+);
 
 /**
  * Same-origin endpoint for the location combobox. Public geo APIs are called
  * from here (frontend repo), never from the Nest backend.
  */
 export async function GET(request: NextRequest) {
+  // Throttled before anything else: the upstream's terms let it block this
+  // deployment's IP, so abuse here is not just this reader's problem.
+  if (!allowGeoRequest(geoRequestKey(request.headers.get("x-forwarded-for")))) {
+    return TOO_MANY;
+  }
+
   const query = (request.nextUrl.searchParams.get("q") ?? "").trim();
   if (normalizeSearchText(query).length < 2) {
     return Response.json(
