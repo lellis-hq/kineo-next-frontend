@@ -7,7 +7,10 @@ import {
   VerifyEmailView,
 } from "@/components/templates/verify-email-view";
 import { checkAlreadyVerified, verifyEmail } from "@/lib/auth-client";
-import { mapVerificationError } from "@/lib/auth-errors";
+import {
+  AUTH_UNREACHABLE_MESSAGE,
+  mapVerificationError,
+} from "@/lib/auth-errors";
 import { useResendVerification } from "@/lib/hooks/use-resend-verification";
 import { safeInternalPath } from "@/lib/safe-redirect";
 import { isAddressChangeFlow } from "@/lib/verification-flow";
@@ -57,7 +60,8 @@ export function VerifyEmailContainer() {
         return;
       }
 
-      if (await checkAlreadyVerified(token)) {
+      const alreadyVerified = await checkAlreadyVerified(token);
+      if (alreadyVerified === true) {
         if (!cancelled) {
           setStage("success");
         }
@@ -69,7 +73,13 @@ export function VerifyEmailContainer() {
       }
 
       setStage("error");
-      setError(mapVerificationError(failure));
+      // An answer that could not be had is an outage, not a failed token: the
+      // verification error's wording would blame the link for a dead network.
+      setError(
+        alreadyVerified === "unknown"
+          ? AUTH_UNREACHABLE_MESSAGE
+          : mapVerificationError(failure),
+      );
     })();
 
     return () => {

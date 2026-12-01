@@ -25,20 +25,29 @@ export const {
   getSession,
 } = authClient;
 
-export async function checkAlreadyVerified(token: string): Promise<boolean> {
+/**
+ * Whether the token's address is already verified. `"unknown"` means the
+ * answer could not be had (outage, network cut) — a fact to report, not a
+ * "no" to present as the account's state.
+ */
+export type AlreadyVerified = boolean | "unknown";
+
+export async function checkAlreadyVerified(
+  token: string,
+): Promise<AlreadyVerified> {
   try {
     const response = await fetch(
       `/api/auth/check-email-verification?token=${encodeURIComponent(token)}`,
     );
 
     if (!response.ok) {
-      return false;
+      return "unknown";
     }
 
     const data = (await response.json()) as { verified?: boolean };
 
     return data.verified === true;
   } catch {
-    return false;
+    return "unknown";
   }
 }
