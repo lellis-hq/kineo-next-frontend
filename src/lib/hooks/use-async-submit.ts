@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 /**
  * The pending flag and error sentence of one async submit. `toMessage` returns
@@ -10,8 +10,14 @@ import { useState } from "react";
 export function useAsyncSubmit(toMessage: (err: unknown) => string | null) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  // The ref, not the state: `pending` renders late, so two clicks inside one
+  // frame would both read `false` and both submit.
+  const running = useRef(false);
 
   async function run(work: () => Promise<unknown>): Promise<boolean> {
+    if (running.current) return false;
+    running.current = true;
+
     setError("");
     setPending(true);
     try {
@@ -22,6 +28,7 @@ export function useAsyncSubmit(toMessage: (err: unknown) => string | null) {
       if (message) setError(message);
       return false;
     } finally {
+      running.current = false;
       setPending(false);
     }
   }
