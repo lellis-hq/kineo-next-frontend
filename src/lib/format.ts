@@ -1,5 +1,14 @@
 /** Shared French formatting helpers, free of React/Next imports. */
 
+/**
+ * The display time zone, pinned because the app renders everywhere: without
+ * it, the server (UTC in a container) and the browser (the reader's zone)
+ * disagree on the same instant — different times at the hour boundary, and a
+ * different calendar day for instants near midnight. Every reader is in
+ * France, so one zone is both correct and hydration-safe.
+ */
+const DISPLAY_TIME_ZONE = "Europe/Paris";
+
 export function plural(count: number, suffix = "s"): string {
   return count > 1 ? suffix : "";
 }
@@ -11,22 +20,43 @@ export function percentOf(part: number, total: number, clamp = false): number {
   return clamp ? Math.min(100, percent) : percent;
 }
 
+/** The calendar month the reader sees, in the display zone. */
+function zonedMonthYear(date: Date): { year: number; month: number } {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: DISPLAY_TIME_ZONE,
+    year: "numeric",
+    month: "numeric",
+  }).formatToParts(date);
+  const read = (type: Intl.DateTimeFormatPartTypes): number =>
+    Number(parts.find((part) => part.type === type)?.value);
+  return { year: read("year"), month: read("month") };
+}
+
 export function formatDateRange(start: string, end: string): string {
   const s = new Date(start);
   const e = new Date(end);
-  const sameMonth =
-    s.getMonth() === e.getMonth() && s.getFullYear() === e.getFullYear();
+  const sPart = zonedMonthYear(s);
+  const ePart = zonedMonthYear(e);
+  const sameMonth = sPart.month === ePart.month && sPart.year === ePart.year;
 
   if (sameMonth) {
-    const startDay = s.toLocaleDateString("fr-FR", { day: "numeric" });
+    const startDay = s.toLocaleDateString("fr-FR", {
+      day: "numeric",
+      timeZone: DISPLAY_TIME_ZONE,
+    });
     const endDate = e.toLocaleDateString("fr-FR", {
       day: "numeric",
       month: "short",
+      timeZone: DISPLAY_TIME_ZONE,
     });
     return `Du ${startDay} au ${endDate}`;
   }
 
-  const opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
+  const opts: Intl.DateTimeFormatOptions = {
+    day: "numeric",
+    month: "short",
+    timeZone: DISPLAY_TIME_ZONE,
+  };
   return `Du ${s.toLocaleDateString("fr-FR", opts)} au ${e.toLocaleDateString(
     "fr-FR",
     opts,
@@ -68,6 +98,7 @@ export function formatDayMonth(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString("fr-FR", {
     day: "numeric",
     month: "short",
+    timeZone: DISPLAY_TIME_ZONE,
   });
 }
 
@@ -94,6 +125,7 @@ export function formatDate(dateStr: string): string {
     day: "numeric",
     month: "short",
     year: "numeric",
+    timeZone: DISPLAY_TIME_ZONE,
   });
 }
 
@@ -102,6 +134,7 @@ export function formatDateTime(dateStr: string): string {
   const time = new Date(dateStr).toLocaleTimeString("fr-FR", {
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: DISPLAY_TIME_ZONE,
   });
   return `${formatDate(dateStr)} à ${time}`;
 }
