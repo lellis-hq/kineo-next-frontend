@@ -2,10 +2,8 @@ import { useState } from "react";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { Pagination } from "@/components/molecules/pagination";
 import { Panel } from "@/components/molecules/panel";
-import {
-  type ReceivedApplicationActions,
-  ReceivedApplicationCard,
-} from "@/components/molecules/received-application-card";
+import type { ReceivedApplicationCallbacks } from "@/components/molecules/received-application-actions";
+import { ReceivedApplicationCard } from "@/components/molecules/received-application-card";
 import { SegmentedControl } from "@/components/molecules/segmented-control";
 import { ReceivedApplicationsTable } from "@/components/organisms/received-applications-table";
 import { isAwaitingDecision } from "@/lib/applications";
@@ -27,7 +25,7 @@ interface ReceivedApplicationsPanelProps {
   onPrefetchPage?: (page: number) => void;
   loading: boolean;
   /** The decision callbacks, bound per application by the caller. */
-  actions: (application: ReceivedApplication) => ReceivedApplicationActions;
+  actions: (application: ReceivedApplication) => ReceivedApplicationCallbacks;
 }
 
 /** Who to show first: the first candidate still waiting on a decision. */

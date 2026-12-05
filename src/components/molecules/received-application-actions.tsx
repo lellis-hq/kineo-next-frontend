@@ -22,13 +22,18 @@ import { applicationDecisionErrorMessage } from "@/lib/listings";
  */
 type DecisionStage = "idle" | "reject" | "confirm";
 
-export interface ReceivedApplicationActionsProps {
-  application: ReceivedApplication;
+/** The decision callbacks one candidate's card needs. */
+export interface ReceivedApplicationCallbacks {
   onShortlist: () => Promise<void>;
   onAccept: () => Promise<void>;
   onReject: (reason: string | undefined) => Promise<void>;
   /** Mark-as-read, offered only on a candidate nobody has opened yet. */
   onMarkViewed: () => Promise<void>;
+}
+
+export interface ReceivedApplicationActionsProps
+  extends ReceivedApplicationCallbacks {
+  application: ReceivedApplication;
 }
 
 export function ReceivedApplicationActions({

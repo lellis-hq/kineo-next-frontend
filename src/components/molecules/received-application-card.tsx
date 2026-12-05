@@ -3,7 +3,10 @@ import { Badge } from "@/components/atoms/badge";
 import { FileTextIcon, MapPinIcon } from "@/components/atoms/icons";
 import { InlineAlert } from "@/components/molecules/inline-alert";
 import { MetaRow, MetaRowItem } from "@/components/molecules/meta-row";
-import { ReceivedApplicationActions } from "@/components/molecules/received-application-actions";
+import {
+  ReceivedApplicationActions,
+  type ReceivedApplicationCallbacks,
+} from "@/components/molecules/received-application-actions";
 import { VerifiedBadge } from "@/components/molecules/verified-badge";
 import { isAwaitingDecision, STATUS_META } from "@/lib/applications";
 import { cn } from "@/lib/cn";
@@ -16,15 +19,6 @@ import {
   specialtyLabel,
 } from "@/lib/listings";
 
-/** The decision callbacks one candidate's card needs. */
-export interface ReceivedApplicationActions {
-  onShortlist: () => Promise<void>;
-  onAccept: () => Promise<void>;
-  onReject: (reason: string | undefined) => Promise<void>;
-  /** Mark-as-read, offered only on a candidate nobody has opened yet. */
-  onMarkViewed: () => Promise<void>;
-}
-
 /**
  * One candidate on a listing the user owns. After an erasure the backend
  * blanks name, city and avatar, so the card says why it is empty.
@@ -36,7 +30,7 @@ export function ReceivedApplicationCard({
 }: {
   application: ReceivedApplication;
   /** Present only while the practice can still decide. */
-  actions?: ReceivedApplicationActions;
+  actions?: ReceivedApplicationCallbacks;
   className?: string;
 }) {
   const { applicant } = application;
