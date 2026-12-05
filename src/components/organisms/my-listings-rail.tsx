@@ -1,13 +1,10 @@
-import type { ComponentType, SVGProps } from "react";
 import {
-  ActivityIcon,
   AlertTriangleIcon,
   CheckIcon,
   ClockIcon,
   FileTextIcon,
-  LayersIcon,
-  UsersIcon,
 } from "@/components/atoms/icons";
+import { STATUS_MARKS } from "@/components/molecules/listing-status-marks";
 import { Panel } from "@/components/molecules/panel";
 import { PanelExpand, StatChip } from "@/components/molecules/panel-chrome";
 import {
@@ -114,24 +111,6 @@ export function MyListingsRail({
     </div>
   );
 }
-
-/**
- * A mark per status. Lives here rather than in `LISTING_STATUS_META`, which the
- * server imports. Exhaustive by type; `my-listings-rail.spec.ts` checks it too.
- */
-export const STATUS_MARKS: Record<
-  keyof typeof LISTING_STATUS_META,
-  ComponentType<SVGProps<SVGSVGElement>>
-> = {
-  DRAFT: LayersIcon,
-  OPEN: ActivityIcon,
-  IN_DISCUSSION: FileTextIcon,
-  FULL: UsersIcon,
-  FILLED: CheckIcon,
-  CLOSED: ClockIcon,
-  CLOSED_NO_CANDIDATE: ClockIcon,
-  CANCELLED: ClockIcon,
-};
 
 function StatusMark({ status }: { status: keyof typeof LISTING_STATUS_META }) {
   const Mark = STATUS_MARKS[status];

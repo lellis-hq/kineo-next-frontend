@@ -7,12 +7,12 @@ import {
   FileTextIcon,
   ShieldIcon,
 } from "@/components/atoms/icons";
+import { STATUS_MARKS } from "@/components/molecules/listing-status-marks";
 import { Panel } from "@/components/molecules/panel";
 import { StatChip } from "@/components/molecules/panel-chrome";
 import { RailDistribution } from "@/components/molecules/rail-distribution";
 import { RailEmpty } from "@/components/molecules/rail-empty";
 import { RailGauge } from "@/components/molecules/rail-gauge";
-import { STATUS_MARKS } from "@/components/organisms/my-listings-rail";
 import type { DashboardData, ReactivityFigure } from "@/lib/dashboard";
 import { plural } from "@/lib/format";
 

@@ -3,7 +3,10 @@ import { Badge } from "@/components/atoms/badge";
 import { FileTextIcon, MapPinIcon } from "@/components/atoms/icons";
 import { InlineAlert } from "@/components/molecules/inline-alert";
 import { MetaRow, MetaRowItem } from "@/components/molecules/meta-row";
-import { ReceivedApplicationActions } from "@/components/molecules/received-application-actions";
+import {
+  ReceivedApplicationActions,
+  type ReceivedApplicationCallbacks,
+} from "@/components/molecules/received-application-actions";
 import { VerifiedBadge } from "@/components/molecules/verified-badge";
 import { isAwaitingDecision, STATUS_META } from "@/lib/applications";
 import { cn } from "@/lib/cn";
@@ -27,12 +30,7 @@ export function ReceivedApplicationCard({
 }: {
   application: ReceivedApplication;
   /** Present only while the practice can still decide. */
-  actions?: {
-    onShortlist: () => Promise<void>;
-    onAccept: () => Promise<void>;
-    onReject: (reason: string | undefined) => Promise<void>;
-    onMarkViewed: () => Promise<void>;
-  };
+  actions?: ReceivedApplicationCallbacks;
   className?: string;
 }) {
   const { applicant } = application;

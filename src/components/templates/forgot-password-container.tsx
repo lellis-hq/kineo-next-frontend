@@ -13,6 +13,17 @@ import {
   isAuthServiceUnavailable,
   isPasswordResetDisabled,
 } from "@/lib/auth-errors";
+import { useAsyncSubmit } from "@/lib/hooks/use-async-submit";
+
+/** A thrown call is a network cut; a returned failure object is an outage or a one-off rejection. */
+function toMessage(err: unknown): string {
+  if (err instanceof Error) {
+    return AUTH_UNREACHABLE_MESSAGE;
+  }
+  return isAuthServiceUnavailable(err as { status?: number })
+    ? AUTH_SERVICE_UNAVAILABLE_MESSAGE
+    : authCallFailed("Envoi");
+}
 
 /**
  * Orchestrator for /forgot-password. `sent` never says whether the address
@@ -21,13 +32,12 @@ import {
  */
 export function ForgotPasswordContainer() {
   const [stage, setStage] = useState<ForgotPasswordStage>("form");
-  const [error, setError] = useState("");
+  const { error, run } = useAsyncSubmit(toMessage);
 
   async function handleSubmit(formData: FormData) {
-    setError("");
     const email = formData.get("email") as string;
 
-    try {
+    await run(async () => {
       const { error: failure } = await requestPasswordReset({
         email,
         redirectTo: "/reset-password",
@@ -37,21 +47,14 @@ export function ForgotPasswordContainer() {
         if (isPasswordResetDisabled(failure)) {
           // Its own screen — nothing about this failure is about the reader.
           setStage("not-enabled");
-        } else {
-          setStage("form");
-          setError(
-            isAuthServiceUnavailable(failure)
-              ? AUTH_SERVICE_UNAVAILABLE_MESSAGE
-              : authCallFailed("Envoi"),
-          );
+          return;
         }
-        return;
+        setStage("form");
+        throw failure;
       }
 
       setStage("sent");
-    } catch {
-      setError(AUTH_UNREACHABLE_MESSAGE);
-    }
+    });
   }
 
   return (

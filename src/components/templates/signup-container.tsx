@@ -16,11 +16,20 @@ import {
   normalizeEmail,
   PASSWORD_LENGTH_MESSAGE,
 } from "@/lib/auth-validation";
+import { useAsyncSubmit } from "@/lib/hooks/use-async-submit";
 import { useResendVerification } from "@/lib/hooks/use-resend-verification";
+
+/** A thrown call is a network cut; a returned failure object maps itself. */
+function toMessage(err: unknown): string {
+  if (err instanceof Error) {
+    return AUTH_UNREACHABLE_MESSAGE;
+  }
+  return mapSignUpError(err as { code?: string; message?: string }).message;
+}
 
 /** Orchestrator for /signup — the form, then the "check your mailbox" screen. */
 export function SignUpContainer({ prefillEmail }: { prefillEmail?: string }) {
-  const [error, setError] = useState("");
+  const { error, run, fail } = useAsyncSubmit(toMessage);
   const [existingAccount, setExistingAccount] = useState(false);
   const [passwordLength, setPasswordLength] = useState(0);
   const [confirmationEmail, setConfirmationEmail] = useState<string | null>(
@@ -30,7 +39,6 @@ export function SignUpContainer({ prefillEmail }: { prefillEmail?: string }) {
     useResendVerification(confirmationEmail);
 
   async function handleSubmit(formData: FormData) {
-    setError("");
     setExistingAccount(false);
     const name = formData.get("name") as string;
     const email = normalizeEmail(formData.get("email") as string);
@@ -38,39 +46,36 @@ export function SignUpContainer({ prefillEmail }: { prefillEmail?: string }) {
 
     // Mirrors the backend's `before` hook rules.
     if (!isValidName(name)) {
-      setError(NAME_ERROR_MESSAGE);
+      fail(NAME_ERROR_MESSAGE);
       return;
     }
     if (email.length > EMAIL_MAX_LENGTH) {
-      setError(EMAIL_ERROR_MESSAGE);
+      fail(EMAIL_ERROR_MESSAGE);
       return;
     }
     if (!isValidPasswordLength(password)) {
-      setError(PASSWORD_LENGTH_MESSAGE);
+      fail(PASSWORD_LENGTH_MESSAGE);
       return;
     }
 
-    try {
-      const { error } = await signUp.email({
+    await run(async () => {
+      const { error: failure } = await signUp.email({
         name: name.trim(),
         email,
         password,
         callbackURL: "/",
       });
 
-      if (error) {
-        const mapped = mapSignUpError(error);
+      if (failure) {
+        const mapped = mapSignUpError(failure);
         if (mapped.existingAccount) {
           setExistingAccount(true);
         }
-        setError(mapped.message);
-        return;
+        throw failure;
       }
 
       setConfirmationEmail(email);
-    } catch {
-      setError(AUTH_UNREACHABLE_MESSAGE);
-    }
+    });
   }
 
   if (confirmationEmail) {

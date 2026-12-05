@@ -67,6 +67,7 @@ export function ReceivedApplicationsTable({
                       <button
                         type="button"
                         aria-pressed={selected}
+                        aria-label={`Consulter la candidature de ${applicant.displayName}`}
                         onClick={(event) => {
                           event.stopPropagation();
                           onSelect(application.id);
