@@ -3,12 +3,8 @@
 import { useState } from "react";
 import { Badge } from "@/components/atoms/badge";
 import { BackLink } from "@/components/molecules/back-link";
-import { EmptyState } from "@/components/molecules/empty-state";
 import { InlineAlert } from "@/components/molecules/inline-alert";
-import { Pagination } from "@/components/molecules/pagination";
 import { Panel } from "@/components/molecules/panel";
-import { ReceivedApplicationCard } from "@/components/molecules/received-application-card";
-import { SegmentedControl } from "@/components/molecules/segmented-control";
 import {
   type ListingAction,
   ListingActionButtons,
@@ -16,15 +12,12 @@ import {
 } from "@/components/organisms/listing-actions";
 import { ListingDetailRail } from "@/components/organisms/listing-detail-rail";
 import { PhotoUpload } from "@/components/organisms/photo-upload";
-import { ReceivedApplicationsTable } from "@/components/organisms/received-applications-table";
-import { isAwaitingDecision } from "@/lib/applications";
+import { ReceivedApplicationsPanel } from "@/components/organisms/received-applications-panel";
 import { BOARD_SHELL } from "@/lib/layout";
 import {
-  countForReceivedFilter,
   LISTING_STATUS_META,
   type ListingApplicationsData,
   type MyListing,
-  RECEIVED_FILTERS,
   RECRUITING_STATUSES,
   type ReceivedApplication,
   type ReceivedApplicationsFilter,
@@ -55,20 +48,30 @@ export interface ListingDetailViewProps {
   ) => Promise<void>;
 }
 
-/** Who to show first: the first candidate still waiting on a decision. */
-function firstToDecide(
-  applications: readonly ReceivedApplication[],
-): ReceivedApplication | undefined {
-  return (
-    applications.find((entry) => isAwaitingDecision(entry.status)) ??
-    applications[0]
-  );
+/** The decision callbacks one candidate's card needs. */
+function actionsFor(
+  application: ReceivedApplication,
+  view: Pick<
+    ListingDetailViewProps,
+    | "onApplicationViewed"
+    | "onApplicationShortlist"
+    | "onApplicationAccept"
+    | "onApplicationReject"
+  >,
+) {
+  return {
+    onMarkViewed: () => view.onApplicationViewed(application.id),
+    onShortlist: () => view.onApplicationShortlist(application.id),
+    onAccept: () => view.onApplicationAccept(application.id),
+    onReject: (reason: string | undefined) =>
+      view.onApplicationReject(application.id, reason),
+  };
 }
 
 /**
  * The owner's page for one listing, as a console board: the take-down
- * actions beside the title, the posting and its recruiting down the rail, the candidates as a table, and the one picked in
- * a panel beside it with the decisions. Phones get the candidates as cards.
+ * actions beside the title, the posting and its recruiting down the rail,
+ * and the candidates as a panel beside it. Phones get the candidates first.
  */
 export function ListingDetailView({
   listing,
@@ -89,23 +92,17 @@ export function ListingDetailView({
   onApplicationAccept,
   onApplicationReject,
 }: ListingDetailViewProps) {
-  const [selectedId, setSelectedId] = useState<string>();
   const [asking, setAsking] = useState<ListingAction | null>(null);
   const status = LISTING_STATUS_META[listing.status];
   const recruiting = RECRUITING_STATUSES.has(listing.status);
 
-  // A filter or a page change can take the pick off screen: fall back.
-  const selected =
-    received.applications.find((entry) => entry.id === selectedId) ??
-    firstToDecide(received.applications);
-
-  const actionsFor = (application: ReceivedApplication) => ({
-    onMarkViewed: () => onApplicationViewed(application.id),
-    onShortlist: () => onApplicationShortlist(application.id),
-    onAccept: () => onApplicationAccept(application.id),
-    onReject: (reason: string | undefined) =>
-      onApplicationReject(application.id, reason),
-  });
+  const actions = (application: ReceivedApplication) =>
+    actionsFor(application, {
+      onApplicationViewed,
+      onApplicationShortlist,
+      onApplicationAccept,
+      onApplicationReject,
+    });
 
   return (
     <div className={BOARD_SHELL}>
@@ -171,7 +168,7 @@ export function ListingDetailView({
       )}
 
       <div className="grid items-start gap-3 lg:grid-cols-[22.5rem_minmax(0,1fr)]">
-        {/* The candidates are the page's job: first on a phone, beside from `lg`. */}
+        {/* The posting's facts and photos: beside, from `lg`. */}
         <div className="order-2 flex flex-col gap-3 lg:order-1">
           <ListingDetailRail listing={listing} counts={received.counts} />
           <Panel title="Photos de l'annonce">
@@ -179,105 +176,18 @@ export function ListingDetailView({
           </Panel>
         </div>
 
+        {/* The candidates are the page's job: first on a phone, beside from `lg`. */}
         <div className="order-1 flex min-w-0 flex-col gap-3 lg:order-2">
-          <Panel
-            title={
-              <>
-                Candidatures reçues{" "}
-                <span className="text-muted tabular-nums">
-                  {received.counts.total}
-                </span>
-              </>
-            }
-            action={
-              // Rendered in every state: counters reading (0) explain an empty bucket.
-              <SegmentedControl
-                className="w-fit"
-                ariaLabel="Filtrer les candidats par statut"
-                options={RECEIVED_FILTERS.map((option) => ({
-                  ...option,
-                  count: countForReceivedFilter(option, received.counts),
-                }))}
-                value={receivedFilter}
-                onChange={onReceivedFilterChange}
-              />
-            }
-          >
-            {loading ? (
-              <p className="py-10 text-center text-sm text-muted">
-                Chargement des candidatures…
-              </p>
-            ) : received.total === 0 ? (
-              <EmptyState
-                fill
-                title={
-                  listing.status === "DRAFT"
-                    ? "Annonce en brouillon"
-                    : "Aucune candidature"
-                }
-                description={
-                  listing.status === "DRAFT"
-                    ? "Elle n'a pas été diffusée : aucune candidature ne peut encore arriver."
-                    : receivedFilter === "ALL"
-                      ? "Aucune candidature n'a été reçue pour cette annonce."
-                      : "Aucun candidat dans cette catégorie."
-                }
-                actionLabel={
-                  receivedFilter === "ALL"
-                    ? undefined
-                    : "Voir tous les candidats"
-                }
-                onAction={
-                  receivedFilter === "ALL"
-                    ? undefined
-                    : () => onReceivedFilterChange("ALL")
-                }
-              />
-            ) : (
-              <>
-                <div className="hidden sm:block">
-                  <ReceivedApplicationsTable
-                    applications={received.applications}
-                    selectedId={selected?.id}
-                    onSelect={setSelectedId}
-                  />
-                </div>
-
-                {/* Phones: every candidate as a card, decisions included. */}
-                <ul className="flex flex-col gap-3 sm:hidden">
-                  {received.applications.map((application) => (
-                    <li key={application.id}>
-                      <ReceivedApplicationCard
-                        application={application}
-                        actions={actionsFor(application)}
-                        className="px-5 py-5"
-                      />
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-
-            <Pagination
-              currentPage={received.page}
-              totalPages={received.totalPages}
-              onPageChange={onPageChange}
-              onPrefetch={onPrefetchPage}
-              className="mt-3 lg:mt-4"
-            />
-          </Panel>
-
-          {selected && !loading && (
-            <Panel title="Candidature" className="hidden sm:block">
-              <ReceivedApplicationCard
-                // Remount per candidate: the decision form keeps local state.
-                key={selected.id}
-                application={selected}
-                actions={actionsFor(selected)}
-                className="rounded-none border-0 bg-transparent p-0 sm:p-0"
-              />
-            </Panel>
-          )}
+          <ReceivedApplicationsPanel
+            listing={listing}
+            received={received}
+            filter={receivedFilter}
+            onFilterChange={onReceivedFilterChange}
+            onPageChange={onPageChange}
+            onPrefetchPage={onPrefetchPage}
+            loading={loading}
+            actions={actions}
+          />
         </div>
       </div>
     </div>

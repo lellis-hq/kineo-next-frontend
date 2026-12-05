@@ -16,6 +16,15 @@ import {
   specialtyLabel,
 } from "@/lib/listings";
 
+/** The decision callbacks one candidate's card needs. */
+export interface ReceivedApplicationActions {
+  onShortlist: () => Promise<void>;
+  onAccept: () => Promise<void>;
+  onReject: (reason: string | undefined) => Promise<void>;
+  /** Mark-as-read, offered only on a candidate nobody has opened yet. */
+  onMarkViewed: () => Promise<void>;
+}
+
 /**
  * One candidate on a listing the user owns. After an erasure the backend
  * blanks name, city and avatar, so the card says why it is empty.
@@ -27,12 +36,7 @@ export function ReceivedApplicationCard({
 }: {
   application: ReceivedApplication;
   /** Present only while the practice can still decide. */
-  actions?: {
-    onShortlist: () => Promise<void>;
-    onAccept: () => Promise<void>;
-    onReject: (reason: string | undefined) => Promise<void>;
-    onMarkViewed: () => Promise<void>;
-  };
+  actions?: ReceivedApplicationActions;
   className?: string;
 }) {
   const { applicant } = application;
