@@ -41,31 +41,46 @@ const RESULTS_BOX = "lg:min-h-0 lg:flex-1";
  */
 const REFRESHING = "transition-opacity duration-200 ease-out";
 
-interface ListingsResultsPanelProps {
-  listings: BrowseListing[];
-  total: number;
-  totalPages: number;
+/** Turning the collection: which page, how big, what the pager announces. */
+interface ListingsPaging {
   page: number;
+  totalPages: number;
   onPageChange: (page: number) => void;
   onPrefetchPage?: (page: number) => void;
   pageSize?: number;
   onPageSizeChange?: (size: number) => void;
-  filters: BrowseFormFilters;
-  onFiltersChange: (patch: Partial<BrowseFormFilters>) => void;
-  loading: boolean;
-  filtered: boolean;
-  horizon: BrowseHorizon;
-  onHorizonChange: (horizon: BrowseHorizon) => void;
-  onResetFilters: () => void;
+  /** Nonce of a pick that changed page — drives the pager's flash. */
+  pageHighlight?: number | null;
+}
+
+/** The pick, shared with the map: hover previews, click holds. */
+interface ListingsSelection {
   onHoveredChange?: (id: string | null) => void;
   selectedListingId?: string | null;
   onListingSelect?: (listing: BrowseListing) => void;
   spotlight?: ListingSpotlight | null;
   /** What a screen reader hears after a pick, page turn included. */
   announcement?: string;
-  /** Nonce of a pick that changed page — drives the pager's flash. */
-  pageHighlight?: number | null;
   tableRef?: Ref<ListingsTableHandle>;
+}
+
+/** The narrowing, shared with the chips row and the toolbar. */
+interface ListingsFiltering {
+  filters: BrowseFormFilters;
+  onFiltersChange: (patch: Partial<BrowseFormFilters>) => void;
+  onResetFilters: () => void;
+  filtered: boolean;
+  horizon: BrowseHorizon;
+  onHorizonChange: (horizon: BrowseHorizon) => void;
+}
+
+interface ListingsResultsPanelProps {
+  listings: BrowseListing[];
+  total: number;
+  loading: boolean;
+  paging: ListingsPaging;
+  selection: ListingsSelection;
+  filtering: ListingsFiltering;
 }
 
 /**
@@ -75,27 +90,36 @@ interface ListingsResultsPanelProps {
 export function ListingsResultsPanel({
   listings,
   total,
-  totalPages,
-  page,
-  onPageChange,
-  onPrefetchPage,
-  pageSize,
-  onPageSizeChange,
-  filters,
-  onFiltersChange,
   loading,
-  filtered,
-  horizon,
-  onHorizonChange,
-  onHoveredChange,
-  selectedListingId,
-  onListingSelect,
-  spotlight,
-  announcement,
-  pageHighlight,
-  onResetFilters,
-  tableRef,
+  paging,
+  selection,
+  filtering,
 }: ListingsResultsPanelProps) {
+  const {
+    page,
+    totalPages,
+    onPageChange,
+    onPrefetchPage,
+    pageSize,
+    onPageSizeChange,
+    pageHighlight,
+  } = paging;
+  const {
+    onHoveredChange,
+    selectedListingId,
+    onListingSelect,
+    spotlight,
+    announcement,
+    tableRef,
+  } = selection;
+  const {
+    filters,
+    onFiltersChange,
+    onResetFilters,
+    filtered,
+    horizon,
+    onHorizonChange,
+  } = filtering;
   return (
     <Panel
       fill

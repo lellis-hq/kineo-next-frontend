@@ -146,30 +146,37 @@ export function ListingsContainer({
       results={{
         listings: resource.data.listings,
         total: resource.data.total,
-        totalPages: resource.data.totalPages,
-        page: resource.data.page,
-        onPageChange,
-        onPrefetchPage: (next) => prefetchBrowseRows(browse.view, next),
-        pageSize: browse.view.limit ?? BROWSE_PAGE_SIZE,
-        onPageSizeChange: (size) => onFiltersChange({ limit: String(size) }),
-        filters: browse.filters,
-        onFiltersChange,
         loading: resource.loading,
-        filtered: browse.filtered,
-        horizon: browse.horizon,
-        onHorizonChange: (next: BrowseHorizon) =>
-          onFiltersChange(horizonBounds(next)),
-        onHoveredChange: picking.setHoveredListingId,
-        selectedListingId: picking.selectedListing?.id ?? null,
-        onListingSelect: picking.selectListing,
-        spotlight: picking.spotlight,
-        announcement: picking.announcement,
-        pageHighlight:
-          picking.spotlight && resource.data.page !== picking.spotlight.fromPage
-            ? picking.spotlight.nonce
-            : null,
-        onResetFilters,
-        tableRef: resource.tableRef,
+        paging: {
+          page: resource.data.page,
+          totalPages: resource.data.totalPages,
+          onPageChange,
+          onPrefetchPage: (next) => prefetchBrowseRows(browse.view, next),
+          pageSize: browse.view.limit ?? BROWSE_PAGE_SIZE,
+          onPageSizeChange: (size) => onFiltersChange({ limit: String(size) }),
+          pageHighlight:
+            picking.spotlight &&
+            resource.data.page !== picking.spotlight.fromPage
+              ? picking.spotlight.nonce
+              : null,
+        },
+        selection: {
+          onHoveredChange: picking.setHoveredListingId,
+          selectedListingId: picking.selectedListing?.id ?? null,
+          onListingSelect: picking.selectListing,
+          spotlight: picking.spotlight,
+          announcement: picking.announcement,
+          tableRef: resource.tableRef,
+        },
+        filtering: {
+          filters: browse.filters,
+          onFiltersChange,
+          onResetFilters,
+          filtered: browse.filtered,
+          horizon: browse.horizon,
+          onHorizonChange: (next: BrowseHorizon) =>
+            onFiltersChange(horizonBounds(next)),
+        },
       }}
       map={
         <ListingsMap
