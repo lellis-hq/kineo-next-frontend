@@ -5,7 +5,8 @@ import { useRef, useState } from "react";
 /**
  * The pending flag and error sentence of one async submit. `toMessage` returns
  * `null` when the failure was handled elsewhere (an expired session). `run`
- * resolves to whether the work succeeded.
+ * resolves to whether the work succeeded. `fail` records a synchronous
+ * rejection (client-side validation) without starting any work.
  */
 export function useAsyncSubmit(toMessage: (err: unknown) => string | null) {
   const [pending, setPending] = useState(false);
@@ -33,5 +34,11 @@ export function useAsyncSubmit(toMessage: (err: unknown) => string | null) {
     }
   }
 
-  return { pending, error, run, clearError: () => setError("") };
+  return {
+    pending,
+    error,
+    run,
+    fail: setError,
+    clearError: () => setError(""),
+  };
 }

@@ -15,6 +15,20 @@ import {
   isValidPasswordLength,
   PASSWORD_LENGTH_MESSAGE,
 } from "@/lib/auth-validation";
+import { useAsyncSubmit } from "@/lib/hooks/use-async-submit";
+
+/** A thrown call is a network cut; a returned failure object maps itself. */
+function toMessage(err: unknown): string {
+  if (err instanceof Error) {
+    return AUTH_UNREACHABLE_MESSAGE;
+  }
+  return mapResetPasswordError(
+    err as {
+      code?: string | null;
+      message?: string | null;
+    },
+  );
+}
 
 /**
  * Orchestrator for /reset-password. The mismatch check runs before the length
@@ -23,7 +37,7 @@ import {
 export function ResetPasswordContainer() {
   const router = useRouter();
   const token = useSearchParams().get("token") ?? "";
-  const [error, setError] = useState("");
+  const { error, run, fail } = useAsyncSubmit(toMessage);
   const [done, setDone] = useState(false);
 
   // No token always wins over a stale success flag.
@@ -34,32 +48,28 @@ export function ResetPasswordContainer() {
       : "form";
 
   async function handleSubmit(formData: FormData) {
-    setError("");
     const newPassword = formData.get("password") as string;
     const confirm = formData.get("confirm") as string;
 
     if (newPassword !== confirm) {
-      setError("Les deux mots de passe ne sont pas identiques.");
+      fail("Les deux mots de passe ne sont pas identiques.");
       return;
     }
     // Client-side mirror of the backend policy (8–128 chars, same as signup).
     if (!isValidPasswordLength(newPassword)) {
-      setError(PASSWORD_LENGTH_MESSAGE);
+      fail(PASSWORD_LENGTH_MESSAGE);
       return;
     }
 
-    try {
+    await run(async () => {
       const { error: failure } = await resetPassword({ newPassword, token });
 
       if (failure) {
-        setError(mapResetPasswordError(failure));
-        return;
+        throw failure;
       }
 
       setDone(true);
-    } catch {
-      setError(AUTH_UNREACHABLE_MESSAGE);
-    }
+    });
   }
 
   return (
