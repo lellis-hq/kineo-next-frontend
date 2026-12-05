@@ -35,3 +35,4 @@ This directory is a self-contained documentation set for the Kineo frontend. It 
 ## Reference
 
 - [Project structure](reference/project-structure.md) - annotated source tree and the shell / blocks / services convention.
+- [Component architecture audit](reference/component-architecture-audit.md) - the Atomic Design and SOLID audit: what holds, the components worth splitting, and the deliberate non-abstractations.
