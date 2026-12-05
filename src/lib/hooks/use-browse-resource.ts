@@ -10,8 +10,8 @@ import {
   type ListingsTableHandle,
 } from "@/lib/listings";
 import { browseRowsKey } from "@/lib/listings/browse-cache";
+import { useScrollToRow } from "@/lib/listings/use-scroll-to-row";
 import { usePaginatedResource } from "./use-paginated-resource";
-import { useScrollToRow } from "./use-scroll-to-row";
 
 /**
  * The browse screen's rows and the handles between its halves. Seeded from

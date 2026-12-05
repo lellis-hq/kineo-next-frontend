@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { STATUS_MARKS } from "@/components/molecules/listing-status-marks";
 import { LISTING_STATUS_META } from "@/lib/listings";
-import { STATUS_MARKS } from "./my-listings-rail";
 
 describe("STATUS_MARKS", () => {
   test("covers exactly the statuses the meta table carries", () => {
