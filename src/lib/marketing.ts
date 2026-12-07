@@ -226,12 +226,12 @@ export const footerContent = {
   productLinks: [
     { label: "Fonctionnalités", href: "#features" },
     { label: "Comment ça marche", href: "#how-it-works" },
-    { label: "Tarifs", href: "#" },
-    { label: "Console Live", href: "#" },
+    { label: "Tarifs", href: "/pricing" },
+    { label: "Console Live", href: "/listings" },
   ],
   legalLinks: [
-    { label: "À propos", href: "#" },
-    { label: "Contact", href: "#" },
+    { label: "À propos", href: "/about" },
+    { label: "Contact", href: "/contact" },
     { label: "CGU", href: "/terms" },
     { label: "Confidentialité", href: "/privacy" },
   ],
