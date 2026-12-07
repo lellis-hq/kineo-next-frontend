@@ -131,8 +131,8 @@ export function ApplicationDetailView({
 
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8">
         <div className="flex min-w-0 flex-col gap-6">
-          <div className="grid items-start gap-6 xl:grid-cols-2">
-            <Card className="px-5 py-5 shadow-[var(--shadow-card)] sm:px-6 sm:py-6">
+          <div className="grid gap-6 xl:grid-cols-2">
+            <Card className="flex flex-col px-5 py-5 shadow-[var(--shadow-card)] sm:px-6 sm:py-6">
               <ApplicationMessage
                 message={application.message}
                 canEdit={application.status === "PENDING"}
@@ -140,11 +140,11 @@ export function ApplicationDetailView({
               />
             </Card>
 
-            <Card className="px-5 py-5 shadow-[var(--shadow-card)] sm:px-6 sm:py-6">
+            <Card className="flex flex-col px-5 py-5 shadow-[var(--shadow-card)] sm:px-6 sm:py-6">
               <SectionTitle className="text-lg leading-tight">
                 Votre dossier
               </SectionTitle>
-              <dl className="mt-2 divide-y divide-border">
+              <dl className="mt-2 flex-1 divide-y divide-border">
                 <FactRow mark={<FileTextIcon />} label="Référence">
                   <span className="font-mono text-xs break-all">
                     {application.id}

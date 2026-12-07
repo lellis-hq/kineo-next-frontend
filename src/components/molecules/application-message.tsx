@@ -55,8 +55,8 @@ export function ApplicationMessage({
 
   if (editing) {
     return (
-      <section aria-label="Votre message">
-        <form onSubmit={handleSubmit}>
+      <section aria-label="Votre message" className="flex flex-1 flex-col">
+        <form onSubmit={handleSubmit} className="flex flex-1 flex-col">
           <CountedTextarea
             label="Votre message"
             value={draft}
@@ -73,6 +73,7 @@ export function ApplicationMessage({
           )}
 
           <FormActions
+            className="sm:mt-auto"
             pending={saving}
             submitDisabled={!draft.trim()}
             submitLabel="Enregistrer"
@@ -85,7 +86,7 @@ export function ApplicationMessage({
   }
 
   return (
-    <section aria-label="Votre message">
+    <section aria-label="Votre message" className="flex flex-1 flex-col">
       <div className="flex items-center justify-between gap-4">
         <SectionTitle className="text-lg leading-tight">
           Votre message
@@ -103,7 +104,7 @@ export function ApplicationMessage({
       </div>
 
       {message ? (
-        <blockquote className="mt-4 whitespace-pre-line rounded-control bg-surface-2 p-4 text-sm leading-relaxed text-muted sm:p-5">
+        <blockquote className="mt-4 flex-1 whitespace-pre-line rounded-control bg-surface-2 p-4 text-sm leading-relaxed text-muted sm:p-5">
           {message}
         </blockquote>
       ) : (
