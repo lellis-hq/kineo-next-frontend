@@ -21,7 +21,7 @@ const MAP_LOCALE: Record<string, string> = {
 };
 
 /** Literal counterpart of `--map-base` in `globals.css`: keep the two in step. */
-const MAP_BASE_COLOR = "#f3f0e8";
+const MAP_BASE_COLOR = "#f5f0ed";
 
 /** The deepest zoom OSM serves (z20 answers 400). */
 const OSM_MAX_ZOOM = 19;
