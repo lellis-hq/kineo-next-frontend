@@ -6,14 +6,12 @@
 export { type ActiveFilter, activeFilters } from "./active-filters";
 export type {
   FacetsRail,
-  ListingDetailRail,
   ListingStatusRow,
   MyListingsRailData,
   SpecialtyRailRow,
 } from "./adapters";
 export {
   adaptFacetsRail,
-  adaptListingDetailRail,
   adaptMyListingsRail,
   countForFilter,
   countForReceivedFilter,

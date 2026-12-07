@@ -35,7 +35,7 @@ const bothNav: HeaderLink[] = [
 
 /**
  * Routes that own the viewport: the page doesn't scroll, their panels do.
- * Exact matches only — `/listings/mine/[id]` is an ordinary document.
+ * Exact matches only.
  */
 export const WORKSPACE_ROUTES: ReadonlySet<string> = new Set([
   "/listings",

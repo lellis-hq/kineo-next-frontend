@@ -1,23 +1,26 @@
-import Link from "next/link";
 import { Avatar } from "@/components/atoms/avatar";
 import { Badge } from "@/components/atoms/badge";
-import {
-  AlertTriangleIcon,
-  FileTextIcon,
-  PencilIcon,
-} from "@/components/atoms/icons";
+import { AlertTriangleIcon, FileTextIcon } from "@/components/atoms/icons";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { InlineAlert } from "@/components/molecules/inline-alert";
 import { VerifiedBadge } from "@/components/molecules/verified-badge";
+import {
+  type ListingAction,
+  ListingActionButtons,
+  ListingActionConfirm,
+} from "@/components/organisms/listing-actions";
+import { PhotoUpload } from "@/components/organisms/photo-upload";
 import { isAwaitingDecision, STATUS_META } from "@/lib/applications";
 import { formatRelativeTime } from "@/lib/format";
 import {
   LISTING_STATUS_META,
   type MyListing,
+  RECRUITING_STATUSES,
   type ReceivedApplication,
   receivedDecisionLabel,
   specialtyLabel,
 } from "@/lib/listings";
+import type { ApiStoredFile } from "@/lib/types/api";
 
 /**
  * The pilotage split's two halves: the light offer list on the left, and the
@@ -178,14 +181,26 @@ function CandidateRow({
   );
 }
 
-/** The right half: the selected listing's facts and its candidate flow. */
+/**
+ * The right half: the selected listing's facts, its candidate flow, its photos
+ * and its take-down actions — the whole management of one posting.
+ */
 export function ListingInspector({
   listing,
   candidates,
   candidatesLoading,
   candidatesError,
   onRetryCandidates,
+  photos,
+  photosLoading,
   busy,
+  acting,
+  asking,
+  onAsk,
+  onCloseListing,
+  onCancelListing,
+  listingFeedback,
+  listingActionError,
   onOpenDossier,
   onShortlist,
   onReject,
@@ -195,13 +210,24 @@ export function ListingInspector({
   candidatesLoading: boolean;
   candidatesError: string | null;
   onRetryCandidates: () => void;
+  photos: ApiStoredFile[];
+  photosLoading: boolean;
   busy: boolean;
+  acting: boolean;
+  /** The take-down action awaiting its confirmation. */
+  asking: ListingAction | null;
+  onAsk: (action: ListingAction | null) => void;
+  onCloseListing: () => void;
+  onCancelListing: () => void;
+  listingFeedback?: string;
+  listingActionError?: string;
   /** Opens the dossier drawer; null hides the open-dossier buttons. */
   onOpenDossier: (application: ReceivedApplication) => void;
   onShortlist: (application: ReceivedApplication) => void;
   onReject: (application: ReceivedApplication) => void;
 }) {
   const status = LISTING_STATUS_META[listing.status];
+  const recruiting = RECRUITING_STATUSES.has(listing.status);
   const newCount = candidates.filter(
     (candidate) => candidate.status === "PENDING" && !candidate.viewed,
   ).length;
@@ -228,14 +254,39 @@ export function ListingInspector({
             <h2 className="text-balance text-headline">{listing.title}</h2>
           </div>
 
-          <Link
-            href={`/listings/mine/${listing.id}`}
-            className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-surface-3 px-4 py-2 text-xs font-medium text-foreground transition-colors hover:bg-surface-3/70"
-          >
-            <PencilIcon aria-hidden="true" className="size-3.5" />
-            Modifier
-          </Link>
+          <ListingActionButtons
+            activeCount={listing.applicationsCount}
+            acting={acting}
+            available={recruiting}
+            asking={asking}
+            onAsk={onAsk}
+            onClose={onCloseListing}
+            onCancel={onCancelListing}
+          />
         </div>
+
+        {(listingFeedback || listingActionError) && (
+          <div className="flex flex-col gap-2">
+            {listingFeedback && (
+              <InlineAlert tone="success">{listingFeedback}</InlineAlert>
+            )}
+            {listingActionError && (
+              <InlineAlert as="p" tone="danger">
+                {listingActionError}
+              </InlineAlert>
+            )}
+          </div>
+        )}
+
+        {recruiting && asking && (
+          <ListingActionConfirm
+            action={asking}
+            activeCount={listing.applicationsCount}
+            acting={acting}
+            onConfirm={asking === "close" ? onCloseListing : onCancelListing}
+            onBack={() => onAsk(null)}
+          />
+        )}
 
         <div className="flex flex-wrap items-center gap-x-8 gap-y-3 pt-1">
           <div className="flex flex-col">
@@ -307,6 +358,18 @@ export function ListingInspector({
               />
             ))}
           </div>
+        )}
+      </section>
+
+      <section
+        aria-label="Photos de l'annonce"
+        className="flex flex-col gap-4 border-t border-border pt-6"
+      >
+        <h3 className="text-headline-md">Photos de l'annonce</h3>
+        {photosLoading ? (
+          <p className="text-sm text-muted">Chargement des photos…</p>
+        ) : (
+          <PhotoUpload listingId={listing.id} initialPhotos={photos} />
         )}
       </section>
     </div>

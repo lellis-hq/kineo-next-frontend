@@ -39,7 +39,7 @@ describe("adaptNextReplacement", () => {
     });
 
     expect(next.title).toBe("Annonce soon");
-    expect(next.href).toBe("/listings/mine/soon");
+    expect(next.href).toBe("/listings/mine");
     expect(next.period).not.toBeNull();
   });
 

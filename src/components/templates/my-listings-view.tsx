@@ -7,14 +7,18 @@ import { EmptyState } from "@/components/molecules/empty-state";
 import { InlineAlert } from "@/components/molecules/inline-alert";
 import { Pagination } from "@/components/molecules/pagination";
 import { CandidateDrawer } from "@/components/organisms/candidate-drawer";
+import type { ListingAction } from "@/components/organisms/listing-actions";
 import {
   ListingInspector,
   OfferListRow,
 } from "@/components/organisms/listing-inspector";
 import { errorMessage } from "@/lib/api-errors";
+import { fetchListingImages } from "@/lib/files";
 import { plural } from "@/lib/format";
+import { useListingAction } from "@/lib/hooks/use-listing-action";
 import { SITE_SHELL } from "@/lib/layout";
 import {
+  ACTION_SUCCESS,
   acceptReceivedApplication,
   fetchListingApplications,
   type ListingStatusCounts,
@@ -31,6 +35,7 @@ import {
   MY_LISTINGS_PAGE_SIZE_CHOICES,
   type MyListingsPageSize,
 } from "@/lib/page-size";
+import type { ApiStoredFile } from "@/lib/types/api";
 
 const CANDIDATES_LIMIT = 50;
 
@@ -85,6 +90,9 @@ export function MyListingsView({
   const [drawerId, setDrawerId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [photos, setPhotos] = useState<ApiStoredFile[]>([]);
+  const [photosLoading, setPhotosLoading] = useState(false);
+  const [asking, setAsking] = useState<ListingAction | null>(null);
 
   const visibleListings = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -122,6 +130,47 @@ export function MyListingsView({
   }, [selectedId]);
 
   useEffect(() => loadCandidates(), [loadCandidates]);
+
+  useEffect(() => {
+    if (!selectedId) return;
+    let cancelled = false;
+    setPhotosLoading(true);
+    setAsking(null);
+    fetchListingImages(selectedId)
+      .then((files) => {
+        if (!cancelled) setPhotos(files);
+      })
+      .catch(() => {
+        if (!cancelled) setPhotos([]);
+      })
+      .finally(() => {
+        if (!cancelled) setPhotosLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedId]);
+
+  const reloadPhotos = useCallback(async () => {
+    if (!selectedId) return;
+    try {
+      setPhotos(await fetchListingImages(selectedId));
+    } catch {
+      setPhotos([]);
+    }
+  }, [selectedId]);
+
+  const refreshAfterAction = useCallback(async () => {
+    onRefresh();
+    loadCandidates();
+    await reloadPhotos();
+    return null;
+  }, [loadCandidates, onRefresh, reloadPhotos]);
+
+  const listingAction = useListingAction({
+    refresh: refreshAfterAction,
+    onSettled: () => undefined,
+  });
 
   const selectedListing = useMemo(
     () => listings.find((l) => l.id === selectedId) ?? null,
@@ -300,7 +349,36 @@ export function MyListingsView({
                 candidatesLoading={candidatesLoading}
                 candidatesError={candidatesError}
                 onRetryCandidates={refreshCandidates}
+                photos={photos}
+                photosLoading={photosLoading}
                 busy={busy}
+                acting={listingAction.actingId === selectedListing.id}
+                asking={asking}
+                onAsk={setAsking}
+                onCloseListing={() =>
+                  listingAction.run(
+                    selectedListing.id,
+                    "close",
+                    ACTION_SUCCESS.close,
+                  )
+                }
+                onCancelListing={() =>
+                  listingAction.run(
+                    selectedListing.id,
+                    "cancel",
+                    ACTION_SUCCESS.cancel,
+                  )
+                }
+                listingFeedback={
+                  listingAction.feedback?.listingId === selectedListing.id
+                    ? listingAction.feedback.message
+                    : undefined
+                }
+                listingActionError={
+                  listingAction.error?.listingId === selectedListing.id
+                    ? listingAction.error.message
+                    : undefined
+                }
                 onOpenDossier={openDossier}
                 onShortlist={handleShortlist}
                 onReject={handleReject}
