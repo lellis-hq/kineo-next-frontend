@@ -21,9 +21,9 @@ export const BACK_LINK =
 
 /**
  * The horizontal geometry shared by the header, the content and the footer, so
- * the three bands line up. `max-w-360` is 108rem on the 0.3rem spacing unit.
+ * the three bands line up. `max-w-432` is 108rem on the 4px spacing unit.
  */
-export const SITE_SHELL = "mx-auto w-full max-w-360 px-4 sm:px-8 lg:px-10";
+export const SITE_SHELL = "mx-auto w-full max-w-432 px-4 sm:px-8 lg:px-10";
 
 /** Header height, mobile: same band the skeleton reserves so nothing moves on hydration. */
 export const HEADER_HEIGHT = "h-[calc(3.75rem+env(safe-area-inset-top))]";
