@@ -135,9 +135,9 @@ export function ApplicationDetailView({
         </FactCell>
       </div>
 
-      <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
+      <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
         <div className="flex min-w-0 flex-col gap-10">
-          <Card className="px-5 py-5 shadow-[var(--shadow-card)] sm:px-6 sm:py-6">
+          <Card className="flex-1 px-5 py-5 shadow-[var(--shadow-card)] sm:px-6 sm:py-6">
             <ApplicationMessage
               message={application.message}
               canEdit={application.status === "PENDING"}
@@ -148,7 +148,7 @@ export function ApplicationDetailView({
           {canWithdraw && <ApplicationWithdraw onWithdraw={onWithdraw} />}
         </div>
 
-        <aside className="lg:sticky lg:top-24">
+        <aside className="lg:self-start lg:sticky lg:top-24">
           <section className="rounded-card border border-border bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
             <SectionLabel>L'annonce</SectionLabel>
             <dl className="mt-4 divide-y divide-border">
