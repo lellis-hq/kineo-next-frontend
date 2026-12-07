@@ -21,7 +21,7 @@ export function Section({
 }) {
   return (
     <section id={id} className="scroll-mt-28">
-      <h2 className="text-xl font-medium tracking-tight sm:text-2xl">
+      <h2 className="text-headline-md">
         <span className="text-faint">{index}.</span> {title}
       </h2>
       <div className="mt-4 space-y-4">{children}</div>

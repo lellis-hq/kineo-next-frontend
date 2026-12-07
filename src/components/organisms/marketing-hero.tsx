@@ -40,7 +40,7 @@ export function MarketingHero() {
       >
         <div className="min-w-0">
           <h1
-            className="hero-enter text-[2.6rem] leading-[1.04] font-medium tracking-tight text-balance sm:text-6xl lg:text-[3.6rem] 2xl:text-7xl"
+            className="hero-enter text-display-sm text-balance sm:text-display"
             style={heroDelay(40)}
           >
             {hero.title}{" "}

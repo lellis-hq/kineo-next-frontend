@@ -139,7 +139,7 @@ function ActivityRow({ entry }: { entry: ActivityEntry }) {
           )}
         </span>
       </span>
-      <span className="hidden text-sm text-muted tabular-nums md:block">
+      <span className="hidden font-mono text-sm text-muted tabular-nums md:block">
         {entry.period ?? "—"}
       </span>
       <Badge
@@ -149,7 +149,7 @@ function ActivityRow({ entry }: { entry: ActivityEntry }) {
       >
         {entry.status.label}
       </Badge>
-      <span className="hidden text-right text-xs text-muted md:block">
+      <span className="hidden text-right font-mono text-xs text-muted md:block">
         {entry.timestamp}
       </span>
     </>

@@ -151,7 +151,9 @@ export function ProfileView({
                   hint="Jamais affiché publiquement."
                 >
                   {profile.rppsNumber ? (
-                    <span className="tabular-nums">{profile.rppsNumber}</span>
+                    <span className="font-mono tabular-nums">
+                      {profile.rppsNumber}
+                    </span>
                   ) : (
                     <span className="text-muted">Non renseigné</span>
                   )}

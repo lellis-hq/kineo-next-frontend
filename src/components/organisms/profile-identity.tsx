@@ -41,7 +41,7 @@ export function ProfileIdentity({
         />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h1 className="min-w-0 truncate text-2xl font-medium tracking-tight sm:text-3xl">
+            <h1 className="min-w-0 truncate text-display-sm sm:text-headline">
               {user.name ?? "Mon profil"}
             </h1>
             {profile.verified && <VerifiedBadge label="Identité vérifiée" />}

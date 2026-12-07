@@ -110,7 +110,7 @@ export function ListingDetailView({
         <BackLink href="/listings/mine">Mes offres</BackLink>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
-            <h1 className="min-w-0 text-2xl leading-tight font-medium tracking-tight break-words sm:text-3xl">
+            <h1 className="min-w-0 text-display-sm break-words sm:text-headline">
               {listing.title}
             </h1>
             <div className="flex items-center gap-2">

@@ -49,7 +49,7 @@ export function ApplicationDetailView({
       <header className="flex flex-col gap-3 pt-2">
         <BackLink href="/applications">Mes candidatures</BackLink>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <h1 className="min-w-0 text-2xl leading-tight font-medium tracking-tight break-words sm:text-3xl">
+          <h1 className="min-w-0 text-display-sm break-words sm:text-headline">
             {listing.title}
           </h1>
           <Badge tone={status.tone} size="md">

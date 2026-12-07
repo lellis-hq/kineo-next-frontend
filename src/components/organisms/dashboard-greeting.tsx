@@ -31,7 +31,7 @@ export function DashboardGreeting({
             <p className="text-sm text-muted">{greeting.meta}</p>
           )}
           <h1
-            className={`text-3xl leading-tight font-medium tracking-tight text-balance sm:text-4xl ${
+            className={`text-display-sm text-balance sm:text-headline ${
               greeting.meta ? "mt-2" : ""
             }`}
           >

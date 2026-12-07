@@ -22,7 +22,7 @@ export function ListingPeriodCell({
 }) {
   return (
     <span
-      className="inline-flex gap-[var(--cell-gap)] whitespace-nowrap text-foreground"
+      className="inline-flex gap-[var(--cell-gap)] whitespace-nowrap font-mono text-foreground"
       title={dateRange}
     >
       <span

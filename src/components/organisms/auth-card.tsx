@@ -33,7 +33,7 @@ export function AuthCard({
             <h1
               ref={headingRef}
               tabIndex={-1}
-              className="text-[1.7rem] leading-tight font-medium tracking-tight focus:outline-none"
+              className="text-display-sm focus:outline-none"
             >
               {title}
             </h1>

@@ -29,6 +29,11 @@
   --primary-hover: #e3ddc4;
   --primary-foreground: #1e1c07;
 
+  --secondary: #cbc6b7;
+  --on-secondary: #1d1c12;
+  --primary-container: #34311a;
+  --on-primary-container: #eae3c1;
+
   --border: #32302f;
   --border-strong: #61605e;
   --ring: rgb(215 209 176 / 35%);
@@ -63,9 +68,18 @@
   --success-foreground: #052e16;
   --info: #a9bccb;
 
+  /* The warm end of the daily-progress gauge's gradient. */
+  --gauge-warm: #d97b6c;
+
   --shadow-card: inset 0 1px 0 rgb(255 255 255 / 3%);
   --shadow-pop: 0 16px 40px rgb(0 0 0 / 45%);
 
+  /* The design system's radius scale, plus the two names the app uses. */
+  --radius-sm: 0.375rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.5rem;
+  --radius: 0.75rem;
   --radius-control: 0.75rem;
 
   --radius-card: 1.25rem;
@@ -127,26 +141,75 @@
   --color-warning-foreground: var(--warning-foreground);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
+  --color-secondary: var(--secondary);
+  --color-on-secondary: var(--on-secondary);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary-container: var(--on-primary-container);
+  --color-gauge-warm: var(--gauge-warm);
   --color-info: var(--info);
 
   /*
    * Three radii: `rounded-full` for pills, `rounded-control` for controls and
-   * insets, `rounded-card` for cards and popovers. Tailwind's own `rounded-lg`
-   * etc. are not used.
+   * insets, `rounded-card` for cards and popovers. The design system's four
+   * steps sit alongside (`rounded-sm` 6px, `rounded-md` 16px, `rounded-xl`
+   * 24px, bare `rounded` 12px).
    */
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius: var(--radius);
   --radius-control: var(--radius-control);
   --radius-card: var(--radius-card);
 
-  /* 11px for secondary lines under a value, 13px for controls. */
-  --text-2xs: 0.6875rem;
-  --text-control: 0.8125rem;
-
   /*
-   * The base spacing unit, raised from Tailwind's 0.25rem: every spacing
-   * utility scales by 1.2 (`gap-3` is 14.4px). Hand-written `rem` values in
-   * `@layer components` don't follow it and are adjusted there.
+   * The two app-specific levels, aligned on the design system's table:
+   * 12px/16px (`body-sm`) for secondary lines under a value, 13px/18px
+   * (`label-lg`) for controls.
    */
-  --spacing: 0.3rem;
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1rem;
+  --text-control: 0.8125rem;
+  --text-control--line-height: 1.125rem;
+  --text-control--letter-spacing: 0.0063rem;
+
+  /* The design system's 4px base: every spacing utility steps by 4px. */
+  --spacing: 0.25rem;
+
+  /* The text scale, from the design system's typography table. */
+  --text-display: 2.5rem;
+  --text-display--line-height: 2.75rem;
+  --text-display--letter-spacing: -0.0313rem;
+  --text-display--font-weight: 600;
+  --text-display-sm: 1.875rem;
+  --text-display-sm--line-height: 2.25rem;
+  --text-display-sm--letter-spacing: -0.0156rem;
+  --text-display-sm--font-weight: 600;
+  --text-headline: 2rem;
+  --text-headline--line-height: 2.375rem;
+  --text-headline--letter-spacing: -0.0156rem;
+  --text-headline--font-weight: 600;
+  --text-headline-md: 1.375rem;
+  --text-headline-md--line-height: 1.75rem;
+  --text-headline-md--letter-spacing: -0.0094rem;
+  --text-headline-md--font-weight: 500;
+  --text-title-lg: 1.125rem;
+  --text-title-lg--line-height: 1.5rem;
+  --text-title-lg--font-weight: 500;
+  --text-title-md: 0.9375rem;
+  --text-title-md--line-height: 1.25rem;
+  --text-title-md--font-weight: 500;
+  --text-label-lg: 0.8125rem;
+  --text-label-lg--line-height: 1.125rem;
+  --text-label-lg--letter-spacing: 0.0063rem;
+  --text-label-lg--font-weight: 500;
+  --text-label-sm: 0.75rem;
+  --text-label-sm--line-height: 1rem;
+  --text-label-sm--letter-spacing: 0.0125rem;
+  --text-label-sm--font-weight: 500;
+  --text-mono-md: 0.8125rem;
+  --text-mono-md--line-height: 1.125rem;
+  --text-mono-md--font-weight: 500;
 
   --font-sans: var(--font-body);
   --font-display: var(--font-brand);
@@ -218,7 +281,7 @@
   /* A scroller whose thumb shows only on hover or focus (the workspace rails). */
   .scrollbar-quiet {
     scrollbar-color: transparent transparent;
-    transition: scrollbar-color 200ms ease;
+    transition: scrollbar-color var(--duration-state) var(--ease-state);
   }
 
   .scrollbar-quiet:hover,
@@ -264,26 +327,23 @@
     color: var(--primary-foreground);
   }
 
-  /*
-   * The other sizes a chip is drawn at. Values are the scaled utilities they
-   * replace (`--spacing` is 0.3rem, so `px-3` is 0.9rem, not 0.75rem).
-   */
+  /* The other sizes a chip is drawn at, from the spacing utilities. */
   .chip-sm {
-    /* was: min-h-0 px-3 py-1.5 */
+    /* min-h-0 px-3 py-1.5 */
     min-height: 0;
-    padding: 0.45rem 0.9rem;
+    padding: 0.375rem 0.75rem;
   }
 
   .chip-md {
-    /* was: min-h-[2.375rem] px-3 py-1.5 */
+    /* min-h-[2.375rem] px-3 py-1.5 */
     min-height: 2.375rem;
-    padding: 0.45rem 0.9rem;
+    padding: 0.375rem 0.75rem;
   }
 
   .chip-block {
-    /* was: min-h-0 w-full px-3 py-2 */
+    /* min-h-0 w-full px-3 py-2 */
     min-height: 0;
-    padding: 0.6rem 0.9rem;
+    padding: 0.5rem 0.75rem;
     width: 100%;
   }
 
@@ -466,7 +526,7 @@
 
   .tick-fill {
     width: var(--fill);
-    transition: width 300ms ease;
+    transition: width var(--duration-enter) var(--ease-enter);
   }
 
   @supports (width: round(down, 50%, 4px)) {
@@ -495,7 +555,7 @@
   }
 
   .hero-enter {
-    animation: kineo-fade-up 560ms cubic-bezier(0.22, 0.68, 0.28, 1) both;
+    animation: kineo-fade-up var(--duration-enter) var(--ease-enter) both;
     animation-delay: var(--hero-delay);
   }
 
@@ -514,7 +574,7 @@
   }
 
   .icon-tilt {
-    transition: transform 240ms cubic-bezier(0.22, 0.68, 0.28, 1);
+    transition: transform var(--duration-state) var(--ease-state);
   }
 
   .card-lift:hover .icon-tilt {
@@ -608,8 +668,8 @@
     opacity: 0;
     transform: translateY(16px);
     transition:
-      opacity 480ms cubic-bezier(0.22, 0.68, 0.28, 1),
-      transform 480ms cubic-bezier(0.22, 0.68, 0.28, 1);
+      opacity var(--duration-enter) var(--ease-enter),
+      transform var(--duration-enter) var(--ease-enter);
     transition-delay: var(--reveal-delay);
   }
 
@@ -640,7 +700,7 @@
   }
 
   .row-enter {
-    animation: kineo-row-enter 420ms cubic-bezier(0.22, 0.68, 0.28, 1) both;
+    animation: kineo-row-enter var(--duration-enter) var(--ease-enter) both;
     animation-delay: var(--row-delay);
   }
 
@@ -845,11 +905,11 @@
   }
 
   .maplibregl-marker.is-entering .marker-dot {
-    animation: kineo-marker-enter 240ms cubic-bezier(0.22, 0.68, 0.28, 1) both;
+    animation: kineo-marker-enter var(--duration-enter) var(--ease-enter) both;
   }
 
   .maplibregl-marker.is-leaving .marker-dot {
-    animation: kineo-marker-exit 180ms ease-in both;
+    animation: kineo-marker-exit var(--duration-exit) var(--ease-exit) both;
   }
 
   /*

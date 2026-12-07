@@ -20,7 +20,7 @@ export function JoinCta() {
 
           <div className="relative flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
             <div className="min-w-0">
-              <h2 className="text-3xl leading-[1.1] font-medium tracking-tight text-balance sm:text-4xl">
+              <h2 className="text-display-sm text-balance sm:text-headline">
                 {joinCta.title}
               </h2>
               <p className="mt-3 max-w-md text-sm leading-relaxed text-muted sm:text-base">

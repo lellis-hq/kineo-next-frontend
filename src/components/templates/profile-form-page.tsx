@@ -26,9 +26,7 @@ export function ProfileFormPage({
       </BackLink>
 
       <Card className="p-6 sm:p-8">
-        <h1 className="text-xl font-medium tracking-tight sm:text-2xl">
-          {title}
-        </h1>
+        <h1 className="text-headline-md">{title}</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted">{subtitle}</p>
 
         <div className="mt-6">{children}</div>
