@@ -162,4 +162,16 @@ export type Specialty =
 
 export type ProfileType = "INSTALLED" | "REPLACEMENT" | "BOTH";
 
+export type AvailabilityStatus = "AVAILABLE" | "SOON" | "PAUSED";
+
+export type ClinicalAct =
+  | "OMNIPRATIQUE"
+  | "ENDODONTIE_MECANISEE"
+  | "PROTHESE_FIXEE"
+  | "EMPREINTE_OPTIQUE"
+  | "CHIRURGIE_ORALE"
+  | "PEDODONTIE"
+  | "IMPLANTOLOGIE"
+  | "PARODONTOLOGIE";
+
 export type ApiProfile = Wire["Profile"];

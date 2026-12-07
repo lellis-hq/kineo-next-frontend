@@ -14,6 +14,8 @@ import {
   type ApplicationDecisionSource,
   type ApplicationRejectionBucket,
   type ApplicationStatus,
+  type AvailabilityStatus,
+  type ClinicalAct,
   type ProfileType,
   REPLACEMENT_LISTING_STATUSES,
   type ReplacementListingStatus,
@@ -29,6 +31,8 @@ type Same<A, B> = A extends B ? (B extends A ? true : false) : false;
 type PARITY = [
   Same<Specialty, Wire["Profile"]["specialty"]>,
   Same<ProfileType, Wire["Profile"]["profileType"]>,
+  Same<AvailabilityStatus, Wire["Profile"]["availabilityStatus"]>,
+  Same<ClinicalAct, NonNullable<Wire["Profile"]["clinicalActs"]>[number]>,
   Same<ReplacementListingStatus, Wire["ReplacementListing"]["status"]>,
   Same<ApplicationStatus, Wire["Application"]["status"]>,
   Same<ApplicationDecisionSource | null, Wire["Application"]["decisionSource"]>,
@@ -53,6 +57,14 @@ type PARITY = [
 type COVERAGE = [
   Specialty extends Wire["Profile"]["specialty"] ? true : false,
   ProfileType extends Wire["Profile"]["profileType"] ? true : false,
+  AvailabilityStatus extends NonNullable<Wire["Profile"]["availabilityStatus"]>
+    ? true
+    : false,
+  ClinicalAct extends
+    | NonNullable<Wire["Profile"]["clinicalActs"]>[number]
+    | undefined
+    ? true
+    : false,
   ReplacementListingStatus extends Wire["ReplacementListing"]["status"]
     ? true
     : false,
@@ -68,9 +80,30 @@ type COVERAGE = [
     : false,
 ];
 
-const PARITY_SAYS: PARITY = [true, true, true, true, true, true, true, true];
+const PARITY_SAYS: PARITY = [
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+];
 
-const COVERAGE_SAYS: COVERAGE = [true, true, true, true, true, true, true];
+const COVERAGE_SAYS: COVERAGE = [
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+];
 
 describe("API contract parity", () => {
   it("says exactly what the document publishes", () => {

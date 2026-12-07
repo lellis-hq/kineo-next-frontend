@@ -99,6 +99,15 @@ const PROFILE_FIELD_LABELS: Record<string, string> = {
   latitude: "Latitude",
   longitude: "Longitude",
   isPublic: "Visibilité publique",
+  phone: "Téléphone",
+  bio: "Présentation",
+  availabilityStatus: "Disponibilité",
+  availableFrom: "Disponible à partir du",
+  radiusKm: "Rayon de déplacement",
+  minRetrocession: "Rétrocession minimale",
+  clinicalActs: "Actes cliniques",
+  software: "Logiciels",
+  imagingEquipment: "Imagerie",
 };
 
 /** One "Label : message" line per backend field issue. */

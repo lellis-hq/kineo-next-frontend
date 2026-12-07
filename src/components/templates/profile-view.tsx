@@ -10,7 +10,13 @@ import { DeleteAccountSection } from "@/components/organisms/delete-account-sect
 import { ProfileIdentity } from "@/components/organisms/profile-identity";
 import { UserInfoFields } from "@/components/organisms/user-info-fields";
 import { fileUrl } from "@/lib/files";
-import { PROFILE_TYPE_LABELS, SPECIALTY_LABELS } from "@/lib/profile";
+import { formatDate } from "@/lib/format";
+import {
+  AVAILABILITY_STATUS_LABELS,
+  CLINICAL_ACT_LABELS,
+  PROFILE_TYPE_LABELS,
+  SPECIALTY_LABELS,
+} from "@/lib/profile";
 import type { ApiProfile, ApiStoredFile, ApiUser } from "@/lib/types/api";
 
 /** Which success banner the redirect from the edit form left behind. */
@@ -111,6 +117,9 @@ export function ProfileView({
 }) {
   const avatar = files.find((file) => file.kind === "AVATAR") ?? null;
   const cv = files.find((file) => file.kind === "CV") ?? null;
+  const clinicalActLabels = (profile.clinicalActs ?? []).map(
+    (act) => CLINICAL_ACT_LABELS[act],
+  );
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
@@ -143,6 +152,11 @@ export function ProfileView({
             <AsideSection label="Coordonnées">
               <dl className="flex flex-col gap-4">
                 <AsideFact label="E-mail">{user.email}</AsideFact>
+                <AsideFact label="Téléphone">
+                  {profile.phone ?? (
+                    <span className="text-muted">Non renseigné</span>
+                  )}
+                </AsideFact>
               </dl>
             </AsideSection>
 
@@ -165,6 +179,107 @@ export function ProfileView({
             </AsideSection>
 
             <div className="h-px bg-border" aria-hidden="true" />
+
+            <AsideSection label="Disponibilité">
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-xs text-muted">Remplacements</span>
+                {profile.availabilityStatus === "AVAILABLE" ? (
+                  <span className="inline-flex items-center gap-1.5 text-label-sm text-primary">
+                    <span
+                      aria-hidden="true"
+                      className="size-1.5 rounded-full bg-primary"
+                    />
+                    {AVAILABILITY_STATUS_LABELS.AVAILABLE}
+                  </span>
+                ) : profile.availabilityStatus === "SOON" ? (
+                  <span className="inline-flex items-center gap-1.5 text-label-sm text-foreground">
+                    <span
+                      aria-hidden="true"
+                      className="size-1.5 rounded-full bg-warning"
+                    />
+                    {AVAILABILITY_STATUS_LABELS.SOON}
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 text-label-sm text-muted">
+                    <span
+                      aria-hidden="true"
+                      className="size-1.5 rounded-full bg-border-strong"
+                    />
+                    {profile.availabilityStatus
+                      ? AVAILABILITY_STATUS_LABELS[profile.availabilityStatus]
+                      : AVAILABILITY_STATUS_LABELS.AVAILABLE}
+                  </span>
+                )}
+              </div>
+              {(profile.availableFrom ||
+                profile.radiusKm !== null ||
+                profile.minRetrocession !== null) && (
+                <dl className="flex flex-col gap-4">
+                  {profile.availableFrom && (
+                    <AsideFact label="Disponible à partir du">
+                      {formatDate(profile.availableFrom.slice(0, 10))}
+                    </AsideFact>
+                  )}
+                  {profile.radiusKm != null && (
+                    <AsideFact label="Rayon de déplacement">
+                      {profile.radiusKm} km
+                    </AsideFact>
+                  )}
+                  {profile.minRetrocession != null && (
+                    <AsideFact label="Rétrocession minimale">
+                      {profile.minRetrocession}&nbsp;%
+                    </AsideFact>
+                  )}
+                </dl>
+              )}
+            </AsideSection>
+
+            <div className="h-px bg-border" aria-hidden="true" />
+
+            {profile.bio && (
+              <>
+                <AsideSection label="Présentation">
+                  <p className="text-sm leading-relaxed text-foreground/85">
+                    {profile.bio}
+                  </p>
+                </AsideSection>
+                <div className="h-px bg-border" aria-hidden="true" />
+              </>
+            )}
+
+            {(clinicalActLabels.length > 0 ||
+              (profile.software ?? []).length > 0 ||
+              (profile.imagingEquipment ?? []).length > 0) && (
+              <>
+                <AsideSection label="Actes et outils">
+                  <div className="flex flex-col gap-4">
+                    {clinicalActLabels.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {clinicalActLabels.map((label) => (
+                          <span
+                            key={label}
+                            className="inline-flex items-center rounded-control border border-border bg-surface-2 px-2 py-1 text-xs text-muted"
+                          >
+                            {label}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {(profile.software ?? []).length > 0 && (
+                      <AsideFact label="Logiciels">
+                        {(profile.software ?? []).join(", ")}
+                      </AsideFact>
+                    )}
+                    {(profile.imagingEquipment ?? []).length > 0 && (
+                      <AsideFact label="Imagerie">
+                        {(profile.imagingEquipment ?? []).join(", ")}
+                      </AsideFact>
+                    )}
+                  </div>
+                </AsideSection>
+                <div className="h-px bg-border" aria-hidden="true" />
+              </>
+            )}
 
             <AsideSection label="Visibilité">
               <div className="flex items-center justify-between gap-4">

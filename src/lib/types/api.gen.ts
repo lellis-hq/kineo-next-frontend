@@ -686,6 +686,30 @@ export interface components {
             longitude?: number;
             /** @description Whether the profile is visible in the public directory */
             isPublic?: boolean;
+            /** @description Contact phone; shown on the member's own profile only */
+            phone?: string;
+            /** @description Free-text professional presentation */
+            bio?: string;
+            /**
+             * @description Whether the member is open to a replacement right now
+             * @enum {string}
+             */
+            availabilityStatus?: "AVAILABLE" | "SOON" | "PAUSED";
+            /** @description Earliest start date, when not available right away */
+            availableFrom?: string;
+            /** @description How far the member accepts to travel, in kilometres */
+            radiusKm?: number;
+            /** @description Minimum accepted revenue share, in percent */
+            minRetrocession?: number;
+            /**
+             * @description Clinical acts mastered, from the closed reference list
+             * @enum {string}
+             */
+            clinicalActs?: Array<"OMNIPRATIQUE" | "ENDODONTIE_MECANISEE" | "PROTHESE_FIXEE" | "EMPREINTE_OPTIQUE" | "CHIRURGIE_ORALE" | "PEDODONTIE" | "IMPLANTOLOGIE" | "PARODONTOLOGIE">;
+            /** @description Practice-management software the member masters */
+            software?: Array<string>;
+            /** @description Imaging and optical-impression equipment */
+            imagingEquipment?: Array<string>;
         };
         Profile: {
             id: string;
@@ -703,6 +727,18 @@ export interface components {
             departmentCode: string | null;
             latitude: number | null;
             longitude: number | null;
+            phone?: string | null;
+            bio?: string | null;
+            /** @enum {string} */
+            availabilityStatus?: "AVAILABLE" | "SOON" | "PAUSED";
+            /** Format: date-time */
+            availableFrom?: string | null;
+            radiusKm?: number | null;
+            minRetrocession?: number | null;
+            /** @enum {string} */
+            clinicalActs?: Array<"OMNIPRATIQUE" | "ENDODONTIE_MECANISEE" | "PROTHESE_FIXEE" | "EMPREINTE_OPTIQUE" | "CHIRURGIE_ORALE" | "PEDODONTIE" | "IMPLANTOLOGIE" | "PARODONTOLOGIE">;
+            software?: Array<string>;
+            imagingEquipment?: Array<string>;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -749,6 +785,17 @@ export interface components {
             departmentCode: string | null;
             latitude: number | null;
             longitude: number | null;
+            bio?: string | null;
+            /** @enum {string} */
+            availabilityStatus?: "AVAILABLE" | "SOON" | "PAUSED";
+            /** Format: date-time */
+            availableFrom?: string | null;
+            radiusKm?: number | null;
+            minRetrocession?: number | null;
+            /** @enum {string} */
+            clinicalActs?: Array<"OMNIPRATIQUE" | "ENDODONTIE_MECANISEE" | "PROTHESE_FIXEE" | "EMPREINTE_OPTIQUE" | "CHIRURGIE_ORALE" | "PEDODONTIE" | "IMPLANTOLOGIE" | "PARODONTOLOGIE">;
+            software?: Array<string>;
+            imagingEquipment?: Array<string>;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */

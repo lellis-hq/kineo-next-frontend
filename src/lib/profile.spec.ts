@@ -21,6 +21,15 @@ const valid = {
   latitude: "",
   longitude: "",
   isPublic: true,
+  phone: "",
+  bio: "",
+  availabilityStatus: "",
+  availableFrom: "",
+  radiusKm: "",
+  minRetrocession: "",
+  clinicalActs: [],
+  software: "",
+  imagingEquipment: "",
 } satisfies ProfileFormValues;
 
 describe("RPPS", () => {
@@ -115,5 +124,92 @@ describe("completenessSentence", () => {
     expect(completenessSentence([item("votre photo", false)])).toBe(
       "Il manque votre photo.",
     );
+  });
+});
+
+describe("validateProfileForm — profile extensions", () => {
+  test("carries the extension fields into the payload", () => {
+    const result = validateProfileForm({
+      ...valid,
+      phone: "06 12 34 56 78",
+      bio: " Remplaçant omnibatique. ",
+      availabilityStatus: "SOON",
+      availableFrom: "2026-04-01",
+      radiusKm: "50",
+      minRetrocession: "35",
+      clinicalActs: ["OMNIPRATIQUE", "OMNIPRATIQUE", "IMPLANTOLOGIE"],
+      software: "Logosw, Julie, Logosw",
+      imagingEquipment: "3Shape Trios",
+    });
+    expect(result.error).toBeUndefined();
+    expect(result.payload?.phone).toBe("06 12 34 56 78");
+    expect(result.payload?.bio).toBe("Remplaçant omnibatique.");
+    expect(result.payload?.availabilityStatus).toBe("SOON");
+    expect(result.payload?.availableFrom).toBe("2026-04-01");
+    expect(result.payload?.radiusKm).toBe(50);
+    expect(result.payload?.minRetrocession).toBe(35);
+    expect(result.payload?.clinicalActs).toEqual([
+      "OMNIPRATIQUE",
+      "IMPLANTOLOGIE",
+    ]);
+    expect(result.payload?.software).toEqual(["Logosw", "Julie"]);
+    expect(result.payload?.imagingEquipment).toEqual(["3Shape Trios"]);
+  });
+
+  test("refuses an unsafe phone number", () => {
+    expect(
+      validateProfileForm({ ...valid, phone: "abcdef" }).error,
+    ).toBeDefined();
+    expect(
+      validateProfileForm({ ...valid, phone: "12345" }).error,
+    ).toBeDefined();
+    expect(
+      validateProfileForm({ ...valid, phone: "061234567890123456789" }).error,
+    ).toBeDefined();
+  });
+
+  test("refuses an oversized bio", () => {
+    expect(
+      validateProfileForm({ ...valid, bio: "a".repeat(601) }).error,
+    ).toBeDefined();
+  });
+
+  test("refuses out-of-range radius and retrocession", () => {
+    expect(
+      validateProfileForm({ ...valid, radiusKm: "200" }).error,
+    ).toBeDefined();
+    expect(
+      validateProfileForm({ ...valid, radiusKm: "2" }).error,
+    ).toBeDefined();
+    expect(
+      validateProfileForm({ ...valid, minRetrocession: "150" }).error,
+    ).toBeDefined();
+  });
+
+  test("refuses an unparseable availability date", () => {
+    expect(
+      validateProfileForm({ ...valid, availableFrom: "01/04/2026" }).error,
+    ).toBeDefined();
+    expect(
+      validateProfileForm({ ...valid, availableFrom: "2026-13-40" }).error,
+    ).toBeDefined();
+  });
+
+  test("refuses too many tools", () => {
+    expect(
+      validateProfileForm({
+        ...valid,
+        software: Array.from({ length: 11 }, (_, i) => `Soft ${i}`).join(", "),
+      }).error,
+    ).toBeDefined();
+  });
+
+  test("refuses a tool label past its bound", () => {
+    expect(
+      validateProfileForm({
+        ...valid,
+        imagingEquipment: "a".repeat(61),
+      }).error,
+    ).toBeDefined();
   });
 });
