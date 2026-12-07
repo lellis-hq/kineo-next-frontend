@@ -2,7 +2,16 @@ import type { ReactNode } from "react";
 import { Badge } from "@/components/atoms/badge";
 import { Button } from "@/components/atoms/button";
 import { Card } from "@/components/atoms/card";
-import { ClockIcon, LayersIcon, MapPinIcon } from "@/components/atoms/icons";
+import {
+  CalendarIcon,
+  CheckIcon,
+  ClockIcon,
+  EyeIcon,
+  FileTextIcon,
+  LayersIcon,
+  MapPinIcon,
+} from "@/components/atoms/icons";
+import { SectionTitle } from "@/components/atoms/section-title";
 import { ApplicationMessage } from "@/components/molecules/application-message";
 import { ApplicationStatusBanner } from "@/components/molecules/application-status-banner";
 import { ApplicationWithdraw } from "@/components/molecules/application-withdraw";
@@ -110,7 +119,7 @@ export function ApplicationDetailView({
         </div>
       </section>
 
-      <div className="mt-8 grid gap-px overflow-hidden rounded-card border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-8 grid gap-px overflow-hidden rounded-card border border-border bg-border sm:grid-cols-2">
         <FactCell label="Période">
           <p className="font-mono text-sm text-foreground">
             {listing.dateRange ?? "Non communiquée"}
@@ -121,23 +130,11 @@ export function ApplicationDetailView({
             {listing.remuneration ?? "Non précisée"}
           </p>
         </FactCell>
-        <FactCell label="Envoyée le">
-          <p className="font-mono text-sm text-foreground">
-            {formatDateTime(application.createdAt)}
-          </p>
-        </FactCell>
-        <FactCell label="Consultée par le cabinet">
-          <p className="font-mono text-sm text-foreground">
-            {application.viewedAt
-              ? formatDateTime(application.viewedAt)
-              : "Pas encore"}
-          </p>
-        </FactCell>
       </div>
 
-      <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
+      <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
         <div className="flex min-w-0 flex-col gap-10">
-          <Card className="flex-1 px-5 py-5 shadow-[var(--shadow-card)] sm:px-6 sm:py-6">
+          <Card className="px-5 py-5 shadow-[var(--shadow-card)] sm:px-6 sm:py-6">
             <ApplicationMessage
               message={application.message}
               canEdit={application.status === "PENDING"}
@@ -145,10 +142,40 @@ export function ApplicationDetailView({
             />
           </Card>
 
+          <Card className="px-5 py-5 shadow-[var(--shadow-card)] sm:px-6 sm:py-6">
+            <SectionTitle className="text-lg leading-tight">
+              Votre dossier
+            </SectionTitle>
+            <dl className="mt-2 divide-y divide-border">
+              <FactRow mark={<FileTextIcon />} label="Référence">
+                <span className="font-mono text-xs break-all">
+                  {application.id}
+                </span>
+              </FactRow>
+              <FactRow mark={<CalendarIcon />} label="Envoyée le">
+                {formatDateTime(application.createdAt)}
+              </FactRow>
+              <FactRow mark={<EyeIcon />} label="Consultée par le cabinet">
+                {application.viewedAt ? (
+                  formatDateTime(application.viewedAt)
+                ) : (
+                  <span className="font-normal text-muted">Pas encore</span>
+                )}
+              </FactRow>
+              <FactRow mark={<CheckIcon />} label="Réponse du cabinet">
+                {application.respondedAt ? (
+                  formatDateTime(application.respondedAt)
+                ) : (
+                  <span className="font-normal text-muted">En attente</span>
+                )}
+              </FactRow>
+            </dl>
+          </Card>
+
           {canWithdraw && <ApplicationWithdraw onWithdraw={onWithdraw} />}
         </div>
 
-        <aside className="lg:self-start lg:sticky lg:top-24">
+        <aside className="lg:sticky lg:top-24">
           <section className="rounded-card border border-border bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
             <SectionLabel>L'annonce</SectionLabel>
             <dl className="mt-4 divide-y divide-border">
