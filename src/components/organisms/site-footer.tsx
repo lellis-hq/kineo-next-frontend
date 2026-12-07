@@ -33,7 +33,8 @@ function FooterLink({ href, label }: { href: string; label: string }) {
   );
 }
 
-function FooterLinkGroup({
+/** One link row: its quiet title, then the links on the same line. */
+function FooterLinkRow({
   title,
   links,
 }: {
@@ -41,69 +42,56 @@ function FooterLinkGroup({
   links: Array<{ label: string; href: string }>;
 }) {
   return (
-    <nav aria-label={title} className="min-w-40">
+    <nav
+      aria-label={title}
+      className="flex flex-wrap items-center gap-x-4 gap-y-1"
+    >
       <h3 className="text-label-sm text-faint">{title}</h3>
-
-      <ul className="mt-3 flex flex-col gap-2.5">
-        {links.map((link) => (
-          <li key={`${title}-${link.label}`}>
-            <FooterLink href={link.href} label={link.label} />
-          </li>
-        ))}
-      </ul>
+      {links.map((link) => (
+        <FooterLink
+          key={`${title}-${link.label}`}
+          href={link.href}
+          label={link.label}
+        />
+      ))}
     </nav>
   );
 }
 
 /**
- * The site footer, in the templates' own language: a brand statement, the
- * link columns, then the wordmark set huge and quiet — the same Space
- * Grotesk the hero opens with — over a hairline legal row. `bg-background`
- * rather than `bg-surface`, so it doesn't merge with the call-to-action band
- * above it.
+ * A one-band footer: brand and tagline on the left, both link rows on the
+ * right, the legal line under a hairline. `bg-background` rather than
+ * `bg-surface`, so it doesn't merge with the call-to-action band above it.
  */
 export function SiteFooter() {
   return (
-    <footer className="overflow-hidden border-t border-border bg-background">
-      <div className={cn(SITE_SHELL, "pt-8 pb-5 sm:pt-10")}>
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between lg:gap-16">
-          <div className="min-w-0 max-w-sm">
-            <div className="flex items-center gap-2.5">
-              <Link
-                href="/"
-                aria-label="Kineo — Accueil"
-                className="inline-flex rounded-control"
-              >
-                <KineoLogo />
-              </Link>
-              <BetaBadge />
-            </div>
-
-            <p className="mt-3 text-title-lg text-balance">
+    <footer className="border-t border-border bg-background">
+      <div className={cn(SITE_SHELL, "py-5")}>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Link
+              href="/"
+              aria-label="Kineo — Accueil"
+              className="inline-flex shrink-0 rounded-control"
+            >
+              <KineoLogo />
+            </Link>
+            <BetaBadge />
+            <span className="hidden min-w-0 truncate text-sm text-muted md:inline">
               {footerContent.tagline}
-            </p>
+            </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 sm:gap-12 lg:shrink-0">
-            <FooterLinkGroup
-              title="Produit"
-              links={footerContent.productLinks}
-            />
-            <FooterLinkGroup
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
+            <FooterLinkRow title="Produit" links={footerContent.productLinks} />
+            <FooterLinkRow
               title="Légal & Contact"
               links={footerContent.legalLinks}
             />
           </div>
         </div>
 
-        <p
-          aria-hidden="true"
-          className="mt-8 text-center font-display text-[clamp(2.5rem,6vw,4.5rem)] leading-none font-semibold tracking-tight text-foreground/[0.05] select-none"
-        >
-          Kineo
-        </p>
-
-        <div className="mt-5 border-t border-border pt-3">
+        <div className="mt-4 border-t border-border pt-3">
           <p className="text-2xs text-faint">
             © {COPYRIGHT_YEAR} Kineo. Tous droits réservés.
           </p>
