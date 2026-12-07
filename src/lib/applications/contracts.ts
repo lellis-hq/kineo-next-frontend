@@ -96,6 +96,8 @@ export interface ApplicationEntry {
   withdrawnReason?: string;
   viewedAt?: string;
   respondedAt?: string;
+  /** Last write on the row — the dossier's « Dernière mise à jour ». */
+  updatedAt: string;
   listing: ApplicationListingInfo;
 }
 

@@ -254,6 +254,7 @@ export function adaptApplicationEntry(
     withdrawnReason: application.withdrawnReason?.trim() || undefined,
     viewedAt: application.viewedAt ?? undefined,
     respondedAt: application.respondedAt ?? undefined,
+    updatedAt: application.updatedAt,
     listing: adaptListingInfo(application),
   };
 }
