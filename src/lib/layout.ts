@@ -1,8 +1,8 @@
 /**
  * The fluid gutters: 16px on a phone, growing with the viewport, capped at
- * 64px on very wide screens. Shared so every band breathes in step.
+ * 72px on very wide screens. Shared so every band breathes in step.
  */
-export const SITE_GUTTERS = "px-[clamp(1rem,3vw,4rem)]";
+export const SITE_GUTTERS = "px-[clamp(1rem,3.5vw,4.5rem)]";
 
 /** Member console page shell — listings, applications, profile. */
 export const PAGE_CONTAINER =
