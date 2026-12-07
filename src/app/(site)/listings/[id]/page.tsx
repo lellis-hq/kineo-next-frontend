@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { LoadingState } from "@/components/molecules/loading-state";
-import { Panel } from "@/components/molecules/panel";
 import { ApplyToListing } from "@/components/organisms/apply-to-listing";
 import { BrowseListingDetailView } from "@/components/templates/browse-listing-detail-view";
 import { serverTransport } from "@/lib/api-transport.server";
@@ -40,30 +39,24 @@ async function ApplyEntryInner({ listingId }: { listingId: string }) {
     case "unavailable":
       // The posting stays readable; only the apply entry needs the session.
       return (
-        <Panel title="Candidature">
-          <p className="text-sm text-muted">
-            Impossible de vérifier votre session pour le moment. Rechargez la
-            page dans un instant pour postuler.
-          </p>
-        </Panel>
+        <p className="text-sm text-muted">
+          Impossible de vérifier votre session pour le moment. Rechargez la page
+          dans un instant pour postuler.
+        </p>
       );
     case "member":
       if (auth.role === null) {
         return (
-          <Panel title="Candidature">
-            <p className="text-sm text-muted">
-              <Link href="/profile/create" className="font-medium">
-                Créez votre profil
-              </Link>{" "}
-              pour postuler à cette annonce.
-            </p>
-          </Panel>
+          <p className="text-sm text-muted">
+            <Link href="/profile/create" className="font-medium">
+              Créez votre profil
+            </Link>{" "}
+            pour postuler à cette annonce.
+          </p>
         );
       }
       return auth.role === "INSTALLED" ? null : (
-        <Panel title="Candidature">
-          <ApplyToListing listingId={listingId} />
-        </Panel>
+        <ApplyToListing listingId={listingId} />
       );
   }
 }
