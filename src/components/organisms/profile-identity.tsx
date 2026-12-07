@@ -1,7 +1,6 @@
 import { Avatar } from "@/components/atoms/avatar";
 import { Button } from "@/components/atoms/button";
-import { PencilIcon } from "@/components/atoms/icons";
-import { VerifiedBadge } from "@/components/molecules/verified-badge";
+import { CheckIcon, PencilIcon } from "@/components/atoms/icons";
 import {
   completenessSentence,
   formatMemberSince,
@@ -12,8 +11,8 @@ import {
 import type { ApiProfile, ApiUser } from "@/lib/types/api";
 
 /**
- * The top of /profile: who the member is, in one line, and what is missing
- * from their profile, in one sentence.
+ * The top of /profile: who the member is, in one clean line under a hairline —
+ * name, practice, city, the RPPS number once verified — and the edit action.
  */
 export function ProfileIdentity({
   user,
@@ -32,7 +31,7 @@ export function ProfileIdentity({
   );
 
   return (
-    <header className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+    <header className="flex flex-col gap-6 border-b border-border pb-8 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-center gap-4 sm:gap-5">
         <Avatar
           name={user.name ?? user.email}
@@ -40,17 +39,28 @@ export function ProfileIdentity({
           className="size-16 text-xl sm:size-20 sm:text-2xl"
         />
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h1 className="min-w-0 truncate text-display-sm sm:text-headline">
-              {user.name ?? "Mon profil"}
-            </h1>
-            {profile.verified && <VerifiedBadge label="Identité vérifiée" />}
-          </div>
+          <h1 className="truncate text-headline sm:text-display">
+            {user.name ?? "Mon profil"}
+          </h1>
           <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
             <span>{PROFILE_TYPE_LABELS[profile.profileType]}</span>
             <span aria-hidden="true">·</span>
             <span>{SPECIALTY_LABELS[profile.specialty]}</span>
+            {profile.city && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{profile.city}</span>
+              </>
+            )}
           </p>
+          {profile.rppsNumber && (
+            <p className="mt-1.5 inline-flex items-center gap-1.5 font-mono text-xs text-primary tabular-nums">
+              {profile.verified && (
+                <CheckIcon aria-hidden="true" className="size-3.5" />
+              )}
+              RPPS {profile.rppsNumber}
+            </p>
+          )}
           <p className="mt-1 text-xs text-faint">
             Membre depuis {formatMemberSince(user.createdAt)}
             {missing && <> · {missing}</>}
@@ -58,13 +68,9 @@ export function ProfileIdentity({
         </div>
       </div>
 
-      <Button
-        variant="outline"
-        onClick={onEditProfile}
-        className="w-full shrink-0 sm:w-auto"
-      >
+      <Button onClick={onEditProfile} className="w-full shrink-0 sm:w-auto">
         <PencilIcon className="size-4" />
-        Modifier le profil pro
+        Modifier le profil
       </Button>
     </header>
   );

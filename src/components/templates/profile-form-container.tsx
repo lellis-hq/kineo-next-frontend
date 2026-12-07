@@ -31,7 +31,7 @@ const MODES = {
   edit: {
     backHref: "/profile",
     backLabel: "Retour au profil",
-    title: "Modifier le profil professionnel",
+    title: "Modifier le profil",
     subtitle:
       "Mettez à jour vos informations professionnelles. Les changements seront visibles après enregistrement.",
     submitLabel: "Enregistrer les modifications",
