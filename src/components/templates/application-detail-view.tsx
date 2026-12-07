@@ -1,34 +1,44 @@
+import type { ReactNode } from "react";
 import { Badge } from "@/components/atoms/badge";
+import { Button } from "@/components/atoms/button";
 import { Card } from "@/components/atoms/card";
-import {
-  CalendarIcon,
-  LayersIcon,
-  MapPinIcon,
-  PercentIcon,
-} from "@/components/atoms/icons";
+import { ClockIcon, LayersIcon, MapPinIcon } from "@/components/atoms/icons";
 import { ApplicationMessage } from "@/components/molecules/application-message";
 import { ApplicationStatusBanner } from "@/components/molecules/application-status-banner";
 import { ApplicationWithdraw } from "@/components/molecules/application-withdraw";
 import { BackLink } from "@/components/molecules/back-link";
 import { FactRow } from "@/components/molecules/fact-row";
-import { Panel } from "@/components/molecules/panel";
 import { ProgressTrack } from "@/components/molecules/progress-track";
 import { SpecialtyIcon } from "@/components/molecules/specialty-icon";
 import {
   type ApplicationEntry,
   applicationProgress,
   applicationStatus,
-  practiceLabel,
   WITHDRAWABLE_STATUSES,
 } from "@/lib/applications";
-import { formatDayMonth, formatDurationDays } from "@/lib/format";
-import { BOARD_SHELL } from "@/lib/layout";
+import { formatDateTime } from "@/lib/format";
 import { specialtyLabel } from "@/lib/listings";
 
+/** A section's quiet heading, above its content. */
+function SectionLabel({ children }: { children: ReactNode }) {
+  return <h2 className="text-label-lg text-faint">{children}</h2>;
+}
+
+/** One scannable fact of the hairline facts band. */
+function FactCell({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="bg-surface px-5 py-4">
+      <p className="text-label-sm text-faint">{label}</p>
+      <div className="mt-1.5">{children}</div>
+    </div>
+  );
+}
+
 /**
- * One application, on the console board: its journey on top — the track the
- * list draws, here with its labels and dates — the posting down the rail,
- * the message and the withdrawal beside it.
+ * One application as its sender follows it: the journey up top — the track
+ * and what happened, in one featured card — then the facts to re-read at a
+ * glance, the message and the withdrawal in the main flow, and the posting's
+ * recap beside them. Same reading order as the posting page.
  */
 export function ApplicationDetailView({
   application,
@@ -41,86 +51,93 @@ export function ApplicationDetailView({
 }) {
   const { listing } = application;
   const status = applicationStatus(application);
-  const practice = practiceLabel(listing);
   const canWithdraw = WITHDRAWABLE_STATUSES.has(application.status);
 
   return (
-    <div className={BOARD_SHELL}>
-      <header className="flex flex-col gap-3 pt-2">
-        <BackLink href="/applications">Mes candidatures</BackLink>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <h1 className="min-w-0 text-display-sm break-words sm:text-headline">
-            {listing.title}
-          </h1>
+    <div className="mx-auto w-full max-w-[84rem] px-4 py-8 sm:px-6 sm:py-12">
+      <BackLink href="/applications">Mes candidatures</BackLink>
+
+      <header className="mt-8 flex flex-col sm:mt-10">
+        <div className="flex flex-wrap items-center gap-3">
           <Badge tone={status.tone} size="md">
             {status.label}
           </Badge>
         </div>
-        {practice && <p className="text-sm text-muted">{practice}</p>}
+
+        <h1 className="mt-4 max-w-3xl text-headline sm:text-display">
+          {listing.title}
+        </h1>
+
+        <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm text-muted">
+          {listing.practiceName && (
+            <span className="flex items-center gap-2">
+              <LayersIcon className="size-4 shrink-0" />
+              {listing.practiceName}
+            </span>
+          )}
+          {listing.practiceCity && (
+            <span className="flex items-center gap-2">
+              <MapPinIcon className="size-4 shrink-0" />
+              {listing.practiceCity}
+            </span>
+          )}
+          {listing.specialty && (
+            <span className="flex items-center gap-2">
+              <SpecialtyIcon
+                specialty={listing.specialty}
+                className="size-4 shrink-0"
+              />
+              {specialtyLabel(listing.specialty)}
+            </span>
+          )}
+          <span className="flex items-center gap-2 text-faint">
+            <ClockIcon className="size-4 shrink-0" />
+            {application.submittedLabel}
+          </span>
+        </div>
       </header>
 
-      <Panel title="Suivi">
-        <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-10">
+      <section
+        aria-label="Suivi de la candidature"
+        className="mt-10 rounded-card border border-border bg-surface p-6 shadow-[var(--shadow-card)] sm:p-8"
+      >
+        <h2 className="text-headline-md">Suivi</h2>
+        <div className="mt-8">
           <ProgressTrack steps={applicationProgress(application)} />
+        </div>
+        <div className="mt-8 border-t border-border pt-6">
           <ApplicationStatusBanner application={application} />
         </div>
-      </Panel>
+      </section>
 
-      <div className="grid items-start gap-3 lg:grid-cols-[22.5rem_minmax(0,1fr)]">
-        <Panel title="Annonce" className="order-2 lg:order-1">
-          <dl className="divide-y divide-border">
-            {listing.practiceName && (
-              <FactRow mark={<LayersIcon />} label="Cabinet">
-                {listing.practiceName}
-              </FactRow>
-            )}
-            {listing.practiceCity && (
-              <FactRow mark={<MapPinIcon />} label="Lieu">
-                {listing.practiceCity}
-              </FactRow>
-            )}
-            {listing.specialty && (
-              <FactRow
-                mark={<SpecialtyIcon specialty={listing.specialty} />}
-                label="Spécialité"
-              >
-                {specialtyLabel(listing.specialty)}
-              </FactRow>
-            )}
-            <FactRow mark={<CalendarIcon />} label="Période">
-              {listing.startDate && listing.endDate ? (
-                <>
-                  <span className="block whitespace-nowrap">
-                    {formatDayMonth(listing.startDate)} →{" "}
-                    {formatDayMonth(listing.endDate)}
-                  </span>
-                  <span className="block text-xs font-normal text-muted">
-                    {formatDurationDays(listing.startDate, listing.endDate)}
-                  </span>
-                </>
-              ) : (
-                <span className="font-normal text-muted">Non communiquée</span>
-              )}
-            </FactRow>
-            <FactRow mark={<PercentIcon />} label="Rémunération">
-              {listing.remuneration ?? (
-                <span className="font-normal text-muted">Non précisée</span>
-              )}
-            </FactRow>
-          </dl>
+      <div className="mt-8 grid gap-px overflow-hidden rounded-card border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+        <FactCell label="Période">
+          <p className="font-mono text-sm text-foreground">
+            {listing.dateRange ?? "Non communiquée"}
+          </p>
+        </FactCell>
+        <FactCell label="Rémunération">
+          <p className="text-sm font-medium text-foreground">
+            {listing.remuneration ?? "Non précisée"}
+          </p>
+        </FactCell>
+        <FactCell label="Envoyée le">
+          <p className="font-mono text-sm text-foreground">
+            {formatDateTime(application.createdAt)}
+          </p>
+        </FactCell>
+        <FactCell label="Consultée par le cabinet">
+          <p className="font-mono text-sm text-foreground">
+            {application.viewedAt
+              ? formatDateTime(application.viewedAt)
+              : "Pas encore"}
+          </p>
+        </FactCell>
+      </div>
 
-          {listing.description && (
-            <div className="mt-4 rounded-control bg-tint px-4 py-3">
-              <p className="text-2xs text-muted">Description</p>
-              <p className="mt-1 text-sm leading-relaxed whitespace-pre-line text-foreground/85">
-                {listing.description}
-              </p>
-            </div>
-          )}
-        </Panel>
-
-        <div className="order-1 flex min-w-0 flex-col gap-3 lg:order-2">
-          <Card className="px-5 py-5 shadow-[var(--shadow-card)] sm:px-6">
+      <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
+        <div className="flex min-w-0 flex-col gap-10">
+          <Card className="px-5 py-5 shadow-[var(--shadow-card)] sm:px-6 sm:py-6">
             <ApplicationMessage
               message={application.message}
               canEdit={application.status === "PENDING"}
@@ -130,6 +147,46 @@ export function ApplicationDetailView({
 
           {canWithdraw && <ApplicationWithdraw onWithdraw={onWithdraw} />}
         </div>
+
+        <aside className="lg:sticky lg:top-24">
+          <section className="rounded-card border border-border bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
+            <SectionLabel>L'annonce</SectionLabel>
+            <dl className="mt-4 divide-y divide-border">
+              {listing.practiceName && (
+                <FactRow mark={<LayersIcon />} label="Cabinet">
+                  {listing.practiceName}
+                </FactRow>
+              )}
+              {listing.practiceCity && (
+                <FactRow mark={<MapPinIcon />} label="Lieu">
+                  {listing.practiceCity}
+                </FactRow>
+              )}
+              {listing.specialty && (
+                <FactRow
+                  mark={<SpecialtyIcon specialty={listing.specialty} />}
+                  label="Spécialité"
+                >
+                  {specialtyLabel(listing.specialty)}
+                </FactRow>
+              )}
+            </dl>
+            {listing.description && (
+              <p className="mt-4 line-clamp-3 text-sm leading-relaxed text-muted">
+                {listing.description}
+              </p>
+            )}
+            <div className="mt-5">
+              <Button
+                href={`/listings/${listing.id}`}
+                variant="outline"
+                className="w-full"
+              >
+                Revoir l'annonce
+              </Button>
+            </div>
+          </section>
+        </aside>
       </div>
     </div>
   );
