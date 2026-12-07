@@ -5,10 +5,12 @@
 export const SITE_GUTTERS = "px-[clamp(1rem,4.5vw,6rem)]";
 
 /**
- * The shell's ceiling: beyond 1440px the content stops stretching and
- * centres, so no band reads as a line across a wide monitor.
+ * The shell's ceiling, tuned so common screens never see it: at 1440px the
+ * fluid gutters already hold the content under 1680px, and a 1920px monitor
+ * gives up only about 60px a side. Only very wide screens stop stretching
+ * and centre, so no band reads as a line across a huge display.
  */
-export const SITE_WIDTH = "max-w-[90rem]";
+export const SITE_WIDTH = "max-w-[105rem]";
 
 /** Member console page shell — listings, applications, profile. */
 export const PAGE_CONTAINER =
