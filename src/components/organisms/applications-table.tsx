@@ -5,7 +5,11 @@ import { FileTextIcon } from "@/components/atoms/icons";
 import { ListingPeriodCell } from "@/components/molecules/listing-table-cells";
 import { SpecialtyIcon } from "@/components/molecules/specialty-icon";
 import { ApplicationRow } from "@/components/organisms/application-row";
-import { type ApplicationEntry, applicationStatus } from "@/lib/applications";
+import {
+  type ApplicationEntry,
+  applicationStatus,
+  isAwaitingDecision,
+} from "@/lib/applications";
 import { formatRelativeTime } from "@/lib/format";
 
 /**
@@ -30,6 +34,9 @@ export function ApplicationsTable({
               Annonce
             </th>
             <th scope="col">Période</th>
+            <th scope="col" className="text-right">
+              Envoyée
+            </th>
             <th scope="col" className="text-right">
               Statut
             </th>
@@ -59,7 +66,7 @@ export function ApplicationsTable({
                     {listing.specialty ? (
                       <SpecialtyIcon
                         specialty={listing.specialty}
-                        className="size-[var(--cell-icon)] shrink-0 text-foreground"
+                        className="size-[var(--cell-icon)] shrink-0 text-primary"
                       />
                     ) : (
                       <FileTextIcon className="size-[var(--cell-icon)] shrink-0 text-muted" />
@@ -92,16 +99,20 @@ export function ApplicationsTable({
                 </td>
 
                 <td className="text-right whitespace-nowrap">
-                  <Badge
-                    tone={status.tone}
-                    variant="plain"
-                    className="font-medium"
-                  >
-                    {status.label}
-                  </Badge>
-                  <span className="mt-1 block text-xs text-faint">
+                  <span className="text-xs text-muted tabular-nums">
                     {formatRelativeTime(application.createdAt)}
                   </span>
+                </td>
+
+                <td className="text-right whitespace-nowrap">
+                  <Badge tone={status.tone} className="font-medium">
+                    {status.label}
+                  </Badge>
+                  {isAwaitingDecision(application.status) && (
+                    <span className="mt-1 block text-2xs text-faint">
+                      {application.viewed ? "Consultée" : "Non consultée"}
+                    </span>
+                  )}
                 </td>
               </tr>
             );

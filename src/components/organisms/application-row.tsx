@@ -43,7 +43,7 @@ export function ApplicationRow({
         </div>
 
         <span className="flex shrink-0 items-center gap-2">
-          <Badge tone={status.tone} variant="plain" className="font-medium">
+          <Badge tone={status.tone} className="font-medium">
             {status.label}
           </Badge>
           <ArrowRightIcon
