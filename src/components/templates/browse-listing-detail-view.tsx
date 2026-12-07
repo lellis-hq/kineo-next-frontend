@@ -50,7 +50,7 @@ export function BrowseListingDetailView({
   const max = listing.maxApplications;
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+    <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
       <BackLink href="/listings">Annonces</BackLink>
 
       <header className="mt-8 flex flex-col sm:mt-10">
