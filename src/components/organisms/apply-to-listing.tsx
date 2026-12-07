@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * The apply section of a listing detail page: the form stands open, with an
- * optional message and the CV to send. The backend snapshots the profile CV
+ * The apply card of a listing detail page: a call to action first, the form
+ * opening in place, then a confirmation. The backend snapshots the profile CV
  * onto the application, so a file picked here is first uploaded to the
- * profile — replacing it — then copied. Who sees the form is decided by the
+ * profile — replacing it — then copied. Who sees the card is decided by the
  * server page; a refusal is reported through `applyErrorMessage`.
  */
 
@@ -36,6 +36,9 @@ import { useAsyncSubmit } from "@/lib/hooks/use-async-submit";
 import { signInOnExpiredSession } from "@/lib/session-redirect";
 import type { ApiStoredFile } from "@/lib/types/api";
 
+/** `sent` is terminal: nothing here un-applies. */
+type ApplyState = "closed" | "open" | "sent";
+
 /** Upload failures need the file wording; the rest, the application's. */
 function submitErrorMessage(error: unknown) {
   if (
@@ -57,7 +60,7 @@ export function ApplyToListing({
 }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
-  const [sent, setSent] = useState(false);
+  const [state, setState] = useState<ApplyState>("closed");
   const [draft, setDraft] = useState("");
   const [pickedCv, setPickedCv] = useState<File | null>(null);
   const [pickError, setPickError] = useState("");
@@ -104,10 +107,10 @@ export function ApplyToListing({
         setCvWarning(cvAttachErrorMessage(error));
       }
     });
-    if (created) setSent(true);
+    if (created) setState("sent");
   }
 
-  if (sent) {
+  if (state === "sent") {
     return (
       <section aria-label="Candidature envoyée" className="flex flex-col gap-3">
         <p className="flex items-center gap-2 text-sm font-medium">
@@ -135,25 +138,33 @@ export function ApplyToListing({
     );
   }
 
-  return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-      <p className="text-sm leading-relaxed text-muted">
-        Présentez-vous au cabinet en quelques lignes : expérience,
-        disponibilités. Le message est facultatif.
-      </p>
+  if (state === "closed") {
+    return (
+      <section aria-label="Postuler" className="flex flex-col gap-4">
+        <p className="text-sm leading-relaxed text-muted">
+          Un court message et votre CV suffisent — le message est facultatif.
+        </p>
+        <Button onClick={() => setState("open")} className="w-full">
+          Postuler
+        </Button>
+      </section>
+    );
+  }
 
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       <CountedTextarea
         label="Message au cabinet (optionnel)"
         value={draft}
         onChange={setDraft}
-        rows={5}
+        rows={4}
         maxLength={MESSAGE_MAX_LENGTH}
         placeholder={MESSAGE_PLACEHOLDER}
       />
 
       <div className="flex flex-col gap-2">
         <span className="field-label">CV</span>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
           <span className="flex min-w-0 items-center gap-2 text-sm text-foreground">
             <FileTextIcon className="size-4 shrink-0 text-muted" />
             <span className="truncate">
@@ -216,7 +227,7 @@ export function ApplyToListing({
         pending={sending}
         submitLabel="Envoyer la candidature"
         pendingLabel="Envoi…"
-        className="mt-1"
+        onCancel={() => setState("closed")}
       />
     </form>
   );

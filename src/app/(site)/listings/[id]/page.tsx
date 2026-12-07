@@ -17,20 +17,38 @@ export const metadata: Metadata = {
     "Détail d'une annonce de remplacement : cabinet, lieu, période, spécialité et description.",
 };
 
+/** « 2 places restantes sur 5 », or the uncapped equivalent. */
+function capacityLabel(count: number, max?: number) {
+  if (!max) {
+    return "Candidatures ouvertes";
+  }
+  const remaining = max - count;
+  if (remaining <= 0) {
+    return "Toutes les places sont pourvues";
+  }
+  return `${remaining} place${remaining > 1 ? "s" : ""} restante${remaining > 1 ? "s" : ""} sur ${max}`;
+}
+
 /**
  * The card the apply entry lives in, matched to who is reading: no profile
  * gets a link to create one, an installed-practice profile (which the backend
- * refuses) gets nothing. The listing is members-only, so `anonymous` means the
- * session read failed on its own. Everything else (own listing, quotas…) is
- * refused by the backend.
+ * refuses) learns why, a failed session read is told to retry. Everything
+ * else (own listing, quotas…) is refused by the backend.
  */
-function ApplyBand({ children }: { children: ReactNode }) {
+function ApplyBand({
+  capacity,
+  children,
+}: {
+  capacity: string;
+  children: ReactNode;
+}) {
   return (
     <section
       aria-label="Candidature"
-      className="mt-12 rounded-card border border-border bg-surface p-6 shadow-[var(--shadow-card)] sm:mt-14 sm:p-8"
+      className="rounded-card border border-border bg-surface p-6 shadow-[var(--shadow-card)] sm:p-7"
     >
       <h2 className="text-headline-md">Postuler</h2>
+      <p className="mt-2 text-sm text-muted">{capacity}</p>
       <div className="mt-5">{children}</div>
     </section>
   );
@@ -45,24 +63,35 @@ async function fetchProfileCv(): Promise<ApiStoredFile | null> {
   return cvs[0] ?? null;
 }
 
-function ApplyEntry({ listingId }: { listingId: string }) {
+function ApplyEntry({
+  listingId,
+  capacity,
+}: {
+  listingId: string;
+  capacity: string;
+}) {
   return (
     <Suspense fallback={null}>
-      <ApplyEntryInner listingId={listingId} />
+      <ApplyEntryInner listingId={listingId} capacity={capacity} />
     </Suspense>
   );
 }
 
-async function ApplyEntryInner({ listingId }: { listingId: string }) {
+async function ApplyEntryInner({
+  listingId,
+  capacity,
+}: {
+  listingId: string;
+  capacity: string;
+}) {
   const auth = await fetchServerAuth();
 
   switch (auth.status) {
     case "anonymous":
-      return null;
     case "unavailable":
       // The posting stays readable; only the apply entry needs the session.
       return (
-        <ApplyBand>
+        <ApplyBand capacity={capacity}>
           <p className="text-sm text-muted">
             Impossible de vérifier votre session pour le moment. Rechargez la
             page dans un instant pour postuler.
@@ -72,7 +101,7 @@ async function ApplyEntryInner({ listingId }: { listingId: string }) {
     case "member":
       if (auth.role === null) {
         return (
-          <ApplyBand>
+          <ApplyBand capacity={capacity}>
             <p className="text-sm text-muted">
               <Link href="/profile/create" className="font-medium">
                 Créez votre profil
@@ -83,10 +112,17 @@ async function ApplyEntryInner({ listingId }: { listingId: string }) {
         );
       }
       if (auth.role === "INSTALLED") {
-        return null;
+        return (
+          <ApplyBand capacity={capacity}>
+            <p className="text-sm text-muted">
+              Vous êtes connecté avec un profil de cabinet : seul un profil de
+              remplacement peut postuler à une annonce.
+            </p>
+          </ApplyBand>
+        );
       }
       return (
-        <ApplyBand>
+        <ApplyBand capacity={capacity}>
           <ApplyToListing listingId={listingId} cv={await fetchProfileCv()} />
         </ApplyBand>
       );
@@ -121,7 +157,15 @@ async function BrowseListingDetailPageInner({
     <BrowseListingDetailView
       listing={listing}
       photos={photos}
-      apply={<ApplyEntry listingId={listing.id} />}
+      apply={
+        <ApplyEntry
+          listingId={listing.id}
+          capacity={capacityLabel(
+            listing.applicationsCount,
+            listing.maxApplications,
+          )}
+        />
+      }
     />
   );
 }
