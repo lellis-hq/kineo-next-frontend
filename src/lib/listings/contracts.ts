@@ -191,34 +191,6 @@ export const LISTING_FILTERS: readonly ListingsFilterOption[] = [
   { id: "DRAFT", label: "Brouillons", statuses: ["DRAFT"] },
 ] as const;
 
-/**
- * Chips over the candidates received on one listing. One status per bucket:
- * the endpoint only sends the status breakdown.
- */
-export type ReceivedApplicationsFilter =
-  | "ALL"
-  | "PENDING"
-  | "SHORTLISTED"
-  | "ACCEPTED"
-  | "REJECTED"
-  | "WITHDRAWN";
-
-export interface ReceivedApplicationsFilterOption {
-  id: ReceivedApplicationsFilter;
-  label: string;
-  /** Backend status filter; absent means « no filter ». */
-  status?: ApplicationStatus;
-}
-
-export const RECEIVED_FILTERS: readonly ReceivedApplicationsFilterOption[] = [
-  { id: "ALL", label: "Tous" },
-  { id: "PENDING", label: "En attente", status: "PENDING" },
-  { id: "SHORTLISTED", label: "Présélectionnés", status: "SHORTLISTED" },
-  { id: "ACCEPTED", label: "Acceptés", status: "ACCEPTED" },
-  { id: "REJECTED", label: "Refusés", status: "REJECTED" },
-  { id: "WITHDRAWN", label: "Retirés", status: "WITHDRAWN" },
-] as const;
-
 export type ListingStatusCounts = StatusCounts<ReplacementListingStatus>;
 
 export type ReceivedApplicationCounts = StatusCounts<ApplicationStatus>;

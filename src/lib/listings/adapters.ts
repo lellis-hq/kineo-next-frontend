@@ -9,7 +9,6 @@ import type {
   ApiApplicationRow,
   ApiReplacementListing,
   ApplicationDecisionSource,
-  ApplicationStatus,
   ReplacementListingStatus,
 } from "../types/api";
 import type {
@@ -18,8 +17,6 @@ import type {
   ListingsFilter,
   MyListing,
   ReceivedApplication,
-  ReceivedApplicationCounts,
-  ReceivedApplicationsFilterOption,
 } from "./contracts";
 import {
   LISTING_FILTERS,
@@ -31,15 +28,6 @@ import { adaptListingBase } from "./shared";
 
 /** Shown in place of a name once the account is erased. */
 const ANONYMIZED_APPLICANT_NAME = "Candidat anonymisé";
-
-/** French labels per application status, as seen by the receiving practice. */
-export const RECEIVED_STATUS_LABELS: Record<ApplicationStatus, string> = {
-  PENDING: "En attente",
-  SHORTLISTED: "Présélectionné",
-  ACCEPTED: "Accepté",
-  REJECTED: "Refusé",
-  WITHDRAWN: "Retiré",
-};
 
 /**
  * Why the practice ruled the way it did, per row's `decisionSource`: a flat
@@ -176,14 +164,6 @@ export function listingFilterBuckets(
   }));
 }
 
-/** « 3 candidatures actives » — the count that decides whether to act. */
-export function formatActiveApplications(count: number): string {
-  if (count === 0) {
-    return "Aucune candidature active";
-  }
-  return `${count} candidature${plural(count)} active${plural(count)}`;
-}
-
 /** « 2 candidats sur 5 » — capacity, only when the listing declares a cap. */
 export function formatCapacity(
   count: number,
@@ -198,16 +178,6 @@ export function formatCapacity(
 /** « Dentiste » — the specialty a candidate practised, kept after erasure. */
 export function specialtyLabel(specialty: keyof typeof SPECIALTY_LABELS) {
   return SPECIALTY_LABELS[specialty];
-}
-
-export function countForReceivedFilter(
-  option: ReceivedApplicationsFilterOption,
-  counts: ReceivedApplicationCounts,
-): number {
-  if (!option.status) {
-    return counts.total;
-  }
-  return counts[option.status] ?? 0;
 }
 
 /**

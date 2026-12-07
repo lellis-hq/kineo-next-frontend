@@ -81,12 +81,6 @@ export const PROFILE_TYPE_LABELS: Record<ProfileType, string> = {
   BOTH: "Les deux",
 };
 
-export const PROFILE_TYPE_DESCRIPTIONS: Record<ProfileType, string> = {
-  INSTALLED: "Vous publiez des annonces pour trouver un remplaçant.",
-  REPLACEMENT: "Vous cherchez des remplacements à pourvoir.",
-  BOTH: "Vous publiez des annonces et candidatez aux remplacements.",
-};
-
 export const AVAILABILITY_STATUS_LABELS: Record<AvailabilityStatus, string> = {
   AVAILABLE: "Disponible",
   SOON: "Bientôt disponible",
