@@ -4,11 +4,7 @@ import { LoadingState } from "@/components/molecules/loading-state";
 import { ListingDetailContainer } from "@/components/templates/listing-detail-container";
 import { serverTransport } from "@/lib/api-transport.server";
 import { fetchListingImages } from "@/lib/files";
-import {
-  fetchListingApplications,
-  fetchMyListing,
-  LISTING_APPLICATIONS_PAGE_SIZE,
-} from "@/lib/listings";
+import { fetchListingApplications, fetchMyListing } from "@/lib/listings";
 import { requireExisting } from "@/lib/require-member";
 
 export const metadata: Metadata = {
@@ -18,9 +14,9 @@ export const metadata: Metadata = {
 };
 
 /**
- * The owner's page for one listing. The listing and its candidates are read in
- * parallel, both under `requireExisting`: "not yours" arrives as a 404 on one
- * and a 403 on the other, and must land on the 404 page either way.
+ * The owner's page for one listing. The listing and the candidate counters are
+ * read in parallel, both under `requireExisting`: "not yours" arrives as a 404
+ * on one and a 403 on the other, and must land on the 404 page either way.
  */
 export default function ListingDetailPage({
   params,
@@ -44,11 +40,7 @@ async function ListingDetailPageInner({
   const [listing, received, photos] = await Promise.all([
     requireExisting(fetchMyListing(id, serverTransport)),
     requireExisting(
-      fetchListingApplications(
-        id,
-        { limit: LISTING_APPLICATIONS_PAGE_SIZE },
-        serverTransport,
-      ),
+      fetchListingApplications(id, { page: 1, limit: 1 }, serverTransport),
     ),
     fetchListingImages(id, serverTransport).catch(() => []),
   ]);
@@ -57,7 +49,7 @@ async function ListingDetailPageInner({
     <ListingDetailContainer
       listingId={id}
       initialListing={listing}
-      initialReceived={received}
+      initialCounts={received.counts}
       initialPhotos={photos}
     />
   );

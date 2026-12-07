@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Badge } from "@/components/atoms/badge";
 import { BackLink } from "@/components/molecules/back-link";
@@ -12,97 +13,45 @@ import {
 } from "@/components/organisms/listing-actions";
 import { ListingDetailRail } from "@/components/organisms/listing-detail-rail";
 import { PhotoUpload } from "@/components/organisms/photo-upload";
-import { ReceivedApplicationsPanel } from "@/components/organisms/received-applications-panel";
 import { BOARD_SHELL } from "@/lib/layout";
 import {
   LISTING_STATUS_META,
-  type ListingApplicationsData,
   type MyListing,
   RECRUITING_STATUSES,
-  type ReceivedApplication,
-  type ReceivedApplicationsFilter,
+  type ReceivedApplicationCounts,
 } from "@/lib/listings";
 import type { ApiStoredFile } from "@/lib/types/api";
 
 export interface ListingDetailViewProps {
   listing: MyListing;
+  counts: ReceivedApplicationCounts;
   photos: ApiStoredFile[];
-  received: ListingApplicationsData;
-  receivedFilter: ReceivedApplicationsFilter;
-  onReceivedFilterChange: (filter: ReceivedApplicationsFilter) => void;
-  onPageChange: (page: number) => void;
-  onPrefetchPage?: (page: number) => void;
-  loading: boolean;
   acting: boolean;
   error?: string;
   feedback?: string;
   onClose: () => void;
   onCancel: () => void;
-  /** Decisions on one received application — write then re-read in one call. */
-  onApplicationViewed: (applicationId: string) => Promise<void>;
-  onApplicationShortlist: (applicationId: string) => Promise<void>;
-  onApplicationAccept: (applicationId: string) => Promise<void>;
-  onApplicationReject: (
-    applicationId: string,
-    reason: string | undefined,
-  ) => Promise<void>;
-}
-
-/** The decision callbacks one candidate's card needs. */
-function actionsFor(
-  application: ReceivedApplication,
-  view: Pick<
-    ListingDetailViewProps,
-    | "onApplicationViewed"
-    | "onApplicationShortlist"
-    | "onApplicationAccept"
-    | "onApplicationReject"
-  >,
-) {
-  return {
-    onMarkViewed: () => view.onApplicationViewed(application.id),
-    onShortlist: () => view.onApplicationShortlist(application.id),
-    onAccept: () => view.onApplicationAccept(application.id),
-    onReject: (reason: string | undefined) =>
-      view.onApplicationReject(application.id, reason),
-  };
 }
 
 /**
- * The owner's page for one listing, as a console board: the take-down
- * actions beside the title, the posting and its recruiting down the rail,
- * and the candidates as a panel beside it. Phones get the candidates first.
+ * The owner's page for one listing, as a console board: the take-down actions
+ * beside the title, the posting and its recruiting down the rail, and its
+ * photos. The candidates themselves are managed from the pilotage at
+ * `/listings/mine` — the link above the board leads there.
  */
 export function ListingDetailView({
   listing,
+  counts,
   photos,
-  received,
-  receivedFilter,
-  onReceivedFilterChange,
-  onPageChange,
-  onPrefetchPage,
-  loading,
   acting,
   error,
   feedback,
   onClose,
   onCancel,
-  onApplicationViewed,
-  onApplicationShortlist,
-  onApplicationAccept,
-  onApplicationReject,
 }: ListingDetailViewProps) {
   const [asking, setAsking] = useState<ListingAction | null>(null);
   const status = LISTING_STATUS_META[listing.status];
   const recruiting = RECRUITING_STATUSES.has(listing.status);
-
-  const actions = (application: ReceivedApplication) =>
-    actionsFor(application, {
-      onApplicationViewed,
-      onApplicationShortlist,
-      onApplicationAccept,
-      onApplicationReject,
-    });
 
   return (
     <div className={BOARD_SHELL}>
@@ -138,8 +87,8 @@ export function ListingDetailView({
             />
             {!recruiting && (
               <p className="text-xs text-muted">
-                Cette annonce n&apos;est pas en diffusion : rien à clôturer ni à
-                annuler.
+                Cette annonce n&apos;est pas en diffusion : rien &agrave;
+                cl&ocirc;turer ni &agrave; annuler.
               </p>
             )}
           </div>
@@ -170,24 +119,31 @@ export function ListingDetailView({
       <div className="grid items-start gap-3 lg:grid-cols-[22.5rem_minmax(0,1fr)]">
         {/* The posting's facts and photos: beside, from `lg`. */}
         <div className="order-2 flex flex-col gap-3 lg:order-1">
-          <ListingDetailRail listing={listing} counts={received.counts} />
+          <ListingDetailRail listing={listing} counts={counts} />
           <Panel title="Photos de l'annonce">
             <PhotoUpload listingId={listing.id} initialPhotos={photos} />
           </Panel>
         </div>
 
-        {/* The candidates are the page's job: first on a phone, beside from `lg`. */}
+        {/* The candidates live in the pilotage; this page manages the posting. */}
         <div className="order-1 flex min-w-0 flex-col gap-3 lg:order-2">
-          <ReceivedApplicationsPanel
-            listing={listing}
-            received={received}
-            filter={receivedFilter}
-            onFilterChange={onReceivedFilterChange}
-            onPageChange={onPageChange}
-            onPrefetchPage={onPrefetchPage}
-            loading={loading}
-            actions={actions}
-          />
+          <Panel title="Candidats">
+            <div className="flex flex-col gap-4">
+              <p className="text-sm text-muted">
+                {listing.applicationsCount === 0
+                  ? "Aucune candidature reçue pour l'instant."
+                  : `${listing.applicationsCount} candidature${listing.applicationsCount > 1 ? "s" : ""} en cours sur cette annonce.`}{" "}
+                Les dossiers se consultent et les décisions se prennent depuis
+                la vue pilotage.
+              </p>
+              <Link
+                href="/listings/mine"
+                className="inline-flex w-fit items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
+              >
+                Gérer les candidats
+              </Link>
+            </div>
+          </Panel>
         </div>
       </div>
     </div>
