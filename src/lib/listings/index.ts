@@ -60,18 +60,27 @@ export {
   listingActionErrorMessage,
   listingReadErrorMessage,
 } from "./listing-errors";
-export type { ListingActionKind, MyListingsData } from "./service";
+export type {
+  CreateListingValues,
+  ListingActionKind,
+  MyListingsData,
+  UpdateListingValues,
+} from "./service";
 export {
   acceptReceivedApplication,
   cancelListing,
   closeListing,
+  createListing,
+  deleteListing,
   fetchListingApplications,
   fetchMyListing,
   fetchMyListings,
   LISTING_APPLICATIONS_PAGE_SIZE,
   markApplicationViewed,
+  publishListing,
   rejectReceivedApplication,
   shortlistReceivedApplication,
+  updateListing,
 } from "./service";
 
 /* Browse feed — the replacement doctor's side (`/listings`). */
