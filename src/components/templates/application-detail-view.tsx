@@ -129,53 +129,60 @@ export function ApplicationDetailView({
         </FactCell>
       </div>
 
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8">
-        <div className="flex min-w-0 flex-col gap-6">
-          <div className="grid gap-6 xl:grid-cols-2">
-            <Card className="flex flex-col px-5 py-5 shadow-[var(--shadow-card)] sm:px-6 sm:py-6">
-              <ApplicationMessage
-                message={application.message}
-                canEdit={application.status === "PENDING"}
-                onSaveMessage={onSaveMessage}
-              />
-            </Card>
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_22rem]">
+        <Card className="flex flex-col px-5 py-5 shadow-[var(--shadow-card)] sm:px-6 sm:py-6 lg:row-start-1">
+          <ApplicationMessage
+            message={application.message}
+            canEdit={application.status === "PENDING"}
+            onSaveMessage={onSaveMessage}
+          />
+        </Card>
 
-            <Card className="flex flex-col px-5 py-5 shadow-[var(--shadow-card)] sm:px-6 sm:py-6">
-              <SectionTitle className="text-lg leading-tight">
-                Votre dossier
-              </SectionTitle>
-              <dl className="mt-2 flex-1 divide-y divide-border">
-                <FactRow mark={<FileTextIcon />} label="Référence">
-                  <span className="font-mono text-xs break-all">
-                    {application.id}
-                  </span>
-                </FactRow>
-                <FactRow mark={<CalendarIcon />} label="Envoyée le">
-                  {formatDateTime(application.createdAt)}
-                </FactRow>
-                <FactRow mark={<EyeIcon />} label="Consultée par le cabinet">
-                  {application.viewedAt ? (
-                    formatDateTime(application.viewedAt)
-                  ) : (
-                    <span className="font-normal text-muted">Pas encore</span>
-                  )}
-                </FactRow>
-                <FactRow mark={<CheckIcon />} label="Réponse du cabinet">
-                  {application.respondedAt ? (
-                    formatDateTime(application.respondedAt)
-                  ) : (
-                    <span className="font-normal text-muted">En attente</span>
-                  )}
-                </FactRow>
-              </dl>
-            </Card>
-          </div>
+        <Card className="flex flex-col px-5 py-5 shadow-[var(--shadow-card)] sm:px-6 sm:py-6 lg:row-start-2 xl:col-start-2 xl:row-start-1">
+          <SectionTitle className="text-lg leading-tight">
+            Votre dossier
+          </SectionTitle>
+          <dl className="mt-2 flex-1 divide-y divide-border">
+            <FactRow mark={<FileTextIcon />} label="Référence">
+              <span className="font-mono text-xs break-all">
+                {application.id}
+              </span>
+            </FactRow>
+            <FactRow mark={<CalendarIcon />} label="Envoyée le">
+              {formatDateTime(application.createdAt)}
+            </FactRow>
+            <FactRow mark={<EyeIcon />} label="Consultée par le cabinet">
+              {application.viewedAt ? (
+                formatDateTime(application.viewedAt)
+              ) : (
+                <span className="font-normal text-muted">Pas encore</span>
+              )}
+            </FactRow>
+            <FactRow mark={<CheckIcon />} label="Réponse du cabinet">
+              {application.respondedAt ? (
+                formatDateTime(application.respondedAt)
+              ) : (
+                <span className="font-normal text-muted">En attente</span>
+              )}
+            </FactRow>
+          </dl>
+        </Card>
 
-          {canWithdraw && <ApplicationWithdraw onWithdraw={onWithdraw} />}
-        </div>
+        {canWithdraw && (
+          <ApplicationWithdraw
+            className="lg:row-start-3 xl:col-span-2 xl:row-start-2"
+            onWithdraw={onWithdraw}
+          />
+        )}
 
-        <aside className="lg:sticky lg:top-24">
-          <section className="rounded-card border border-border bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
+        <aside
+          className={
+            canWithdraw
+              ? "lg:col-start-2 lg:row-span-3 lg:row-start-1 xl:col-start-3 xl:row-span-2 xl:row-start-1"
+              : "lg:col-start-2 lg:row-span-2 lg:row-start-1 xl:col-start-3 xl:row-start-1"
+          }
+        >
+          <section className="flex h-full flex-col rounded-card border border-border bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
             <SectionLabel>L'annonce</SectionLabel>
             <dl className="mt-4 divide-y divide-border">
               {listing.practiceName && (
@@ -202,7 +209,7 @@ export function ApplicationDetailView({
                 {listing.description}
               </p>
             )}
-            <div className="mt-5">
+            <div className="mt-auto pt-5">
               <Button
                 href={`/listings/${listing.id}`}
                 variant="outline"

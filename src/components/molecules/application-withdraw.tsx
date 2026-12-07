@@ -10,6 +10,7 @@ import { FormActions } from "@/components/molecules/form-actions";
 import { InlineAlert } from "@/components/molecules/inline-alert";
 import { errorMessage } from "@/lib/api-errors";
 import { REASON_MAX_LENGTH } from "@/lib/applications";
+import { cn } from "@/lib/cn";
 import { useAsyncSubmit } from "@/lib/hooks/use-async-submit";
 
 export interface ApplicationWithdrawProps {
@@ -45,12 +46,15 @@ export function ApplicationWithdraw({
   }
 
   return (
-    <section aria-label="Retrait de la candidature" className={className}>
+    <section
+      aria-label="Retrait de la candidature"
+      className={cn("flex flex-col", className)}
+    >
       <DangerPanel
         icon={<UndoIcon className="h-5 w-5" />}
         title="Retirer ma candidature"
         headingLevel="h2"
-        className="p-6"
+        className="flex-1 p-6"
       >
         <p className="mt-0.5 text-sm text-muted">
           Votre candidature ne sera plus visible par le cabinet. Cette action
