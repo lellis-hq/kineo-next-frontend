@@ -65,8 +65,8 @@ function FooterLinkGroup({
 export function SiteFooter() {
   return (
     <footer className="overflow-hidden border-t border-border bg-background">
-      <div className={cn(SITE_SHELL, "pt-12 pb-6 sm:pt-16")}>
-        <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between lg:gap-16">
+      <div className={cn(SITE_SHELL, "pt-8 pb-5 sm:pt-10")}>
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between lg:gap-16">
           <div className="min-w-0 max-w-sm">
             <div className="flex items-center gap-2.5">
               <Link
@@ -79,7 +79,7 @@ export function SiteFooter() {
               <BetaBadge />
             </div>
 
-            <p className="mt-5 text-headline-md text-balance">
+            <p className="mt-3 text-title-lg text-balance">
               {footerContent.tagline}
             </p>
           </div>
@@ -98,12 +98,12 @@ export function SiteFooter() {
 
         <p
           aria-hidden="true"
-          className="mt-14 -mb-2 text-center font-display text-[clamp(4rem,13vw,13rem)] leading-[0.85] font-semibold tracking-tight text-foreground/[0.05] select-none sm:mt-16"
+          className="mt-8 text-center font-display text-[clamp(2.5rem,6vw,4.5rem)] leading-none font-semibold tracking-tight text-foreground/[0.05] select-none"
         >
           Kineo
         </p>
 
-        <div className="mt-8 border-t border-border pt-4">
+        <div className="mt-5 border-t border-border pt-3">
           <p className="text-2xs text-faint">
             © {COPYRIGHT_YEAR} Kineo. Tous droits réservés.
           </p>
