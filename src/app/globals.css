@@ -563,14 +563,15 @@
     outline: 2px solid transparent;
     outline-offset: 2px;
     transition:
-      transform var(--duration-state) var(--ease-state),
-      box-shadow var(--duration-state) var(--ease-state),
+      background-color var(--duration-state) var(--ease-state),
+      border-color var(--duration-state) var(--ease-state),
       outline-color var(--duration-state) var(--ease-state);
   }
 
+  /* The sheet's elevation rule: a raised tone and a stronger border, no shadow. */
   .card-lift:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-pop);
+    background-color: var(--surface-2);
+    border-color: var(--border-strong);
   }
 
   .icon-tilt {
@@ -582,80 +583,27 @@
   }
 
   /*
-   * The card's half of the map → list spotlight: a transitioned outline and a
-   * sheen on a pseudo-element, so clearing it can't replay `row-enter`.
+   * The card's half of the map → list spotlight: a primary outline and tint,
+   * transitioned on the card itself so clearing it can't replay `row-enter`.
    */
   .card-lift.row-spotlight {
-    position: relative;
-    overflow: hidden;
     outline-color: var(--primary);
-  }
-
-  .card-lift.row-spotlight::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(
-      100deg,
-      transparent 20%,
-      color-mix(in srgb, var(--primary) 14%, transparent) 50%,
-      transparent 80%
-    );
-    transform: translateX(-120%);
-    animation-duration: 900ms;
-    animation-timing-function: cubic-bezier(0.22, 0.68, 0.28, 1);
-    animation-fill-mode: both;
-  }
-
-  .card-lift.row-spotlight-a::after {
-    animation-name: kineo-spotlight-sheen-a;
-  }
-
-  .card-lift.row-spotlight-b::after {
-    animation-name: kineo-spotlight-sheen-b;
-  }
-
-  /*
-   * Two identical keyframe sets: CSS only restarts an animation when its
-   * `animation-name` changes, so alternating them replays the sweep.
-   */
-  @keyframes kineo-spotlight-sheen-a {
-    from {
-      transform: translateX(-120%);
-    }
-    to {
-      transform: translateX(120%);
-    }
-  }
-
-  @keyframes kineo-spotlight-sheen-b {
-    from {
-      transform: translateX(-120%);
-    }
-    to {
-      transform: translateX(120%);
-    }
+    background-color: color-mix(in srgb, var(--primary) 8%, var(--surface));
   }
 
   /* The pager's page count, when a pick turned the list to another page. */
   @keyframes kineo-pager-spotlight {
-    0% {
+    from {
       color: var(--primary);
-      text-shadow: 0 0 14px color-mix(in srgb, var(--primary) 40%, transparent);
     }
-    55% {
-      color: var(--primary);
-      text-shadow: 0 0 6px color-mix(in srgb, var(--primary) 20%, transparent);
-    }
-    100% {
+    to {
       color: var(--muted);
-      text-shadow: 0 0 0 transparent;
     }
   }
 
   .pager-spotlight {
-    animation: kineo-pager-spotlight 1.8s ease-out both;
+    animation: kineo-pager-spotlight var(--duration-enter) var(--ease-enter)
+      both;
   }
 
   @property --reveal-delay {
@@ -774,68 +722,13 @@
     outline: 2px solid transparent;
     outline-offset: -2px;
     transition:
-      background-color 300ms ease,
-      outline-color 400ms ease;
+      background-color var(--duration-enter) var(--ease-enter),
+      outline-color var(--duration-enter) var(--ease-enter);
   }
 
   .listings-table tbody tr.row-spotlight {
     outline-color: var(--primary);
     background-color: color-mix(in srgb, var(--primary) 8%, var(--surface-2));
-  }
-
-  .listings-table tbody tr.row-spotlight td {
-    position: relative;
-    overflow: hidden;
-  }
-
-  .listings-table tbody tr.row-spotlight td::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(
-      100deg,
-      transparent 20%,
-      color-mix(in srgb, var(--primary) 14%, transparent) 50%,
-      transparent 80%
-    );
-    transform: translateX(-120%);
-    animation-duration: 900ms;
-    animation-timing-function: cubic-bezier(0.22, 0.68, 0.28, 1);
-    animation-fill-mode: both;
-  }
-
-  /* Staggered across columns so the sheen reads as one sweep. */
-  .listings-table tbody tr.row-spotlight td:nth-child(2)::after {
-    animation-delay: 35ms;
-  }
-
-  .listings-table tbody tr.row-spotlight td:nth-child(3)::after {
-    animation-delay: 70ms;
-  }
-
-  .listings-table tbody tr.row-spotlight td:nth-child(4)::after {
-    animation-delay: 105ms;
-  }
-
-  .listings-table tbody tr.row-spotlight td:nth-child(5)::after {
-    animation-delay: 140ms;
-  }
-
-  .listings-table tbody tr.row-spotlight td:nth-child(6)::after {
-    animation-delay: 175ms;
-  }
-
-  .listings-table tbody tr.row-spotlight td:nth-child(7)::after {
-    animation-delay: 210ms;
-  }
-
-  .listings-table tbody tr.row-spotlight-a td::after {
-    animation-name: kineo-spotlight-sheen-a;
-  }
-
-  .listings-table tbody tr.row-spotlight-b td::after {
-    animation-name: kineo-spotlight-sheen-b;
   }
 
   /* MapLibre's own chrome, matched to the light map rather than the page. */
