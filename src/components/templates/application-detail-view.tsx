@@ -63,7 +63,7 @@ export function ApplicationDetailView({
   const canWithdraw = WITHDRAWABLE_STATUSES.has(application.status);
 
   return (
-    <div className="mx-auto w-full max-w-[84rem] px-4 py-6 sm:px-6 sm:py-10">
+    <div className="mx-auto w-full max-w-[88rem] px-4 py-6 sm:px-6 sm:py-10">
       <BackLink href="/applications">Mes candidatures</BackLink>
 
       <header className="mt-5 sm:mt-6">
