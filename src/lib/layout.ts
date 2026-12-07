@@ -4,6 +4,12 @@
  */
 export const SITE_GUTTERS = "px-[clamp(1rem,4.5vw,6rem)]";
 
+/**
+ * The shell's ceiling: beyond 1440px the content stops stretching and
+ * centres, so no band reads as a line across a wide monitor.
+ */
+export const SITE_WIDTH = "max-w-[90rem]";
+
 /** Member console page shell — listings, applications, profile. */
 export const PAGE_CONTAINER =
   "mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-10";
@@ -18,7 +24,7 @@ export const MARKETING_SECTION = "py-16 sm:py-24";
 export const PROSE_CONTAINER =
   "mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-14";
 
-export const STRIP_CONTAINER = `mx-auto flex w-full flex-wrap items-center justify-between gap-3 ${SITE_GUTTERS} pt-4`;
+export const STRIP_CONTAINER = `mx-auto flex w-full flex-wrap items-center justify-between gap-3 ${SITE_WIDTH} ${SITE_GUTTERS} pt-4`;
 
 /** Back link to the parent screen — the top of every detail page. */
 export const BACK_LINK =
@@ -29,7 +35,7 @@ export const BACK_LINK =
  * the three bands line up. Fully fluid: no width cap, the content takes every
  * pixel between the gutters on any screen.
  */
-export const SITE_SHELL = `w-full ${SITE_GUTTERS}`;
+export const SITE_SHELL = `mx-auto w-full ${SITE_WIDTH} ${SITE_GUTTERS}`;
 
 /** Header height, mobile: same band the skeleton reserves so nothing moves on hydration. */
 export const HEADER_HEIGHT = "h-[calc(3.75rem+env(safe-area-inset-top))]";
