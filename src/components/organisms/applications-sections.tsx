@@ -29,9 +29,9 @@ export function PositiveApplicationCard({
   return (
     <Link
       href={`/applications/${application.id}`}
-      className="group flex flex-col justify-between gap-5 rounded-card border border-primary/50 bg-surface-2 p-5 transition-colors hover:bg-surface-3 focus-visible:outline-offset-[-2px]"
+      className="group flex flex-col justify-between gap-4 rounded-card border border-primary/50 bg-surface-2 p-4 transition-colors hover:bg-surface-3 focus-visible:outline-offset-[-2px]"
     >
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2.5">
         <div className="flex items-center justify-between gap-2">
           <Badge tone={status.tone} className="font-medium">
             <CheckIcon aria-hidden="true" className="size-3.5" />
@@ -44,15 +44,17 @@ export function PositiveApplicationCard({
           )}
         </div>
 
-        <div className="flex flex-col gap-1">
-          <h3 className="text-balance text-title-lg text-foreground">
+        <div className="flex flex-col gap-0.5">
+          <h3 className="line-clamp-2 text-balance text-title-lg text-foreground">
             {listing.title}
           </h3>
-          {practice && <p className="text-sm text-muted">{practice}</p>}
+          {practice && (
+            <p className="truncate text-sm text-muted">{practice}</p>
+          )}
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-4 border-t border-border pt-4">
+      <div className="flex items-center justify-between gap-4 border-t border-border pt-3">
         <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
           {listing.dateRange && (
             <span className="text-sm text-foreground tabular-nums">

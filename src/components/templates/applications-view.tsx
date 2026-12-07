@@ -41,6 +41,9 @@ const SECTION_OF: Record<string, Section> = {
 
 type SortKey = "recent" | "start";
 
+/** Two rows of two cards before the section asks to be unfolded. */
+const POSITIVE_PREVIEW_COUNT = 4;
+
 const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "recent", label: "Tri : Plus récentes" },
   { value: "start", label: "Tri : Début de mission" },
@@ -85,6 +88,7 @@ export function ApplicationsView({
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortKey>("recent");
   const [archivesOpen, setArchivesOpen] = useState(false);
+  const [allPositiveShown, setAllPositiveShown] = useState(false);
 
   const rows = useMemo(
     () => sortRows(data.applications, sort),
@@ -271,13 +275,28 @@ export function ApplicationsView({
                 </span>
               </div>
               <div className="grid items-stretch gap-4 md:grid-cols-2">
-                {positive.map((application) => (
+                {(allPositiveShown
+                  ? positive
+                  : positive.slice(0, POSITIVE_PREVIEW_COUNT)
+                ).map((application) => (
                   <PositiveApplicationCard
                     key={application.id}
                     application={application}
                   />
                 ))}
               </div>
+              {positive.length > POSITIVE_PREVIEW_COUNT && (
+                <button
+                  type="button"
+                  aria-expanded={allPositiveShown}
+                  onClick={() => setAllPositiveShown((open) => !open)}
+                  className="inline-flex w-fit items-center gap-1.5 rounded-full border border-border bg-surface-2 px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:text-foreground"
+                >
+                  {allPositiveShown
+                    ? "Réduire"
+                    : `Voir les ${positive.length} réponses positives`}
+                </button>
+              )}
             </section>
           )}
 
