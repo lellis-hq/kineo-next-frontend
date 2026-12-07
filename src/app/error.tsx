@@ -3,8 +3,12 @@
 import { Button } from "@/components/atoms/button";
 import { ArrowLeftIcon } from "@/components/atoms/icons";
 import { AuthCard } from "@/components/organisms/auth-card";
-import { ApiError } from "@/lib/api-client";
-import { classifyError, type ErrorKind, errorMessage } from "@/lib/api-errors";
+import {
+  classifyError,
+  type ErrorKind,
+  errorDetails,
+  errorMessage,
+} from "@/lib/api-errors";
 
 /** One short heading per failure kind, above the sentence it carries. */
 const TITLE_BY_KIND: Record<ErrorKind, string> = {
@@ -27,8 +31,7 @@ export default function RootError({
   reset: () => void;
 }) {
   const kind = classifyError(error);
-  const status = error instanceof ApiError ? error.status : null;
-  const code = error instanceof ApiError ? (error.code ?? null) : null;
+  const { status, code } = errorDetails(error);
   const digest = error.digest ?? null;
 
   return (

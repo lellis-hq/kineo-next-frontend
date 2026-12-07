@@ -22,6 +22,9 @@ const browserTransport: ApiTransport = (path, init) =>
   fetch(`${API_BASE}${path}`, { credentials: "include", ...init });
 
 export class ApiError extends Error {
+  /** Next.js keeps this property across the server→client error boundary. */
+  digest?: string;
+
   constructor(
     public readonly status: number,
     path: string,
@@ -30,12 +33,17 @@ export class ApiError extends Error {
     /** Discriminator for routes where one status means several things. */
     public readonly code?: string,
   ) {
+    const label = code ? ` [${code}]` : "";
     super(
       apiMessage
-        ? `API ${status} (${path}): ${apiMessage}`
-        : `API ${status}: ${path}`,
+        ? `API ${status} (${path}): ${apiMessage}${label}`
+        : `API ${status}: ${path}${label}`,
     );
     this.name = "ApiError";
+    // The boundary strips custom fields and, in production, the message too;
+    // the digest is the one channel that always survives, so the status and
+    // the code ride in it and the error page can still display them.
+    this.digest = `api-${status}${code ? `-${code}` : ""}`;
   }
 }
 
