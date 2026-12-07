@@ -63,21 +63,14 @@ export function ApplicationDetailView({
   const canWithdraw = WITHDRAWABLE_STATUSES.has(application.status);
 
   return (
-    <div className="mx-auto w-full max-w-[84rem] px-4 py-8 sm:px-6 sm:py-12">
+    <div className="mx-auto w-full max-w-[84rem] px-4 py-6 sm:px-6 sm:py-10">
       <BackLink href="/applications">Mes candidatures</BackLink>
 
-      <header className="mt-8 flex flex-col sm:mt-10">
-        <div className="flex flex-wrap items-center gap-3">
+      <header className="mt-5 sm:mt-6">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted">
           <Badge tone={status.tone} size="md">
             {status.label}
           </Badge>
-        </div>
-
-        <h1 className="mt-4 max-w-3xl text-headline sm:text-display">
-          {listing.title}
-        </h1>
-
-        <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm text-muted">
           {listing.practiceName && (
             <span className="flex items-center gap-2">
               <LayersIcon className="size-4 shrink-0" />
@@ -104,22 +97,26 @@ export function ApplicationDetailView({
             {application.submittedLabel}
           </span>
         </div>
+
+        <h1 className="mt-3 max-w-3xl text-headline sm:text-display">
+          {listing.title}
+        </h1>
       </header>
 
       <section
         aria-label="Suivi de la candidature"
-        className="mt-10 rounded-card border border-border bg-surface p-6 shadow-[var(--shadow-card)] sm:p-8"
+        className="mt-6 rounded-card border border-border bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6"
       >
         <h2 className="text-headline-md">Suivi</h2>
-        <div className="mt-8">
+        <div className="mt-5">
           <ProgressTrack steps={applicationProgress(application)} />
         </div>
-        <div className="mt-8 border-t border-border pt-6">
+        <div className="mt-5 border-t border-border pt-5">
           <ApplicationStatusBanner application={application} />
         </div>
       </section>
 
-      <div className="mt-8 grid gap-px overflow-hidden rounded-card border border-border bg-border sm:grid-cols-2">
+      <div className="mt-6 grid gap-px overflow-hidden rounded-card border border-border bg-border sm:grid-cols-2">
         <FactCell label="Période">
           <p className="font-mono text-sm text-foreground">
             {listing.dateRange ?? "Non communiquée"}
@@ -132,45 +129,47 @@ export function ApplicationDetailView({
         </FactCell>
       </div>
 
-      <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
-        <div className="flex min-w-0 flex-col gap-10">
-          <Card className="px-5 py-5 shadow-[var(--shadow-card)] sm:px-6 sm:py-6">
-            <ApplicationMessage
-              message={application.message}
-              canEdit={application.status === "PENDING"}
-              onSaveMessage={onSaveMessage}
-            />
-          </Card>
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8">
+        <div className="flex min-w-0 flex-col gap-6">
+          <div className="grid items-start gap-6 xl:grid-cols-2">
+            <Card className="px-5 py-5 shadow-[var(--shadow-card)] sm:px-6 sm:py-6">
+              <ApplicationMessage
+                message={application.message}
+                canEdit={application.status === "PENDING"}
+                onSaveMessage={onSaveMessage}
+              />
+            </Card>
 
-          <Card className="px-5 py-5 shadow-[var(--shadow-card)] sm:px-6 sm:py-6">
-            <SectionTitle className="text-lg leading-tight">
-              Votre dossier
-            </SectionTitle>
-            <dl className="mt-2 divide-y divide-border">
-              <FactRow mark={<FileTextIcon />} label="Référence">
-                <span className="font-mono text-xs break-all">
-                  {application.id}
-                </span>
-              </FactRow>
-              <FactRow mark={<CalendarIcon />} label="Envoyée le">
-                {formatDateTime(application.createdAt)}
-              </FactRow>
-              <FactRow mark={<EyeIcon />} label="Consultée par le cabinet">
-                {application.viewedAt ? (
-                  formatDateTime(application.viewedAt)
-                ) : (
-                  <span className="font-normal text-muted">Pas encore</span>
-                )}
-              </FactRow>
-              <FactRow mark={<CheckIcon />} label="Réponse du cabinet">
-                {application.respondedAt ? (
-                  formatDateTime(application.respondedAt)
-                ) : (
-                  <span className="font-normal text-muted">En attente</span>
-                )}
-              </FactRow>
-            </dl>
-          </Card>
+            <Card className="px-5 py-5 shadow-[var(--shadow-card)] sm:px-6 sm:py-6">
+              <SectionTitle className="text-lg leading-tight">
+                Votre dossier
+              </SectionTitle>
+              <dl className="mt-2 divide-y divide-border">
+                <FactRow mark={<FileTextIcon />} label="Référence">
+                  <span className="font-mono text-xs break-all">
+                    {application.id}
+                  </span>
+                </FactRow>
+                <FactRow mark={<CalendarIcon />} label="Envoyée le">
+                  {formatDateTime(application.createdAt)}
+                </FactRow>
+                <FactRow mark={<EyeIcon />} label="Consultée par le cabinet">
+                  {application.viewedAt ? (
+                    formatDateTime(application.viewedAt)
+                  ) : (
+                    <span className="font-normal text-muted">Pas encore</span>
+                  )}
+                </FactRow>
+                <FactRow mark={<CheckIcon />} label="Réponse du cabinet">
+                  {application.respondedAt ? (
+                    formatDateTime(application.respondedAt)
+                  ) : (
+                    <span className="font-normal text-muted">En attente</span>
+                  )}
+                </FactRow>
+              </dl>
+            </Card>
+          </div>
 
           {canWithdraw && <ApplicationWithdraw onWithdraw={onWithdraw} />}
         </div>
