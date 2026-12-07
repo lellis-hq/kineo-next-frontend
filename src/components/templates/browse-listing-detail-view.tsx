@@ -138,20 +138,18 @@ export function BrowseListingDetailView({
             </section>
           )}
 
-          {photos.length > 0 && (
-            <section>
-              <SectionLabel>Le cabinet</SectionLabel>
-              <PhotoStrip
-                className="mt-4 gap-3 sm:grid-cols-2"
-                photos={photos.map((photo) => ({
-                  id: photo.id,
-                  url: fileUrl(photo.id),
-                  originalName: photo.originalName,
-                }))}
-                emptyLabel=""
-              />
-            </section>
-          )}
+          <section>
+            <SectionLabel>Le cabinet</SectionLabel>
+            <PhotoStrip
+              className="mt-4 gap-3 sm:grid-cols-2"
+              photos={photos.map((photo) => ({
+                id: photo.id,
+                url: fileUrl(photo.id),
+                originalName: photo.originalName,
+              }))}
+              emptyLabel="Le cabinet n'a pas encore ajouté de photo."
+            />
+          </section>
         </div>
 
         <div className="order-1 lg:order-2 lg:sticky lg:top-24">{apply}</div>
