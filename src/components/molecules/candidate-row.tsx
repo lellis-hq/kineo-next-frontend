@@ -49,8 +49,8 @@ export function CandidateRow({
             image={applicant.image}
             className={
               isNewCandidate(application)
-                ? "border-primary bg-primary text-primary-foreground"
-                : "size-11 shrink-0"
+                ? "size-11 shrink-0 border-primary bg-primary text-primary-foreground"
+                : "size-11 shrink-0 border-border bg-surface-2 text-foreground"
             }
           />
           <div className="min-w-0">

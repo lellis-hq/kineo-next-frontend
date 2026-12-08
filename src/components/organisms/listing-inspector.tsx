@@ -85,7 +85,6 @@ export function ListingInspector({
     useState<CandidateFilter>("all");
 
   const filterCounts = candidateFilterCounts(candidates);
-  const newCount = filterCounts.new;
   const shownCandidates = filterCandidates(candidates, candidateFilter);
 
   return (
@@ -100,7 +99,7 @@ export function ListingInspector({
               type="button"
               disabled={lifecyclePending}
               onClick={onDelete}
-              className="rounded-full px-3.5 py-2 text-xs font-medium text-danger transition-colors hover:bg-danger/10 disabled:opacity-50"
+              className="rounded-full border border-border bg-surface px-3.5 py-2 text-xs font-medium text-danger transition-colors hover:bg-surface-3/60 disabled:opacity-50"
             >
               Supprimer
             </button>
@@ -132,11 +131,11 @@ export function ListingInspector({
               </span>
               {listing.urgent && (
                 <>
-                  <span className="text-faint">·</span>
+                  <span className="text-muted">·</span>
                   <span className="font-medium text-warning">Urgente</span>
                 </>
               )}
-              <span className="text-faint">·</span>
+              <span className="text-muted">·</span>
               <span className="text-muted">
                 Publiée {formatRelativeTime(listing.createdAt)}
               </span>
@@ -229,15 +228,7 @@ export function ListingInspector({
         className="flex flex-col gap-4 border-t border-border pt-8"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-baseline gap-2">
-            <h3 className="text-headline-md">Candidatures reçues</h3>
-            {newCount > 0 && (
-              <span className="text-sm text-primary">
-                {newCount} nouveau{newCount > 1 ? "x" : ""} profil
-                {newCount > 1 ? "s" : ""} à examiner
-              </span>
-            )}
-          </div>
+          <h3 className="text-headline-md">Candidatures reçues</h3>
 
           {!candidatesLoading && !candidatesError && candidates.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
@@ -249,7 +240,7 @@ export function ListingInspector({
                   onClick={() => setCandidateFilter(filter.id)}
                   className={`rounded-full px-3 py-2 text-xs font-medium transition-colors ${
                     candidateFilter === filter.id
-                      ? "bg-surface-3 text-foreground"
+                      ? "bg-primary text-primary-foreground"
                       : "text-muted hover:text-foreground"
                   }`}
                 >
