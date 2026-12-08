@@ -1,5 +1,10 @@
 import { useState } from "react";
-import { FileTextIcon } from "@/components/atoms/icons";
+import {
+  CalendarIcon,
+  FileTextIcon,
+  StethoscopeIcon,
+  UsersIcon,
+} from "@/components/atoms/icons";
 import { CandidateRow } from "@/components/molecules/candidate-row";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { InlineAlert } from "@/components/molecules/inline-alert";
@@ -115,31 +120,26 @@ export function ListingInspector({
         </div>
       )}
 
-      <header className="flex flex-col gap-5">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <h2 className="text-balance text-headline">{listing.title}</h2>
-            <div className="flex flex-wrap items-center gap-2 pt-1 text-sm">
-              <span
-                className={
-                  recruiting
-                    ? "font-medium text-success"
-                    : "font-medium text-muted"
-                }
-              >
-                {status.label}
+      <header className="flex flex-col gap-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={
+                recruiting
+                  ? "rounded-md bg-success/15 px-2.5 py-1 text-xs font-medium text-success"
+                  : "rounded-md bg-surface-3 px-2.5 py-1 text-xs font-medium text-muted"
+              }
+            >
+              {status.label}
+            </span>
+            {listing.urgent && (
+              <span className="rounded-md bg-warning/15 px-2.5 py-1 text-xs font-medium text-warning">
+                Urgente
               </span>
-              {listing.urgent && (
-                <>
-                  <span className="text-muted">·</span>
-                  <span className="font-medium text-warning">Urgente</span>
-                </>
-              )}
-              <span className="text-muted">·</span>
-              <span className="text-muted">
-                Publiée {formatRelativeTime(listing.createdAt)}
-              </span>
-            </div>
+            )}
+            <span className="pl-1 text-sm text-muted">
+              Publiée {formatRelativeTime(listing.createdAt)}
+            </span>
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
@@ -158,6 +158,10 @@ export function ListingInspector({
               onAsk={onAsk}
             />
           </div>
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-1">
+          <h2 className="text-balance text-headline">{listing.title}</h2>
         </div>
 
         {(listingFeedback || listingActionError) && (
@@ -183,24 +187,24 @@ export function ListingInspector({
           />
         )}
 
-        <div className="grid grid-cols-1 gap-x-8 gap-y-3 pt-2 sm:grid-cols-3">
-          <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted">Période</span>
-            <span className="text-title-lg text-foreground tabular-nums">
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-3 pt-1">
+          <div className="flex items-center gap-2">
+            <CalendarIcon aria-hidden="true" className="size-4 text-muted" />
+            <span className="text-title-md text-foreground tabular-nums">
               {listing.dateRange ?? "À définir"}
             </span>
           </div>
-          <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted">Postes</span>
-            <span className="text-title-lg text-foreground tabular-nums">
+          <div className="flex items-center gap-2">
+            <UsersIcon aria-hidden="true" className="size-4 text-muted" />
+            <span className="text-title-md text-foreground tabular-nums">
               {listing.maxApplications
                 ? `${listing.applicationsCount} sur ${listing.maxApplications} poste${listing.maxApplications > 1 ? "s" : ""}`
                 : `${listing.applicationsCount} candidature${listing.applicationsCount > 1 ? "s" : ""}`}
             </span>
           </div>
-          <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted">Spécialité</span>
-            <span className="text-title-lg text-foreground">
+          <div className="flex items-center gap-2">
+            <StethoscopeIcon aria-hidden="true" className="size-4 text-muted" />
+            <span className="text-title-md text-foreground">
               {specialtyLabel(listing.specialty)}
             </span>
           </div>
