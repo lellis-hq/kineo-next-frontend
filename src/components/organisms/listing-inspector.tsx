@@ -281,7 +281,7 @@ export function ListingInspector({
               Aucun candidat dans ce filtre.
             </p>
           ) : (
-            <div className="divide-y divide-border">
+            <div className="flex flex-col gap-3">
               {shownCandidates.map((candidate) => (
                 <CandidateRow
                   key={candidate.id}

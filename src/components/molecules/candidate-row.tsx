@@ -26,7 +26,7 @@ export function CandidateRow({
   const status = STATUS_META[application.status];
 
   return (
-    <article className="flex flex-col gap-3 py-5 first:pt-1 last:pb-0">
+    <article className="flex flex-col gap-3 rounded-xl border border-border bg-surface-3/60 p-4 transition-colors hover:border-primary/30 sm:p-5">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="flex min-w-0 items-center gap-3.5">
           <Avatar
