@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { Pill } from "@/components/atoms/pill";
 import { BackLink } from "@/components/molecules/back-link";
 import { fileUrl } from "@/lib/files";
 import { formatDurationDays } from "@/lib/format";
@@ -10,26 +11,6 @@ import {
   specialtyLabel,
 } from "@/lib/listings";
 import type { ApiStoredFile } from "@/lib/types/api";
-import type { BadgeTone } from "@/lib/ui-tokens";
-
-/** The status and urgency flags as filled pills, on the editorial header. */
-const PILL_CLASSES: Record<BadgeTone, string> = {
-  neutral: "bg-surface-3 text-muted",
-  info: "bg-info text-surface",
-  success: "bg-success text-success-foreground",
-  warning: "bg-warning text-warning-foreground",
-  danger: "bg-danger text-danger-foreground",
-};
-
-function Pill({ tone, children }: { tone: BadgeTone; children: ReactNode }) {
-  return (
-    <span
-      className={`inline-flex items-center rounded-full px-3 py-1 text-label-sm ${PILL_CLASSES[tone]}`}
-    >
-      {children}
-    </span>
-  );
-}
 
 /** One key fact of the hairline band: a small label over its value. */
 function Fact({

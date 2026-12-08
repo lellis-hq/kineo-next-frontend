@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { SearchIcon } from "@/components/atoms/icons";
+import { ChevronDownIcon, SearchIcon } from "@/components/atoms/icons";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { Pagination } from "@/components/molecules/pagination";
 import { SegmentedControl } from "@/components/molecules/segmented-control";
 import {
-  ApplicationListCard,
-  ApplicationListHeader,
+  ApplicationList,
   ApplicationListRow,
   PositiveApplicationCard,
 } from "@/components/organisms/applications-sections";
@@ -225,8 +224,7 @@ export function ApplicationsView({
                 </span>{" "}
                 résultat{matches.length > 1 ? "s" : ""} sur cette page.
               </p>
-              <ApplicationListCard>
-                <ApplicationListHeader />
+              <ApplicationList>
                 {matches.map((application) => (
                   <ApplicationListRow
                     key={application.id}
@@ -234,7 +232,7 @@ export function ApplicationsView({
                     closed={SECTION_OF[application.status] === "closed"}
                   />
                 ))}
-              </ApplicationListCard>
+              </ApplicationList>
             </>
           ) : (
             <EmptyState
@@ -257,7 +255,7 @@ export function ApplicationsView({
                 <h2 id="positive-heading" className="text-headline-md">
                   À confirmer
                 </h2>
-                <span className="text-sm text-primary">
+                <span className="text-xs text-primary">
                   {positiveCount} réponse{positiveCount > 1 ? "s" : ""} positive
                   {positiveCount > 1 ? "s" : ""}
                 </span>
@@ -303,15 +301,14 @@ export function ApplicationsView({
                   {data.counts.PENDING > 1 ? "s" : ""}
                 </span>
               </div>
-              <ApplicationListCard>
-                <ApplicationListHeader />
+              <ApplicationList>
                 {pending.map((application) => (
                   <ApplicationListRow
                     key={application.id}
                     application={application}
                   />
                 ))}
-              </ApplicationListCard>
+              </ApplicationList>
             </section>
           )}
 
@@ -328,16 +325,19 @@ export function ApplicationsView({
                   type="button"
                   aria-expanded={archivesOpen}
                   onClick={() => setArchivesOpen((open) => !open)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-2 px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:text-foreground"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-foreground"
                 >
                   {archivesOpen
                     ? "Masquer les archives"
                     : "Afficher les archives"}
+                  <ChevronDownIcon
+                    aria-hidden="true"
+                    className={`size-4 transition-transform duration-(--duration-state) ${archivesOpen ? "rotate-180" : ""}`}
+                  />
                 </button>
               </div>
               {archivesOpen && (
-                <ApplicationListCard>
-                  <ApplicationListHeader closed />
+                <ApplicationList>
                   {closed.map((application) => (
                     <ApplicationListRow
                       key={application.id}
@@ -345,7 +345,7 @@ export function ApplicationsView({
                       closed
                     />
                   ))}
-                </ApplicationListCard>
+                </ApplicationList>
               )}
             </section>
           )}
@@ -372,8 +372,7 @@ export function ApplicationsView({
       ) : (
         <section className="flex flex-col gap-3">
           {rows.length > 0 ? (
-            <ApplicationListCard>
-              <ApplicationListHeader closed={currentFilter !== "PENDING"} />
+            <ApplicationList>
               {rows.map((application) => (
                 <ApplicationListRow
                   key={application.id}
@@ -381,7 +380,7 @@ export function ApplicationsView({
                   closed={SECTION_OF[application.status] === "closed"}
                 />
               ))}
-            </ApplicationListCard>
+            </ApplicationList>
           ) : (
             <EmptyState
               fill

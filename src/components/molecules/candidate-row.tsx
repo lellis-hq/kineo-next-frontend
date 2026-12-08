@@ -1,6 +1,5 @@
 import { Avatar } from "@/components/atoms/avatar";
 import { Badge } from "@/components/atoms/badge";
-import { VerifiedBadge } from "@/components/molecules/verified-badge";
 import { isAwaitingDecision, STATUS_META } from "@/lib/applications";
 import {
   type ReceivedApplication,
@@ -36,24 +35,18 @@ export function CandidateRow({
             className="size-11 shrink-0"
           />
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-title-md font-medium text-foreground">
-                {applicant.displayName}
-              </span>
-              {!application.viewed && (
-                <Badge tone="info" className="font-medium">
-                  Nouveau
-                </Badge>
-              )}
-              {applicant.verified && <VerifiedBadge label="RPPS vérifié" />}
-            </div>
-            <span className="text-sm text-muted">
+            <span className="text-title-md font-medium text-foreground">
+              {applicant.displayName}
+            </span>
+            <span className="text-xs text-muted">
               {specialtyLabel(applicant.specialty)}
               {applicant.city ? ` · ${applicant.city}` : ""}
+              {applicant.verified ? " · RPPS vérifié" : ""}
             </span>
           </div>
         </div>
         <span className="shrink-0 font-data text-xs text-muted tabular-nums">
+          {application.viewed ? "" : "Nouveau · "}
           {application.submittedLabel}
         </span>
       </div>
@@ -78,7 +71,7 @@ export function CandidateRow({
               type="button"
               disabled={busy}
               onClick={onReject}
-              className="rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:text-foreground disabled:opacity-50"
+              className="rounded-full px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:text-foreground disabled:opacity-50"
             >
               Décliner
             </button>

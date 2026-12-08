@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Badge } from "@/components/atoms/badge";
-import { AlertTriangleIcon, FileTextIcon } from "@/components/atoms/icons";
+import { FileTextIcon } from "@/components/atoms/icons";
+import { Pill } from "@/components/atoms/pill";
 import { CandidateRow } from "@/components/molecules/candidate-row";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { InlineAlert } from "@/components/molecules/inline-alert";
@@ -121,15 +121,8 @@ export function ListingInspector({
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
           <div className="flex min-w-0 flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge tone={status.tone} className="font-medium">
-                {status.label}
-              </Badge>
-              {listing.urgent && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-surface-3 px-3 py-1 text-xs font-medium text-warning">
-                  <AlertTriangleIcon aria-hidden="true" className="size-3.5" />
-                  Urgente
-                </span>
-              )}
+              <Pill tone={status.tone}>{status.label}</Pill>
+              {listing.urgent && <Pill tone="warning">Urgente</Pill>}
               <span className="font-data text-xs text-muted tabular-nums">
                 Publiée {formatRelativeTime(listing.createdAt)}
               </span>
@@ -181,13 +174,13 @@ export function ListingInspector({
         <div className="flex flex-wrap items-center gap-x-8 gap-y-3 pt-1">
           <div className="flex flex-col">
             <span className="text-xs text-muted">Période</span>
-            <span className="text-sm font-medium text-foreground tabular-nums">
+            <span className="text-title-md text-foreground tabular-nums">
               {listing.dateRange ?? "À définir"}
             </span>
           </div>
           <div className="flex flex-col">
             <span className="text-xs text-muted">Capacité</span>
-            <span className="text-sm font-medium text-foreground tabular-nums">
+            <span className="text-title-md text-foreground tabular-nums">
               {listing.maxApplications
                 ? `${listing.applicationsCount} sur ${listing.maxApplications} poste${listing.maxApplications > 1 ? "s" : ""}`
                 : `${listing.applicationsCount} candidature${listing.applicationsCount > 1 ? "s" : ""}`}
@@ -195,108 +188,113 @@ export function ListingInspector({
           </div>
           <div className="flex flex-col">
             <span className="text-xs text-muted">Spécialité</span>
-            <span className="text-sm font-medium text-foreground">
+            <span className="text-title-md text-foreground">
               {specialtyLabel(listing.specialty)}
             </span>
           </div>
           <div className="flex flex-col">
             <span className="text-xs text-muted">Photos</span>
-            <span className="text-sm font-medium text-foreground tabular-nums">
+            <span className="text-title-md text-foreground tabular-nums">
               {photos.length} ajoutée{photos.length > 1 ? "s" : ""}
             </span>
           </div>
         </div>
       </header>
 
-      <section aria-label="Candidatures reçues" className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="text-headline-md">Candidatures reçues</h3>
-          {newCount > 0 && (
-            <span className="text-sm text-primary">
-              {newCount} nouveau{newCount > 1 ? "x" : ""} profil
-              {newCount > 1 ? "s" : ""} à examiner
-            </span>
-          )}
-        </div>
-
-        {!candidatesLoading && !candidatesError && candidates.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
-            {CANDIDATE_FILTERS.map((filter) => (
-              <button
-                key={filter.id}
-                type="button"
-                aria-pressed={candidateFilter === filter.id}
-                onClick={() => setCandidateFilter(filter.id)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                  candidateFilter === filter.id
-                    ? "bg-primary text-primary-foreground"
-                    : "border border-border bg-surface text-muted hover:text-foreground"
-                }`}
-              >
-                {filter.label} ({filterCounts[filter.id]})
-              </button>
-            ))}
-          </div>
-        )}
-
-        {candidatesLoading ? (
-          <p className="flex items-center gap-2 py-6 text-sm text-muted">
-            <FileTextIcon aria-hidden="true" className="size-4" />
-            Chargement des candidatures…
-          </p>
-        ) : candidatesError ? (
-          <div className="flex flex-col items-start gap-3">
-            <InlineAlert as="p" tone="danger">
-              {candidatesError}
-            </InlineAlert>
-            <button
-              type="button"
-              onClick={onRetryCandidates}
-              className="text-sm font-medium text-primary hover:underline"
-            >
-              Réessayer
-            </button>
-          </div>
-        ) : candidates.length === 0 ? (
-          <EmptyState
-            title="Aucune candidature"
-            description={
-              isDraft
-                ? "Publiez l'annonce pour que les candidats puissent postuler."
-                : "Votre annonce est en ligne : les candidats postulent depuis le fil public."
-            }
-          />
-        ) : shownCandidates.length === 0 ? (
-          <p className="py-4 text-sm text-muted">
-            Aucun candidat dans ce filtre.
-          </p>
-        ) : (
-          <div className="divide-y divide-border">
-            {shownCandidates.map((candidate) => (
-              <CandidateRow
-                key={candidate.id}
-                application={candidate}
-                busy={busy}
-                onOpenDossier={() => onOpenDossier(candidate)}
-                onShortlist={() => onShortlist(candidate)}
-                onReject={() => onReject(candidate)}
-              />
-            ))}
-          </div>
-        )}
-      </section>
-
       <section
         id="listing-photos"
         aria-label="Photos de l'annonce"
-        className="flex flex-col gap-4 border-t border-border pt-6"
+        className="flex flex-col gap-4 border-b border-border pb-6"
       >
-        <h3 className="text-headline-md">Photos de l&apos;annonce</h3>
+        <h3 className="text-label-sm uppercase tracking-wider text-muted">
+          Photos de l&apos;annonce
+        </h3>
         {photosLoading ? (
           <p className="text-sm text-muted">Chargement des photos…</p>
         ) : (
           <PhotoUpload listingId={listing.id} initialPhotos={photos} />
         )}
+
+        <section
+          aria-label="Candidatures reçues"
+          className="flex flex-col gap-4"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="text-headline-md">Candidatures reçues</h3>
+            {newCount > 0 && (
+              <span className="text-sm text-primary">
+                {newCount} nouveau{newCount > 1 ? "x" : ""} profil
+                {newCount > 1 ? "s" : ""} à examiner
+              </span>
+            )}
+          </div>
+
+          {!candidatesLoading && !candidatesError && candidates.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              {CANDIDATE_FILTERS.map((filter) => (
+                <button
+                  key={filter.id}
+                  type="button"
+                  aria-pressed={candidateFilter === filter.id}
+                  onClick={() => setCandidateFilter(filter.id)}
+                  className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                    candidateFilter === filter.id
+                      ? "bg-surface-3 text-foreground"
+                      : "text-muted hover:text-foreground"
+                  }`}
+                >
+                  {filter.label} ({filterCounts[filter.id]})
+                </button>
+              ))}
+            </div>
+          )}
+
+          {candidatesLoading ? (
+            <p className="flex items-center gap-2 py-6 text-sm text-muted">
+              <FileTextIcon aria-hidden="true" className="size-4" />
+              Chargement des candidatures…
+            </p>
+          ) : candidatesError ? (
+            <div className="flex flex-col items-start gap-3">
+              <InlineAlert as="p" tone="danger">
+                {candidatesError}
+              </InlineAlert>
+              <button
+                type="button"
+                onClick={onRetryCandidates}
+                className="text-sm font-medium text-primary hover:underline"
+              >
+                Réessayer
+              </button>
+            </div>
+          ) : candidates.length === 0 ? (
+            <EmptyState
+              title="Aucune candidature"
+              description={
+                isDraft
+                  ? "Publiez l'annonce pour que les candidats puissent postuler."
+                  : "Votre annonce est en ligne : les candidats postulent depuis le fil public."
+              }
+            />
+          ) : shownCandidates.length === 0 ? (
+            <p className="py-4 text-sm text-muted">
+              Aucun candidat dans ce filtre.
+            </p>
+          ) : (
+            <div className="divide-y divide-border">
+              {shownCandidates.map((candidate) => (
+                <CandidateRow
+                  key={candidate.id}
+                  application={candidate}
+                  busy={busy}
+                  onOpenDossier={() => onOpenDossier(candidate)}
+                  onShortlist={() => onShortlist(candidate)}
+                  onReject={() => onReject(candidate)}
+                />
+              ))}
+            </div>
+          )}
+        </section>
       </section>
     </div>
   );

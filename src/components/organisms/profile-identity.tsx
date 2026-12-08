@@ -52,15 +52,18 @@ export function ProfileIdentity({
                 <span>{profile.city}</span>
               </>
             )}
+            {profile.rppsNumber && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1.5 font-mono text-xs text-primary tabular-nums">
+                  {profile.verified && (
+                    <CheckIcon aria-hidden="true" className="size-3.5" />
+                  )}
+                  RPPS {profile.rppsNumber}
+                </span>
+              </>
+            )}
           </p>
-          {profile.rppsNumber && (
-            <p className="mt-1.5 inline-flex items-center gap-1.5 font-mono text-xs text-primary tabular-nums">
-              {profile.verified && (
-                <CheckIcon aria-hidden="true" className="size-3.5" />
-              )}
-              RPPS {profile.rppsNumber}
-            </p>
-          )}
           <p className="mt-1 text-xs text-faint">
             Membre depuis {formatMemberSince(user.createdAt)}
             {missing && <> · {missing}</>}

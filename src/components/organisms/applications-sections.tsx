@@ -1,17 +1,18 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Badge } from "@/components/atoms/badge";
-import {
-  ArrowRightIcon,
-  CheckIcon,
-  ChevronRightIcon,
-} from "@/components/atoms/icons";
+import { ArrowRightIcon, CheckIcon } from "@/components/atoms/icons";
+import { Pill } from "@/components/atoms/pill";
 import {
   type ApplicationEntry,
   applicationStatus,
   practiceLabel,
 } from "@/lib/applications";
 import { formatDate } from "@/lib/format";
+
+/** The row label's ink: refusals in red, the rest quiet. */
+function statusInk(status: ApplicationEntry["status"]) {
+  return status === "REJECTED" ? "text-danger" : "text-muted";
+}
 
 /**
  * The positive answers — shortlisted or accepted — as highlight cards in two
@@ -29,14 +30,14 @@ export function PositiveApplicationCard({
   return (
     <Link
       href={`/applications/${application.id}`}
-      className="group flex flex-col justify-between gap-4 rounded-card border border-primary/50 bg-surface-2 p-4 transition-colors hover:bg-surface-3 focus-visible:outline-offset-[-2px]"
+      className="group flex flex-col justify-between gap-5 rounded-card border border-primary/50 bg-surface-2 p-5 transition-colors hover:bg-surface-3 focus-visible:outline-offset-[-2px]"
     >
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
-          <Badge tone={status.tone} className="font-medium">
+          <Pill tone={status.tone}>
             <CheckIcon aria-hidden="true" className="size-3.5" />
             {status.label}
-          </Badge>
+          </Pill>
           {application.respondedAt && (
             <span className="font-data text-xs text-muted tabular-nums">
               Réponse le {formatDate(application.respondedAt)}
@@ -44,7 +45,7 @@ export function PositiveApplicationCard({
           )}
         </div>
 
-        <div className="flex flex-col gap-0.5">
+        <div className="flex flex-col gap-1">
           <h3 className="line-clamp-2 text-balance text-title-lg text-foreground">
             {listing.title}
           </h3>
@@ -54,7 +55,7 @@ export function PositiveApplicationCard({
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-4 border-t border-border pt-3">
+      <div className="flex items-center justify-between gap-4 border-t border-border pt-4">
         <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
           {listing.dateRange && (
             <span className="text-sm text-foreground tabular-nums">
@@ -83,19 +84,17 @@ export function PositiveApplicationCard({
 function PeriodCell({ application }: { application: ApplicationEntry }) {
   const { dateRange, remuneration } = application.listing;
   if (!dateRange && !remuneration) {
-    return <span className="text-sm text-muted">—</span>;
+    return <span className="text-xs text-muted">—</span>;
   }
   return (
     <div className="flex flex-col gap-1">
       {dateRange && (
-        <span className="text-sm text-foreground tabular-nums">
+        <span className="font-data text-xs text-foreground tabular-nums">
           {dateRange}
         </span>
       )}
       {remuneration && (
-        <span className="font-data text-xs text-muted tabular-nums">
-          {remuneration}
-        </span>
+        <span className="text-xs text-muted tabular-nums">{remuneration}</span>
       )}
     </div>
   );
@@ -105,28 +104,14 @@ function PeriodCell({ application }: { application: ApplicationEntry }) {
 function ReadCell({ application }: { application: ApplicationEntry }) {
   if (application.viewed) {
     return (
-      <div className="flex items-center gap-2">
-        <span
-          aria-hidden="true"
-          className="size-2 shrink-0 rounded-full bg-primary"
-        />
-        <span className="text-sm text-foreground tabular-nums">
-          {application.viewedAt
-            ? `Vue le ${formatDate(application.viewedAt)}`
-            : "Consultée"}
-        </span>
-      </div>
+      <span className="text-xs text-muted tabular-nums">
+        {application.viewedAt
+          ? `Vue le ${formatDate(application.viewedAt)}`
+          : "Consultée"}
+      </span>
     );
   }
-  return (
-    <div className="flex items-center gap-2">
-      <span
-        aria-hidden="true"
-        className="size-2 shrink-0 rounded-full bg-border-strong"
-      />
-      <span className="text-sm text-muted">Pas encore vue</span>
-    </div>
-  );
+  return <span className="text-xs text-muted">Pas encore vue</span>;
 }
 
 /** When a closed dossier settled, as its third cell reads. */
@@ -135,15 +120,16 @@ function ClosureCell({ application }: { application: ApplicationEntry }) {
   const prefix =
     application.status === "WITHDRAWN" ? "Retirée le" : "Réponse le";
   return (
-    <span className="text-sm text-muted tabular-nums">
+    <span className="text-xs text-muted tabular-nums">
       {prefix} {formatDate(date)}
     </span>
   );
 }
 
 /**
- * One application as a row of the aligned list: the posting, its period, the
- * read receipt and the status. Five columns on desktop, one stack on mobile.
+ * One application as an editorial line of the aligned list — no box, the
+ * hairlines of the list do the work: the posting, its period, the read
+ * receipt and the status. Five columns on desktop, one stack on mobile.
  */
 export function ApplicationListRow({
   application,
@@ -159,18 +145,18 @@ export function ApplicationListRow({
   return (
     <Link
       href={`/applications/${application.id}`}
-      className="group grid grid-cols-1 items-center gap-3 p-5 transition-colors hover:bg-surface-3 focus-visible:outline-offset-[-2px] md:grid-cols-12"
+      className="group grid grid-cols-1 items-center gap-3 rounded-control px-2 py-5 transition-colors hover:bg-surface-2/60 focus-visible:outline-offset-[-2px] md:grid-cols-12"
     >
       <div className="flex min-w-0 flex-col gap-1 md:col-span-5">
         <span className="truncate text-title-md text-foreground">
           {application.listing.title}
         </span>
         {practice && (
-          <span className="truncate text-sm text-muted">{practice}</span>
+          <span className="truncate text-xs text-muted">{practice}</span>
         )}
       </div>
 
-      <div className="md:col-span-2">
+      <div className="md:col-span-3">
         <PeriodCell application={application} />
       </div>
 
@@ -182,43 +168,21 @@ export function ApplicationListRow({
         )}
       </div>
 
-      <div className="flex items-center gap-2 md:col-span-3 md:justify-end">
-        <Badge tone={status.tone} className="font-medium">
+      <div className="flex items-center md:col-span-2 md:justify-end">
+        <span
+          className={`text-xs font-medium ${closed ? statusInk(application.status) : "text-primary"}`}
+        >
           {status.label}
-        </Badge>
-        <ChevronRightIcon
-          aria-hidden="true"
-          className="hidden size-4 text-muted transition-transform duration-(--duration-state) group-hover:translate-x-0.5 group-hover:text-primary md:inline-block"
-        />
+        </span>
       </div>
     </Link>
   );
 }
 
-/** The aligned list's desktop column headings, reading over the rows. */
-export function ApplicationListHeader({
-  closed = false,
-}: {
-  closed?: boolean;
-}) {
+/** The editorial list that aligns the rows of one section. */
+export function ApplicationList({ children }: { children: ReactNode }) {
   return (
-    <div className="hidden grid-cols-12 gap-3 px-5 py-3 text-muted md:grid">
-      <span className="col-span-5 text-xs font-medium">
-        Annonce &amp; cabinet
-      </span>
-      <span className="col-span-2 text-xs font-medium">Période</span>
-      <span className="col-span-2 text-xs font-medium">
-        {closed ? "Résolution" : "Lecture"}
-      </span>
-      <span className="col-span-3 text-right text-xs font-medium">Statut</span>
-    </div>
-  );
-}
-
-/** The shared card shell that aligns the rows of one section. */
-export function ApplicationListCard({ children }: { children: ReactNode }) {
-  return (
-    <div className="divide-y divide-border overflow-hidden rounded-card border border-border bg-surface-2">
+    <div className="divide-y divide-border border-t border-border">
       {children}
     </div>
   );

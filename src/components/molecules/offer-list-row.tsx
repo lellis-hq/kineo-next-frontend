@@ -1,6 +1,9 @@
 import { LISTING_STATUS_META, type MyListing } from "@/lib/listings";
 
-/** One offer of the pilotage's left list, as a selectable row. */
+/**
+ * One offer of the pilotage's left list, as a selectable card: the selection
+ * fills it, the others stay on the page background until hovered.
+ */
 export function OfferListRow({
   listing,
   selected,
@@ -12,49 +15,38 @@ export function OfferListRow({
 }) {
   const status = LISTING_STATUS_META[listing.status];
   const recruiting = status.recruiting;
+  const isDraft = listing.status === "DRAFT";
 
   return (
     <button
       type="button"
       aria-pressed={selected}
       onClick={onSelect}
-      className={`flex w-full flex-col gap-2 border-l-4 p-5 text-left transition-colors ${
-        selected
-          ? "border-l-primary bg-surface-3"
-          : "border-l-transparent hover:bg-surface-3"
+      className={`flex w-full flex-col gap-1.5 rounded-xl p-5 text-left transition-colors ${
+        selected ? "bg-surface-2" : "hover:bg-surface-2/50"
       }`}
     >
       <div className="flex items-center justify-between gap-2">
         <span
-          className={`text-xs font-medium ${
-            recruiting ? "text-success" : "text-muted"
-          }`}
+          className={`text-xs font-medium ${recruiting ? "text-success" : "text-muted"}`}
         >
           {status.label}
+          {listing.urgent ? " \u00b7 Urgente" : ""}
         </span>
-        {listing.applicationsCount > 0 ? (
-          <span
-            className={`rounded-full px-2.5 py-0.5 font-data text-xs tabular-nums ${
-              recruiting
-                ? "bg-primary text-primary-foreground"
-                : "bg-surface-3 text-muted"
-            }`}
-          >
-            {listing.applicationsCount}{" "}
-            {listing.applicationsCount > 1 ? "candidatures" : "candidature"}
-          </span>
-        ) : (
-          <span className="font-data text-xs text-muted tabular-nums">
-            0 reçue
-          </span>
-        )}
+        <span
+          className={`shrink-0 font-data text-xs tabular-nums ${recruiting ? "text-primary" : "text-muted"}`}
+        >
+          {listing.applicationsCount}{" "}
+          {listing.applicationsCount > 1 ? "candidatures" : "candidature"}
+        </span>
       </div>
-      <span className="line-clamp-2 font-medium text-title-md text-foreground">
+      <span
+        className={`line-clamp-2 text-title-lg ${isDraft ? "text-muted" : "text-foreground"}`}
+      >
         {listing.title}
       </span>
       <span className="text-xs text-muted tabular-nums">
-        {listing.dateRange ?? "Période à définir"}
-        {listing.urgent ? " · Urgente" : ""}
+        {listing.dateRange ?? "P\u00e9riode \u00e0 d\u00e9finir"}
       </span>
     </button>
   );

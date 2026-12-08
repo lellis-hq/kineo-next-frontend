@@ -289,9 +289,9 @@ export function MyListingsView({
       ) : (
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           <div className="flex flex-col gap-3 lg:col-span-4">
-            <div className="overflow-hidden rounded-card border border-border bg-surface-2">
+            <div className="flex flex-col gap-2">
               {visibleListings.length === 0 ? (
-                <div className="flex flex-col items-center gap-4 p-8 text-center">
+                <div className="flex flex-col items-center gap-4 rounded-xl p-8 text-center">
                   <p className="text-sm text-muted">Aucune annonce trouvée.</p>
                   <button
                     type="button"
@@ -306,16 +306,14 @@ export function MyListingsView({
                   </button>
                 </div>
               ) : (
-                <div className="divide-y divide-border">
-                  {visibleListings.map((listing) => (
-                    <OfferListRow
-                      key={listing.id}
-                      listing={listing}
-                      selected={listing.id === selectedId}
-                      onSelect={() => selectListing(listing.id)}
-                    />
-                  ))}
-                </div>
+                visibleListings.map((listing) => (
+                  <OfferListRow
+                    key={listing.id}
+                    listing={listing}
+                    selected={listing.id === selectedId}
+                    onSelect={() => selectListing(listing.id)}
+                  />
+                ))
               )}
             </div>
 

@@ -236,51 +236,6 @@ export function ProfileView({
 
             <div className="h-px bg-border" aria-hidden="true" />
 
-            {profile.bio && (
-              <>
-                <AsideSection label="Présentation">
-                  <p className="text-sm leading-relaxed text-foreground/85">
-                    {profile.bio}
-                  </p>
-                </AsideSection>
-                <div className="h-px bg-border" aria-hidden="true" />
-              </>
-            )}
-
-            {(clinicalActLabels.length > 0 ||
-              (profile.software ?? []).length > 0 ||
-              (profile.imagingEquipment ?? []).length > 0) && (
-              <>
-                <AsideSection label="Actes et outils">
-                  <div className="flex flex-col gap-4">
-                    {clinicalActLabels.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5">
-                        {clinicalActLabels.map((label) => (
-                          <span
-                            key={label}
-                            className="inline-flex items-center rounded-control border border-border bg-surface-2 px-2 py-1 text-xs text-muted"
-                          >
-                            {label}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    {(profile.software ?? []).length > 0 && (
-                      <AsideFact label="Logiciels">
-                        {(profile.software ?? []).join(", ")}
-                      </AsideFact>
-                    )}
-                    {(profile.imagingEquipment ?? []).length > 0 && (
-                      <AsideFact label="Imagerie">
-                        {(profile.imagingEquipment ?? []).join(", ")}
-                      </AsideFact>
-                    )}
-                  </div>
-                </AsideSection>
-                <div className="h-px bg-border" aria-hidden="true" />
-              </>
-            )}
-
             <AsideSection label="Visibilité">
               <div className="flex items-center justify-between gap-4">
                 <span className="text-xs text-muted">Annuaire public</span>
@@ -307,6 +262,60 @@ export function ProfileView({
         </aside>
 
         <div className="flex min-w-0 flex-col gap-10 lg:col-span-8">
+          {(profile.bio || clinicalActLabels.length > 0) && (
+            <>
+              <EditorialSection id="presentation" title="Présentation">
+                {profile.bio && (
+                  <p className="max-w-prose text-pretty text-sm leading-relaxed text-muted">
+                    {profile.bio}
+                  </p>
+                )}
+                {clinicalActLabels.length > 0 && (
+                  <p className="text-xs text-foreground">
+                    {clinicalActLabels.join(" · ")}
+                  </p>
+                )}
+              </EditorialSection>
+
+              <div className="h-px bg-border" aria-hidden="true" />
+            </>
+          )}
+
+          {((profile.software ?? []).length > 0 ||
+            (profile.imagingEquipment ?? []).length > 0) && (
+            <>
+              <EditorialSection
+                id="environnement"
+                title="Environnement technique"
+              >
+                <dl className="grid gap-4 sm:grid-cols-2">
+                  {(profile.software ?? []).length > 0 && (
+                    <div className="flex flex-col gap-1">
+                      <dt className="text-xs text-muted">
+                        Logiciels de gestion
+                      </dt>
+                      <dd className="text-sm text-foreground">
+                        {(profile.software ?? []).join(" · ")}
+                      </dd>
+                    </div>
+                  )}
+                  {(profile.imagingEquipment ?? []).length > 0 && (
+                    <div className="flex flex-col gap-1">
+                      <dt className="text-xs text-muted">
+                        Imagerie &amp; empreinte
+                      </dt>
+                      <dd className="text-sm text-foreground">
+                        {(profile.imagingEquipment ?? []).join(" · ")}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              </EditorialSection>
+
+              <div className="h-px bg-border" aria-hidden="true" />
+            </>
+          )}
+
           <EditorialSection
             id="compte"
             title="Compte"
