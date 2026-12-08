@@ -117,7 +117,7 @@ export function ListingInspector({
         </div>
       )}
 
-      <header className="flex flex-col gap-4 border-b border-border pb-6">
+      <header className="flex flex-col gap-4 rounded-xl border border-border bg-surface-3/60 p-4 sm:p-5">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
           <div className="flex min-w-0 flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -134,7 +134,7 @@ export function ListingInspector({
             <button
               type="button"
               onClick={onEdit}
-              className="rounded-full border border-border bg-surface-3 px-4 py-2 text-xs font-medium text-foreground transition-colors hover:bg-surface-3/70"
+              className="rounded-full border border-border bg-surface-2 px-4 py-2 text-xs font-medium text-foreground transition-colors hover:bg-surface-2/70"
             >
               Éditer
             </button>
