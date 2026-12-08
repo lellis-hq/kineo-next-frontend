@@ -120,9 +120,7 @@ describe("matchRows", () => {
     ];
     expect(matchRows(rows, "laurier").map((row) => row.id)).toEqual(["hit"]);
     expect(matchRows(rows, "nantes").map((row) => row.id)).toEqual(["hit"]);
-    expect(matchRows(rows, "médecine").map((row) => row.id)).toEqual([
-      "hit",
-    ]);
+    expect(matchRows(rows, "médecine").map((row) => row.id)).toEqual(["hit"]);
     expect(matchRows(rows, "paris")).toEqual([]);
   });
 });
