@@ -137,7 +137,7 @@ export function ListingInspector({
                 Urgente
               </span>
             )}
-            <span className="pl-1 text-sm text-muted">
+            <span className="pl-1 text-xs text-muted">
               Publiée {formatRelativeTime(listing.createdAt)}
             </span>
           </div>
@@ -146,13 +146,12 @@ export function ListingInspector({
             <button
               type="button"
               onClick={onEdit}
-              className="rounded-full border border-border bg-surface-2 px-4 py-2 text-xs font-medium text-foreground transition-colors hover:bg-surface-3"
+              className="rounded-full border border-border bg-surface-2 px-4 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-3"
             >
               Modifier
             </button>
             <ListingActionsMenu
               listingId={listing.id}
-              photosCount={photos.length}
               recruiting={recruiting}
               acting={acting}
               onAsk={onAsk}
@@ -235,14 +234,14 @@ export function ListingInspector({
           <h3 className="text-headline-md">Candidatures reçues</h3>
 
           {!candidatesLoading && !candidatesError && candidates.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1">
               {CANDIDATE_FILTERS.map((filter) => (
                 <button
                   key={filter.id}
                   type="button"
                   aria-pressed={candidateFilter === filter.id}
                   onClick={() => setCandidateFilter(filter.id)}
-                  className={`rounded-full px-3 py-2 text-xs font-medium transition-colors ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
                     candidateFilter === filter.id
                       ? "bg-primary text-primary-foreground"
                       : "text-muted hover:text-foreground"

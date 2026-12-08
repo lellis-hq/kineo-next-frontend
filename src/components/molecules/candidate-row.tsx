@@ -53,7 +53,7 @@ export function CandidateRow({
                 : "size-11 shrink-0 border-border bg-surface text-foreground"
             }
           />
-          <div className="min-w-0">
+          <div className="flex min-w-0 flex-col gap-1">
             <button
               type="button"
               onClick={(event) => {
