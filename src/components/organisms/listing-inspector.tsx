@@ -101,7 +101,7 @@ export function ListingInspector({
               type="button"
               disabled={lifecyclePending}
               onClick={onDelete}
-              className="rounded-full px-3.5 py-1.5 text-xs font-medium text-danger transition-colors hover:bg-danger/10 disabled:opacity-50"
+              className="rounded-full px-3.5 py-2 text-xs font-medium text-danger transition-colors hover:bg-danger/10 disabled:opacity-50"
             >
               Supprimer
             </button>
@@ -109,7 +109,7 @@ export function ListingInspector({
               type="button"
               disabled={lifecyclePending}
               onClick={onPublish}
-              className="rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
+              className="rounded-full bg-primary px-4 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
             >
               Publier
             </button>
@@ -237,7 +237,7 @@ export function ListingInspector({
                   type="button"
                   aria-pressed={candidateFilter === filter.id}
                   onClick={() => setCandidateFilter(filter.id)}
-                  className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                  className={`rounded-full px-3 py-2 text-xs font-medium transition-colors ${
                     candidateFilter === filter.id
                       ? "bg-surface-3 text-foreground"
                       : "text-muted hover:text-foreground"

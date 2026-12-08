@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PlusIcon, SearchIcon } from "@/components/atoms/icons";
 import { SelectPill } from "@/components/atoms/select-pill";
 import { CompactPager } from "@/components/molecules/compact-pager";
@@ -88,6 +88,24 @@ export function MyListingsView({
   );
   const [asking, setAsking] = useState<ListingAction | null>(null);
   const [formMode, setFormMode] = useState<FormMode>(null);
+  // Below `lg` the inspector sits under the whole list: follow the selection.
+  // The ref starts on the initial selection, so a page load never scrolls.
+  const inspectorRef = useRef<HTMLDivElement>(null);
+  const followedIdRef = useRef<string | null>(listings[0]?.id ?? null);
+
+  useEffect(() => {
+    if (!selectedId || followedIdRef.current === selectedId) return;
+    followedIdRef.current = selectedId;
+    if (window.matchMedia("(min-width: 1024px)").matches) return;
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    inspectorRef.current?.scrollIntoView({
+      behavior: reduce ? "auto" : "smooth",
+      block: "start",
+    });
+  }, [selectedId]);
+
   const [practices, setPractices] = useState<MyPractice[]>([]);
   const [lifecyclePending, setLifecyclePending] = useState(false);
   const [lifecycleError, setLifecycleError] = useState<string | null>(null);
@@ -327,7 +345,10 @@ export function MyListingsView({
             />
           </div>
 
-          <div className="min-w-0 lg:col-span-8">
+          <div
+            ref={inspectorRef}
+            className="min-w-0 scroll-mt-24 lg:col-span-8"
+          >
             {selectedListing ? (
               <ListingInspector
                 key={selectedListing.id}

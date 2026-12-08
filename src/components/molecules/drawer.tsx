@@ -44,6 +44,14 @@ export function Drawer({
   const closeTimer = useRef<number | null>(null);
   const closingRef = useRef(false);
 
+  // The page behind the veil must not scroll or rubber-band while open.
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, []);
+
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape" && !closeDisabled) requestClose();
@@ -94,7 +102,7 @@ export function Drawer({
         aria-modal="true"
         aria-label={label}
         className={cn(
-          "drawer-panel relative flex max-h-full w-full max-w-lg flex-col overflow-y-auto rounded-card border border-border bg-surface-2 p-6 sm:p-8",
+          "drawer-panel relative flex max-h-full w-full max-w-lg flex-col overflow-y-auto rounded-none border border-border bg-surface-2 p-6 sm:rounded-card sm:p-8",
           closing && "drawer-closing",
           className,
         )}
@@ -103,7 +111,7 @@ export function Drawer({
           type="button"
           onClick={requestClose}
           aria-label={`Fermer ${label}`}
-          className="absolute right-6 top-6 inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-surface-3 text-muted transition-colors hover:text-foreground"
+          className="absolute right-6 top-6 inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-surface-3 text-muted transition-colors hover:text-foreground"
         >
           <CloseIcon className="size-4" />
         </button>

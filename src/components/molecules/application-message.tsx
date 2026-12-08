@@ -92,7 +92,7 @@ export function ApplicationMessage({
           <button
             type="button"
             onClick={startEditing}
-            className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 text-xs text-muted transition-colors hover:text-foreground"
+            className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 py-2 text-xs text-muted transition-colors hover:text-foreground"
           >
             <PencilIcon className="size-3.5" />
             {message ? "Modifier" : "Ajouter un message"}

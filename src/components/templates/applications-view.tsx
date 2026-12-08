@@ -136,8 +136,8 @@ export function ApplicationsView({
                     onClick={() => onFilterChange(option.id)}
                     className={
                       active
-                        ? "rounded-full bg-primary px-4 py-1.5 text-label-lg text-primary-foreground transition-colors"
-                        : "rounded-full border border-border bg-surface-2 px-4 py-1.5 text-label-lg text-muted transition-colors hover:text-foreground"
+                        ? "rounded-full bg-primary px-4 py-2 text-label-lg text-primary-foreground transition-colors"
+                        : "rounded-full border border-border bg-surface-2 px-4 py-2 text-label-lg text-muted transition-colors hover:text-foreground"
                     }
                   >
                     {option.label} ({countForBucket(option, data)})
@@ -280,7 +280,7 @@ export function ApplicationsView({
                   type="button"
                   aria-expanded={allPositiveShown}
                   onClick={() => setAllPositiveShown((open) => !open)}
-                  className="inline-flex w-fit items-center gap-1.5 rounded-full border border-border bg-surface-2 px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:text-foreground"
+                  className="inline-flex w-fit items-center gap-1.5 rounded-full border border-border bg-surface-2 px-3.5 py-2 text-xs font-medium text-muted transition-colors hover:text-foreground"
                 >
                   {allPositiveShown
                     ? "Réduire"
