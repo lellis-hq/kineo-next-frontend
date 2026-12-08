@@ -3,7 +3,12 @@
 import Form from "next/form";
 import { useState } from "react";
 import { Card } from "@/components/atoms/card";
+import {
+  CheckboxCardGroup,
+  RadioCardGroup,
+} from "@/components/molecules/choice-card-group";
 import { CountedTextarea } from "@/components/molecules/counted-textarea";
+import { FormGroup } from "@/components/molecules/form-group";
 import { InlineAlert } from "@/components/molecules/inline-alert";
 import { PlaceAutocomplete } from "@/components/molecules/place-autocomplete";
 import { Select } from "@/components/molecules/select";
@@ -13,7 +18,6 @@ import {
   AVAILABILITY_STATUS_LABELS,
   BIO_MAX_LENGTH,
   CLINICAL_ACT_LABELS,
-  type ClinicalAct,
   PHONE_MAX_LENGTH,
   PROFILE_TYPE_LABELS,
   type ProfileFormData,
@@ -23,24 +27,6 @@ import {
   SPECIALTY_LABELS,
   validateProfileForm,
 } from "@/lib/profile";
-
-/** A form section's quiet, uppercase heading. */
-function FormGroup({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="flex flex-col gap-4">
-      <h2 className="text-label-sm uppercase tracking-wider text-muted">
-        {label}
-      </h2>
-      {children}
-    </section>
-  );
-}
 
 /** Create/edit profile form, with uncontrolled fields. */
 export function ProfileForm({
@@ -130,24 +116,14 @@ export function ProfileForm({
 
           <div className="flex min-w-0 flex-col gap-3">
             <span className="field-label">Type de pratique</span>
-            <div className="grid gap-2 sm:grid-cols-3 sm:gap-3">
-              {Object.entries(PROFILE_TYPE_LABELS).map(([value, label]) => (
-                <label
-                  key={value}
-                  className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control border border-border bg-surface-2 px-4 py-3 text-center text-sm text-muted hover:bg-surface-3 has-checked:border-primary has-checked:bg-primary/10 has-checked:font-medium has-checked:text-primary"
-                >
-                  <input
-                    type="radio"
-                    name="profileType"
-                    value={value}
-                    defaultChecked={initialValues.profileType === value}
-                    className="sr-only"
-                    required
-                  />
-                  {label}
-                </label>
-              ))}
-            </div>
+            <RadioCardGroup
+              name="profileType"
+              options={Object.entries(PROFILE_TYPE_LABELS).map(
+                ([value, label]) => ({ value, label }),
+              )}
+              defaultValue={initialValues.profileType}
+              required
+            />
           </div>
         </FormGroup>
 
@@ -252,25 +228,13 @@ export function ProfileForm({
         <div className="h-px bg-border" aria-hidden="true" />
 
         <FormGroup label="Disponibilité">
-          <div className="grid gap-2 sm:grid-cols-3 sm:gap-3">
-            {Object.entries(AVAILABILITY_STATUS_LABELS).map(
-              ([value, label]) => (
-                <label
-                  key={value}
-                  className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control border border-border bg-surface-2 px-4 py-3 text-center text-sm text-muted hover:bg-surface-3 has-checked:border-primary has-checked:bg-primary/10 has-checked:font-medium has-checked:text-primary"
-                >
-                  <input
-                    type="radio"
-                    name="availabilityStatus"
-                    value={value}
-                    defaultChecked={initialValues.availabilityStatus === value}
-                    className="sr-only"
-                  />
-                  {label}
-                </label>
-              ),
+          <RadioCardGroup
+            name="availabilityStatus"
+            options={Object.entries(AVAILABILITY_STATUS_LABELS).map(
+              ([value, label]) => ({ value, label }),
             )}
-          </div>
+            defaultValue={initialValues.availabilityStatus}
+          />
 
           <div className="grid gap-4 sm:grid-cols-3 sm:gap-6">
             <label className="flex min-w-0 flex-col gap-3">
@@ -322,25 +286,13 @@ export function ProfileForm({
         <FormGroup label="Actes et outils">
           <fieldset className="flex min-w-0 flex-col gap-3">
             <legend className="field-label">Actes cliniques maîtrisés</legend>
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-              {Object.entries(CLINICAL_ACT_LABELS).map(([value, label]) => (
-                <label
-                  key={value}
-                  className="flex cursor-pointer items-center gap-2 rounded-control border border-border bg-surface-2 px-3 py-2.5 text-sm text-muted hover:bg-surface-3 has-checked:border-primary has-checked:bg-primary/10 has-checked:font-medium has-checked:text-primary"
-                >
-                  <input
-                    type="checkbox"
-                    name="clinicalActs"
-                    value={value}
-                    defaultChecked={initialValues.clinicalActs.includes(
-                      value as ClinicalAct,
-                    )}
-                    className="h-4 w-4 shrink-0 cursor-pointer accent-primary"
-                  />
-                  {label}
-                </label>
-              ))}
-            </div>
+            <CheckboxCardGroup
+              name="clinicalActs"
+              options={Object.entries(CLINICAL_ACT_LABELS).map(
+                ([value, label]) => ({ value, label }),
+              )}
+              defaultValues={initialValues.clinicalActs}
+            />
           </fieldset>
 
           <div className="grid gap-4 sm:grid-cols-2 sm:gap-6">
