@@ -30,6 +30,13 @@ export {
   applicationDecisionErrorMessage,
 } from "./application-decision-errors";
 export { DEFAULT_BROWSE_LIMIT } from "./browse-contracts";
+export type { CandidateFilter } from "./candidate-filters";
+export {
+  CANDIDATE_FILTERS,
+  candidateFilterCounts,
+  filterCandidates,
+  isNewCandidate,
+} from "./candidate-filters";
 export type {
   ApplicationApplicant,
   ListingApplicationsData,
@@ -53,6 +60,12 @@ export {
   LISTING_TRANSITION_CODES,
   listingActionErrorMessage,
 } from "./listing-errors";
+export type { PilotageSortKey } from "./pilotage";
+export {
+  PILOTAGE_SORT_OPTIONS,
+  searchListings,
+  sortPilotageListings,
+} from "./pilotage";
 export type {
   CreateListingValues,
   ListingActionKind,

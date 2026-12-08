@@ -1,206 +1,35 @@
-import Link from "next/link";
-import { useEffect, useState } from "react";
-import { Avatar } from "@/components/atoms/avatar";
+import { useState } from "react";
 import { Badge } from "@/components/atoms/badge";
-import {
-  AlertTriangleIcon,
-  CheckIcon,
-  ExternalLinkIcon,
-  FileTextIcon,
-  ImageIcon,
-  MoreIcon,
-} from "@/components/atoms/icons";
+import { AlertTriangleIcon, FileTextIcon } from "@/components/atoms/icons";
+import { CandidateRow } from "@/components/molecules/candidate-row";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { InlineAlert } from "@/components/molecules/inline-alert";
-import { VerifiedBadge } from "@/components/molecules/verified-badge";
 import {
   type ListingAction,
   ListingActionConfirm,
 } from "@/components/organisms/listing-actions";
+import { ListingActionsMenu } from "@/components/organisms/listing-actions-menu";
 import { PhotoUpload } from "@/components/organisms/photo-upload";
-import { isAwaitingDecision, STATUS_META } from "@/lib/applications";
 import { formatRelativeTime } from "@/lib/format";
 import {
+  CANDIDATE_FILTERS,
+  type CandidateFilter,
+  candidateFilterCounts,
+  filterCandidates,
   LISTING_STATUS_META,
   type MyListing,
   RECRUITING_STATUSES,
   type ReceivedApplication,
-  receivedDecisionLabel,
   specialtyLabel,
 } from "@/lib/listings";
 import type { ApiStoredFile } from "@/lib/types/api";
 
 /**
- * The pilotage split's two halves: the light offer list on the left, and the
- * inspector that breathes on the right — the selected listing's facts, then
- * its candidates, each with their message and the one-click decisions.
+ * The pilotage split's right half: the selected listing's facts, then its
+ * candidates, each with their message and the one-click decisions, then its
+ * photos and its whole lifecycle - draft banner, edit, and the actions menu.
+ * The rows and the menu live in their own molecules; this is the composite.
  */
-
-/** One offer of the left list, as a selectable row. */
-export function OfferListRow({
-  listing,
-  selected,
-  onSelect,
-}: {
-  listing: MyListing;
-  selected: boolean;
-  onSelect: () => void;
-}) {
-  const status = LISTING_STATUS_META[listing.status];
-  const recruiting = status.recruiting;
-
-  return (
-    <button
-      type="button"
-      aria-pressed={selected}
-      onClick={onSelect}
-      className={`flex w-full flex-col gap-2 border-l-4 p-5 text-left transition-colors ${
-        selected
-          ? "border-l-primary bg-surface-3"
-          : "border-l-transparent hover:bg-surface-3"
-      }`}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <span
-          className={`text-xs font-medium ${
-            recruiting ? "text-success" : "text-muted"
-          }`}
-        >
-          {status.label}
-        </span>
-        {listing.applicationsCount > 0 ? (
-          <span
-            className={`rounded-full px-2.5 py-0.5 font-data text-xs tabular-nums ${
-              recruiting
-                ? "bg-primary text-primary-foreground"
-                : "bg-surface-3 text-muted"
-            }`}
-          >
-            {listing.applicationsCount}{" "}
-            {listing.applicationsCount > 1 ? "candidatures" : "candidature"}
-          </span>
-        ) : (
-          <span className="font-data text-xs text-muted tabular-nums">
-            0 reçue
-          </span>
-        )}
-      </div>
-      <span className="line-clamp-2 font-medium text-title-md text-foreground">
-        {listing.title}
-      </span>
-      <span className="text-xs text-muted tabular-nums">
-        {listing.dateRange ?? "Période à définir"}
-        {listing.urgent ? " · Urgente" : ""}
-      </span>
-    </button>
-  );
-}
-
-/** One candidate of the inspector, above their quick decisions. */
-function CandidateRow({
-  application,
-  onOpenDossier,
-  onShortlist,
-  onReject,
-  busy,
-}: {
-  application: ReceivedApplication;
-  onOpenDossier: () => void;
-  onShortlist: () => void;
-  onReject: () => void;
-  busy: boolean;
-}) {
-  const { applicant } = application;
-  const deciding = isAwaitingDecision(application.status);
-  const status = STATUS_META[application.status];
-
-  return (
-    <article className="flex flex-col gap-3 py-5 first:pt-1 last:pb-0">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div className="flex min-w-0 items-center gap-3.5">
-          <Avatar
-            name={applicant.displayName}
-            image={applicant.image}
-            className="size-11 shrink-0"
-          />
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-title-md font-medium text-foreground">
-                {applicant.displayName}
-              </span>
-              {!application.viewed && (
-                <Badge tone="info" className="font-medium">
-                  Nouveau
-                </Badge>
-              )}
-              {applicant.verified && <VerifiedBadge label="RPPS vérifié" />}
-            </div>
-            <span className="text-sm text-muted">
-              {specialtyLabel(applicant.specialty)}
-              {applicant.city ? ` · ${applicant.city}` : ""}
-            </span>
-          </div>
-        </div>
-        <span className="shrink-0 font-data text-xs text-muted tabular-nums">
-          {application.submittedLabel}
-        </span>
-      </div>
-
-      {application.message && (
-        <p className="line-clamp-2 leading-relaxed text-sm text-muted">
-          «&nbsp;{application.message}&nbsp;»
-        </p>
-      )}
-
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={onOpenDossier}
-          className="text-sm font-medium text-primary hover:underline"
-        >
-          Voir le dossier
-        </button>
-        {deciding ? (
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              disabled={busy}
-              onClick={onReject}
-              className="rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:text-foreground disabled:opacity-50"
-            >
-              Décliner
-            </button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={onShortlist}
-              className="rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
-            >
-              {application.status === "PENDING" ? "Retenir" : "Accepter"}
-            </button>
-          </div>
-        ) : (
-          <Badge tone={status.badgeTone}>
-            {receivedDecisionLabel(application)}
-          </Badge>
-        )}
-      </div>
-    </article>
-  );
-}
-
-/**
- * The right half: the selected listing's facts, its candidate flow, its photos
- * and its whole lifecycle — draft banner, edit, and the actions menu.
- */
-const CANDIDATE_FILTERS = [
-  { id: "all", label: "Tous" },
-  { id: "new", label: "Nouveaux" },
-  { id: "shortlisted", label: "Retenus" },
-] as const;
-
-type CandidateFilter = (typeof CANDIDATE_FILTERS)[number]["id"];
-
 export function ListingInspector({
   listing,
   candidates,
@@ -253,39 +82,12 @@ export function ListingInspector({
   const status = LISTING_STATUS_META[listing.status];
   const recruiting = RECRUITING_STATUSES.has(listing.status);
   const isDraft = listing.status === "DRAFT";
-  const [menuOpen, setMenuOpen] = useState(false);
   const [candidateFilter, setCandidateFilter] =
     useState<CandidateFilter>("all");
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setMenuOpen(false);
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [menuOpen]);
-
-  const newCount = candidates.filter(
-    (candidate) => candidate.status === "PENDING" && !candidate.viewed,
-  ).length;
-  const shortlistedCount = candidates.filter(
-    (candidate) => candidate.status === "SHORTLISTED",
-  ).length;
-  const filterCounts: Record<CandidateFilter, number> = {
-    all: candidates.length,
-    new: newCount,
-    shortlisted: shortlistedCount,
-  };
-  const shownCandidates = candidates.filter((candidate) => {
-    if (candidateFilter === "new") {
-      return candidate.status === "PENDING" && !candidate.viewed;
-    }
-    if (candidateFilter === "shortlisted") {
-      return candidate.status === "SHORTLISTED";
-    }
-    return true;
-  });
+  const filterCounts = candidateFilterCounts(candidates);
+  const newCount = filterCounts.new;
+  const shownCandidates = filterCandidates(candidates, candidateFilter);
 
   return (
     <div className="flex flex-col gap-6 rounded-card border border-border bg-surface-2 p-6 sm:p-8">
@@ -335,7 +137,7 @@ export function ListingInspector({
             <h2 className="text-balance text-headline">{listing.title}</h2>
           </div>
 
-          <div className="relative flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={onEdit}
@@ -343,93 +145,13 @@ export function ListingInspector({
             >
               Éditer
             </button>
-            <button
-              type="button"
-              aria-label="Plus d'actions sur l'annonce"
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen((open) => !open)}
-              className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-surface-3 text-muted transition-colors hover:text-foreground"
-            >
-              <MoreIcon className="size-4" />
-            </button>
-
-            {menuOpen && (
-              <>
-                <button
-                  type="button"
-                  aria-label="Fermer le menu"
-                  onClick={() => setMenuOpen(false)}
-                  className="fixed inset-0 z-40 cursor-default"
-                />
-                <div
-                  role="menu"
-                  aria-label="Actions sur l'annonce"
-                  className="absolute top-full right-0 z-50 mt-2 w-64 rounded-card border border-border bg-surface py-1.5 shadow-lg"
-                >
-                  <Link
-                    role="menuitem"
-                    href={`/listings/${listing.id}`}
-                    className="flex items-center gap-3 px-4 py-2.5 text-sm text-foreground transition-colors hover:bg-surface-3"
-                  >
-                    <ExternalLinkIcon
-                      aria-hidden="true"
-                      className="size-4 text-muted"
-                    />
-                    Voir l&apos;annonce publique
-                  </Link>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      document
-                        .getElementById("listing-photos")
-                        ?.scrollIntoView({ behavior: "smooth" });
-                    }}
-                    className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-foreground transition-colors hover:bg-surface-3"
-                  >
-                    <ImageIcon
-                      aria-hidden="true"
-                      className="size-4 text-muted"
-                    />
-                    Gérer les photos ({photos.length})
-                  </button>
-                  <div className="my-1 border-t border-border" />
-                  <button
-                    type="button"
-                    role="menuitem"
-                    disabled={!recruiting || acting}
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onAsk("close");
-                    }}
-                    className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-foreground transition-colors hover:bg-surface-3 disabled:opacity-50"
-                  >
-                    <CheckIcon
-                      aria-hidden="true"
-                      className="size-4 text-muted"
-                    />
-                    Clôturer l&apos;annonce
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    disabled={!recruiting || acting}
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onAsk("cancel");
-                    }}
-                    className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-danger transition-colors hover:bg-surface-3 disabled:opacity-50"
-                  >
-                    <AlertTriangleIcon
-                      aria-hidden="true"
-                      className="size-4 text-danger"
-                    />
-                    Annuler l&apos;annonce
-                  </button>
-                </div>
-              </>
-            )}
+            <ListingActionsMenu
+              listingId={listing.id}
+              photosCount={photos.length}
+              recruiting={recruiting}
+              acting={acting}
+              onAsk={onAsk}
+            />
           </div>
         </div>
 

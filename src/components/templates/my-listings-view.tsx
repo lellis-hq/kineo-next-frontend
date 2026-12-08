@@ -1,56 +1,38 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  PlusIcon,
-  SearchIcon,
-} from "@/components/atoms/icons";
+import { PlusIcon, SearchIcon } from "@/components/atoms/icons";
 import { SelectPill } from "@/components/atoms/select-pill";
+import { CompactPager } from "@/components/molecules/compact-pager";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { InlineAlert } from "@/components/molecules/inline-alert";
+import { OfferListRow } from "@/components/molecules/offer-list-row";
 import { CandidateDrawer } from "@/components/organisms/candidate-drawer";
 import type { ListingAction } from "@/components/organisms/listing-actions";
 import { ListingFormDrawer } from "@/components/organisms/listing-form-drawer";
-import {
-  ListingInspector,
-  OfferListRow,
-} from "@/components/organisms/listing-inspector";
+import { ListingInspector } from "@/components/organisms/listing-inspector";
 import { errorMessage } from "@/lib/api-errors";
-import { fetchListingImages } from "@/lib/files";
 import { plural } from "@/lib/format";
+import { useCandidateDecisions } from "@/lib/hooks/use-candidate-decisions";
 import { useListingAction } from "@/lib/hooks/use-listing-action";
+import { useListingPhotos } from "@/lib/hooks/use-listing-photos";
 import { SITE_SHELL } from "@/lib/layout";
 import {
   ACTION_SUCCESS,
-  acceptReceivedApplication,
   deleteListing,
-  fetchListingApplications,
   type ListingStatusCounts,
   type ListingsFilter,
   listingFilterBuckets,
   type MyListing,
-  markApplicationViewed,
+  PILOTAGE_SORT_OPTIONS,
+  type PilotageSortKey,
   publishListing,
-  type ReceivedApplication,
   recruitingCount,
-  rejectReceivedApplication,
-  shortlistReceivedApplication,
+  searchListings,
+  sortPilotageListings,
 } from "@/lib/listings";
 import type { MyListingsPageSize } from "@/lib/page-size";
 import { fetchMyPractices, type MyPractice } from "@/lib/practices";
-import type { ApiStoredFile } from "@/lib/types/api";
-
-const CANDIDATES_LIMIT = 50;
-
-type SortKey = "recent" | "urgent" | "start";
-
-const SORT_OPTIONS = [
-  { value: "recent", label: "Récent" },
-  { value: "urgent", label: "Urgence" },
-  { value: "start", label: "Début" },
-] as const;
 
 type FormMode =
   | { kind: "create" }
@@ -78,7 +60,9 @@ export interface MyListingsViewProps {
 /**
  * The one page that manages the user's postings: the offers on the left as a
  * selectable list, the selected offer's whole lifecycle and candidate flow in
- * the inspector, and the create/edit form as a drawer above it all.
+ * the inspector, and the create/edit form as a drawer above it all. The
+ * candidate flow and the photos live in their own hooks; the search and sort
+ * of the list in the listings domain.
  */
 export function MyListingsView({
   listings,
@@ -98,174 +82,71 @@ export function MyListingsView({
   const buckets = listingFilterBuckets(counts);
 
   const [query, setQuery] = useState("");
-  const [sortKey, setSortKey] = useState<SortKey>("recent");
+  const [sortKey, setSortKey] = useState<PilotageSortKey>("recent");
   const [selectedId, setSelectedId] = useState<string | null>(
     listings[0]?.id ?? null,
   );
-  const [candidates, setCandidates] = useState<ReceivedApplication[]>([]);
-  const [candidatesLoading, setCandidatesLoading] = useState(true);
-  const [candidatesError, setCandidatesError] = useState<string | null>(null);
-  const [drawerId, setDrawerId] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [actionError, setActionError] = useState<string | null>(null);
-  const [photos, setPhotos] = useState<ApiStoredFile[]>([]);
-  const [photosLoading, setPhotosLoading] = useState(false);
   const [asking, setAsking] = useState<ListingAction | null>(null);
   const [formMode, setFormMode] = useState<FormMode>(null);
   const [practices, setPractices] = useState<MyPractice[]>([]);
   const [lifecyclePending, setLifecyclePending] = useState(false);
   const [lifecycleError, setLifecycleError] = useState<string | null>(null);
 
-  const visibleListings = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    const matched = needle
-      ? listings.filter((listing) =>
-          listing.title.toLowerCase().includes(needle),
-        )
-      : listings;
-    const sorted = [...matched];
-    if (sortKey === "urgent") {
-      sorted.sort((a, b) => Number(b.urgent) - Number(a.urgent));
-    } else if (sortKey === "start") {
-      sorted.sort(
-        (a, b) =>
-          new Date(a.startDate).getTime() - new Date(b.startDate).getTime(),
-      );
-    }
-    return sorted;
-  }, [listings, query, sortKey]);
+  const visibleListings = useMemo(
+    () => sortPilotageListings(searchListings(listings, query), sortKey),
+    [listings, query, sortKey],
+  );
+
+  const selectListing = useCallback((id: string | null) => {
+    setSelectedId(id);
+    setAsking(null);
+    setLifecycleError(null);
+  }, []);
 
   useEffect(() => {
     if (selectedId !== null && listings.some((l) => l.id === selectedId)) {
       return;
     }
-    setSelectedId(visibleListings[0]?.id ?? listings[0]?.id ?? null);
-  }, [listings, visibleListings, selectedId]);
+    selectListing(visibleListings[0]?.id ?? listings[0]?.id ?? null);
+  }, [listings, visibleListings, selectedId, selectListing]);
 
-  const loadCandidates = useCallback(() => {
-    if (!selectedId) return;
-    let cancelled = false;
-    setCandidatesLoading(true);
-    setCandidatesError(null);
-    fetchListingApplications(selectedId, { limit: CANDIDATES_LIMIT })
-      .then((data) => {
-        if (!cancelled) setCandidates(data.applications);
-      })
-      .catch((error: unknown) => {
-        if (!cancelled) setCandidatesError(errorMessage(error));
-      })
-      .finally(() => {
-        if (!cancelled) setCandidatesLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [selectedId]);
+  const {
+    photos,
+    loading: photosLoading,
+    reload: reloadPhotos,
+  } = useListingPhotos(selectedId);
 
-  useEffect(() => loadCandidates(), [loadCandidates]);
-
-  useEffect(() => {
-    if (!selectedId) return;
-    let cancelled = false;
-    setPhotosLoading(true);
-    setAsking(null);
-    setLifecycleError(null);
-    fetchListingImages(selectedId)
-      .then((files) => {
-        if (!cancelled) setPhotos(files);
-      })
-      .catch(() => {
-        if (!cancelled) setPhotos([]);
-      })
-      .finally(() => {
-        if (!cancelled) setPhotosLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [selectedId]);
-
-  const reloadPhotos = useCallback(async () => {
-    if (!selectedId) return;
-    try {
-      setPhotos(await fetchListingImages(selectedId));
-    } catch {
-      setPhotos([]);
-    }
-  }, [selectedId]);
+  const {
+    candidates,
+    loading: candidatesLoading,
+    error: candidatesError,
+    refresh: refreshCandidates,
+    busy,
+    actionError,
+    drawerApplication,
+    openDossier,
+    closeDossier,
+    shortlist,
+    accept,
+    reject,
+  } = useCandidateDecisions({ listingId: selectedId, onRefresh });
 
   const refreshAfterAction = useCallback(async () => {
     onRefresh();
-    loadCandidates();
+    refreshCandidates();
     await reloadPhotos();
     return null;
-  }, [loadCandidates, onRefresh, reloadPhotos]);
+  }, [onRefresh, refreshCandidates, reloadPhotos]);
 
   const listingAction = useListingAction({
     refresh: refreshAfterAction,
     onSettled: () => undefined,
   });
 
-  const refreshCandidates = useCallback(() => {
-    loadCandidates();
-  }, [loadCandidates]);
-
-  const openDossier = useCallback((application: ReceivedApplication) => {
-    setDrawerId(application.id);
-    if (application.viewed) return;
-    markApplicationViewed(application.id)
-      .then(() => {
-        setCandidates((current) =>
-          current.map((entry) =>
-            entry.id === application.id ? { ...entry, viewed: true } : entry,
-          ),
-        );
-      })
-      .catch(() => undefined);
-  }, []);
-
-  const runDecision = useCallback(
-    async (action: () => Promise<void>): Promise<void> => {
-      setBusy(true);
-      setActionError(null);
-      try {
-        await action();
-        refreshCandidates();
-        onRefresh();
-      } catch (error) {
-        setActionError(errorMessage(error));
-      } finally {
-        setBusy(false);
-      }
-    },
-    [onRefresh, refreshCandidates],
-  );
-
-  const handleShortlist = useCallback(
-    (application: ReceivedApplication) =>
-      runDecision(() => shortlistReceivedApplication(application.id)),
-    [runDecision],
-  );
-
-  const handleAccept = useCallback(
-    (application: ReceivedApplication) =>
-      runDecision(() => acceptReceivedApplication(application.id)),
-    [runDecision],
-  );
-
-  const handleReject = useCallback(
-    (application: ReceivedApplication) =>
-      runDecision(() => rejectReceivedApplication(application.id, undefined)),
-    [runDecision],
-  );
-
   const selectedListing = useMemo(
     () => listings.find((l) => l.id === selectedId) ?? null,
     [listings, selectedId],
   );
-  const drawerApplication = drawerId
-    ? (candidates.find((c) => c.id === drawerId) ?? null)
-    : null;
 
   const openForm = useCallback(
     async (mode: FormMode) => {
@@ -317,9 +198,6 @@ export function MyListingsView({
     ...(draftCount > 0 ? [`${draftCount} brouillon${plural(draftCount)}`] : []),
   ];
   const subtitle = subtitleParts.join(" · ");
-
-  const rangeStart = counts.total === 0 ? 0 : (page - 1) * pageSize + 1;
-  const rangeEnd = Math.min(page * pageSize, counts.total);
 
   return (
     <div className={`${SITE_SHELL} flex flex-col gap-6 py-4 lg:py-6`}>
@@ -393,8 +271,8 @@ export function MyListingsView({
               label="Tri :"
               ariaLabel="Trier les annonces"
               value={sortKey}
-              onChange={(next) => setSortKey(next as SortKey)}
-              options={SORT_OPTIONS}
+              onChange={(next) => setSortKey(next as PilotageSortKey)}
+              options={PILOTAGE_SORT_OPTIONS}
             />
           </div>
         </div>
@@ -434,43 +312,21 @@ export function MyListingsView({
                       key={listing.id}
                       listing={listing}
                       selected={listing.id === selectedId}
-                      onSelect={() => setSelectedId(listing.id)}
+                      onSelect={() => selectListing(listing.id)}
                     />
                   ))}
                 </div>
               )}
             </div>
 
-            {totalPages > 1 && (
-              <div className="flex items-center justify-between px-1 text-muted">
-                <span className="text-sm tabular-nums">
-                  {rangeStart} – {rangeEnd} sur {counts.total}
-                </span>
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    aria-label="Page précédente"
-                    disabled={page <= 1 || loading}
-                    onClick={() => onPageChange(page - 1)}
-                    className="inline-flex size-8 items-center justify-center rounded-full border border-border transition-colors hover:text-foreground disabled:opacity-40"
-                  >
-                    <ArrowLeftIcon className="size-4" />
-                  </button>
-                  <span className="px-1 text-sm tabular-nums">
-                    {page} / {totalPages}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label="Page suivante"
-                    disabled={page >= totalPages || loading}
-                    onClick={() => onPageChange(page + 1)}
-                    className="inline-flex size-8 items-center justify-center rounded-full border border-border transition-colors hover:text-foreground disabled:opacity-40"
-                  >
-                    <ArrowRightIcon className="size-4" />
-                  </button>
-                </div>
-              </div>
-            )}
+            <CompactPager
+              page={page}
+              totalPages={totalPages}
+              total={counts.total}
+              pageSize={pageSize}
+              disabled={loading}
+              onPageChange={onPageChange}
+            />
           </div>
 
           <div className="min-w-0 lg:col-span-8">
@@ -522,8 +378,8 @@ export function MyListingsView({
                 onDelete={() => void handleDelete()}
                 lifecyclePending={lifecyclePending}
                 onOpenDossier={openDossier}
-                onShortlist={handleShortlist}
-                onReject={handleReject}
+                onShortlist={shortlist}
+                onReject={reject}
               />
             ) : (
               <EmptyState
@@ -558,7 +414,7 @@ export function MyListingsView({
           onSaved={(saved) => {
             setFormMode(null);
             onRefresh();
-            if (saved) setSelectedId(saved.id);
+            if (saved) selectListing(saved.id);
           }}
         />
       )}
@@ -570,10 +426,10 @@ export function MyListingsView({
             title: selectedListing.title,
             dateRange: selectedListing.dateRange,
           }}
-          onClose={() => setDrawerId(null)}
-          onShortlist={() => handleShortlist(drawerApplication)}
-          onAccept={() => handleAccept(drawerApplication)}
-          onReject={() => handleReject(drawerApplication)}
+          onClose={closeDossier}
+          onShortlist={() => shortlist(drawerApplication)}
+          onAccept={() => accept(drawerApplication)}
+          onReject={() => reject(drawerApplication)}
         />
       )}
     </div>
