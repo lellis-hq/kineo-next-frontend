@@ -10,13 +10,13 @@ import { cn } from "@/lib/cn";
 import { formatDateTime } from "@/lib/format";
 import type { BadgeTone } from "@/lib/ui-tokens";
 
-/** Band classes per badge tone. */
-const TONE_CLASSES: Record<BadgeTone, string> = {
-  neutral: "border-border bg-surface-2 text-foreground",
-  success: "border-success/20 bg-success/10 text-success",
-  warning: "border-warning/20 bg-warning/10 text-warning",
-  danger: "border-danger/20 bg-danger/10 text-danger",
-  info: "border-info/20 bg-info/10 text-info",
+/** Ink of the headline, per outcome: colour when decided, plain while open. */
+const TONE_INK: Record<BadgeTone, string> = {
+  neutral: "text-foreground",
+  success: "text-success",
+  warning: "text-warning",
+  danger: "text-danger",
+  info: "text-info",
 };
 
 function buildOpenSummary(application: ApplicationEntry): string {
@@ -40,6 +40,11 @@ function buildDecidedSummary(application: ApplicationEntry): string {
   return decisionSummary(application);
 }
 
+/**
+ * The status as one editorial line under the journey: a coloured headline,
+ * an em dash, then the explanation. No box — the tracking card already
+ * carries the surface.
+ */
 export function ApplicationStatusBanner({
   application,
   className,
@@ -62,15 +67,16 @@ export function ApplicationStatusBanner({
   const meta = STATUS_META[application.status];
 
   return (
-    <div
+    <p
       className={cn(
-        "rounded-control border p-4 sm:p-5",
-        TONE_CLASSES[meta.badgeTone],
+        "border-t border-border pt-4 text-sm leading-relaxed text-muted text-pretty",
         className,
       )}
     >
-      <p className="text-sm font-medium">{headline}</p>
-      <p className="mt-1.5 text-sm leading-relaxed text-muted">{summary}</p>
-    </div>
+      <strong className={cn("font-medium", TONE_INK[meta.badgeTone])}>
+        {headline}
+      </strong>{" "}
+      — {summary}
+    </p>
   );
 }

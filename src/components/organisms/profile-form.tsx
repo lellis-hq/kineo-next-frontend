@@ -2,17 +2,12 @@
 
 import Form from "next/form";
 import { useState } from "react";
-import { Card } from "@/components/atoms/card";
-import {
-  CheckboxCardGroup,
-  RadioCardGroup,
-} from "@/components/molecules/choice-card-group";
-import { CountedTextarea } from "@/components/molecules/counted-textarea";
+import { CheckList } from "@/components/molecules/check-list";
+import { RadioCardGroup } from "@/components/molecules/choice-card-group";
 import { FormGroup } from "@/components/molecules/form-group";
 import { InlineAlert } from "@/components/molecules/inline-alert";
 import { PlaceAutocomplete } from "@/components/molecules/place-autocomplete";
 import { Select } from "@/components/molecules/select";
-import { SubmitButton } from "@/components/molecules/submit-button";
 import type { SelectedPlace } from "@/lib/geo/types";
 import {
   AVAILABILITY_STATUS_LABELS,
@@ -28,18 +23,21 @@ import {
   validateProfileForm,
 } from "@/lib/profile";
 
-/** Create/edit profile form, with uncontrolled fields. */
+/**
+ * Create/edit profile form, in the mockup's editorial cut: one Graphite card
+ * for the identity, the contact details and the availability criteria; the
+ * presentation, the clinical practice and the tooling unboxed beside them.
+ * With `rppsLocked` (edit mode), the verified RPPS number is read-only.
+ */
 export function ProfileForm({
   initialValues,
-  submitLabel,
-  pendingLabel,
   onSubmit,
+  rppsLocked = false,
 }: {
   initialValues: ProfileFormValues;
-  submitLabel: string;
-  pendingLabel: string;
   /** Sends the payload to the API; returns an error message, or undefined on success. */
   onSubmit: (payload: ProfileFormData) => Promise<string | undefined>;
+  rppsLocked?: boolean;
 }) {
   const [error, setError] = useState("");
   const [cityValue, setCityValue] = useState(initialValues.city);
@@ -92,11 +90,17 @@ export function ProfileForm({
   }
 
   return (
-    <Form action={handleSubmit} className="flex flex-col">
-      <Card className="flex flex-col gap-8 p-6 sm:p-8">
+    <Form
+      action={handleSubmit}
+      id="profile-edit-form"
+      className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start"
+    >
+      <div className="flex flex-col gap-6 rounded-xl border border-border bg-surface p-6 sm:p-7 lg:col-span-4">
         <FormGroup label="Identité professionnelle">
           <div className="flex min-w-0 flex-col gap-3">
-            <span className="field-label">Spécialité</span>
+            <label htmlFor="specialty" className="field-label">
+              Spécialité
+            </label>
             <Select
               id="specialty"
               name="specialty"
@@ -118,6 +122,7 @@ export function ProfileForm({
             <span className="field-label">Type de pratique</span>
             <RadioCardGroup
               name="profileType"
+              columns={1}
               options={Object.entries(PROFILE_TYPE_LABELS).map(
                 ([value, label]) => ({ value, label }),
               )}
@@ -130,14 +135,78 @@ export function ProfileForm({
         <div className="h-px bg-border" aria-hidden="true" />
 
         <FormGroup label="Coordonnées">
-          <div className="grid gap-4 sm:grid-cols-2 sm:gap-6">
-            <label className="flex min-w-0 flex-col gap-3">
-              <span className="flex items-center justify-between gap-2">
-                <span className="field-label">Numéro RPPS</span>
-                <span className="shrink-0 text-xs text-muted">
-                  {RPPS_DIGITS} chiffres
+          <label className="flex min-w-0 flex-col gap-2">
+            <span className="flex items-center justify-between gap-2">
+              <span className="field-label">Téléphone</span>
+              <span className="shrink-0 text-xs text-muted">Jamais public</span>
+            </span>
+            <input
+              name="phone"
+              type="tel"
+              maxLength={PHONE_MAX_LENGTH}
+              placeholder="06 12 34 56 78"
+              defaultValue={initialValues.phone}
+              className="field-input"
+            />
+          </label>
+
+          <div className="flex min-w-0 flex-col gap-2">
+            <span className="flex items-center justify-between gap-2">
+              <span className="field-label">Ville principale</span>
+              <span className="shrink-0 text-xs text-muted">Optionnel</span>
+            </span>
+            <PlaceAutocomplete
+              id="profile-city"
+              label="Ville principale"
+              placeholder="Ville ou département"
+              value={initialValues.city}
+              onCommit={(selected, text) => {
+                setCityValue(text);
+                setPlace(selected);
+              }}
+            />
+            <input type="hidden" name="city" value={cityValue} />
+            <input
+              type="hidden"
+              name="cityCodeInsee"
+              value={place?.cityCodeInsee ?? ""}
+            />
+            <input
+              type="hidden"
+              name="departmentCode"
+              value={place?.departmentCode ?? ""}
+            />
+            <input
+              type="hidden"
+              name="postalCode"
+              value={place?.postalCode ?? ""}
+            />
+            <input
+              type="hidden"
+              name="latitude"
+              value={place?.latitude ?? ""}
+            />
+            <input
+              type="hidden"
+              name="longitude"
+              value={place?.longitude ?? ""}
+            />
+          </div>
+
+          <div className="flex min-w-0 flex-col gap-2">
+            <span className="field-label">Numéro RPPS</span>
+            {rppsLocked ? (
+              <>
+                <span className="font-mono text-sm text-muted tabular-nums">
+                  {initialValues.rppsNumber || "Non renseigné"}
                 </span>
-              </span>
+                <input
+                  type="hidden"
+                  name="rppsNumber"
+                  value={initialValues.rppsNumber}
+                />
+              </>
+            ) : (
               <input
                 name="rppsNumber"
                 type="text"
@@ -148,109 +217,45 @@ export function ProfileForm({
                 defaultValue={initialValues.rppsNumber}
                 className="field-input"
               />
-            </label>
-
-            <label className="flex min-w-0 flex-col gap-3">
-              <span className="flex items-center justify-between gap-2">
-                <span className="field-label">Téléphone</span>
-                <span className="shrink-0 text-xs text-muted">
-                  Jamais public
-                </span>
-              </span>
-              <input
-                name="phone"
-                type="tel"
-                maxLength={PHONE_MAX_LENGTH}
-                placeholder="06 12 34 56 78"
-                defaultValue={initialValues.phone}
-                className="field-input"
-              />
-            </label>
-
-            <label className="flex min-w-0 flex-col gap-3">
-              <span className="flex items-center justify-between gap-2">
-                <span className="field-label">Ville principale</span>
-                <span className="shrink-0 text-xs text-muted">Optionnel</span>
-              </span>
-              <PlaceAutocomplete
-                id="profile-city"
-                label="Ville principale"
-                placeholder="Ville ou département"
-                value={initialValues.city}
-                onCommit={(selected, text) => {
-                  setCityValue(text);
-                  setPlace(selected);
-                }}
-              />
-              <input type="hidden" name="city" value={cityValue} />
-              <input
-                type="hidden"
-                name="cityCodeInsee"
-                value={place?.cityCodeInsee ?? ""}
-              />
-              <input
-                type="hidden"
-                name="departmentCode"
-                value={place?.departmentCode ?? ""}
-              />
-              <input
-                type="hidden"
-                name="postalCode"
-                value={place?.postalCode ?? ""}
-              />
-              <input
-                type="hidden"
-                name="latitude"
-                value={place?.latitude ?? ""}
-              />
-              <input
-                type="hidden"
-                name="longitude"
-                value={place?.longitude ?? ""}
-              />
-            </label>
+            )}
           </div>
         </FormGroup>
 
         <div className="h-px bg-border" aria-hidden="true" />
 
-        <FormGroup label="Présentation">
-          <CountedTextarea
-            label="Présentation professionnelle"
-            value={bioValue}
-            onChange={setBioValue}
-            maxLength={BIO_MAX_LENGTH}
-            rows={4}
-            placeholder="Quelques mots sur votre pratique, votre expérience et vos attentes."
-          />
-        </FormGroup>
-
-        <div className="h-px bg-border" aria-hidden="true" />
-
-        <FormGroup label="Disponibilité">
-          <RadioCardGroup
-            name="availabilityStatus"
-            options={Object.entries(AVAILABILITY_STATUS_LABELS).map(
-              ([value, label]) => ({ value, label }),
-            )}
-            defaultValue={initialValues.availabilityStatus}
-          />
-
-          <div className="grid gap-4 sm:grid-cols-3 sm:gap-6">
-            <label className="flex min-w-0 flex-col gap-3">
-              <span className="field-label">Disponible à partir du</span>
-              <input
-                name="availableFrom"
-                type="date"
-                defaultValue={initialValues.availableFrom}
-                className="field-input"
-              />
+        <FormGroup label="Disponibilités & critères">
+          <div className="flex min-w-0 flex-col gap-3">
+            <label htmlFor="availabilityStatus" className="field-label">
+              Statut
             </label>
-            <label className="flex min-w-0 flex-col gap-3">
-              <span className="flex items-center justify-between gap-2">
-                <span className="field-label">Rayon de déplacement</span>
-                <span className="shrink-0 text-xs text-muted">km</span>
-              </span>
+            <Select
+              id="availabilityStatus"
+              name="availabilityStatus"
+              defaultValue={initialValues.availabilityStatus}
+            >
+              {Object.entries(AVAILABILITY_STATUS_LABELS).map(
+                ([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ),
+              )}
+            </Select>
+          </div>
+
+          <label className="flex min-w-0 flex-col gap-2">
+            <span className="field-label">À partir du</span>
+            <input
+              name="availableFrom"
+              type="date"
+              defaultValue={initialValues.availableFrom}
+              className="field-input"
+            />
+          </label>
+
+          <div className="grid grid-cols-2 gap-4">
+            <label className="flex min-w-0 flex-col gap-2">
+              <span className="field-label">Rayon (km)</span>
               <input
                 name="radiusKm"
                 type="number"
@@ -262,11 +267,8 @@ export function ProfileForm({
                 className="field-input"
               />
             </label>
-            <label className="flex min-w-0 flex-col gap-3">
-              <span className="flex items-center justify-between gap-2">
-                <span className="field-label">Rétrocession minimale</span>
-                <span className="shrink-0 text-xs text-muted">%</span>
-              </span>
+            <label className="flex min-w-0 flex-col gap-2">
+              <span className="field-label">Rétrocession (%)</span>
               <input
                 name="minRetrocession"
                 type="number"
@@ -280,25 +282,68 @@ export function ProfileForm({
             </label>
           </div>
         </FormGroup>
+      </div>
+
+      <div className="flex min-w-0 flex-col gap-8 lg:col-span-8">
+        <section
+          aria-labelledby="bio-heading"
+          className="flex min-w-0 flex-col gap-4"
+        >
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 id="bio-heading" className="text-headline-md">
+              Présentation
+            </h2>
+            <span className="font-mono text-xs text-muted tabular-nums">
+              {bioValue.length}/{BIO_MAX_LENGTH}
+            </span>
+          </div>
+          <label htmlFor="profile-bio" className="sr-only">
+            Présentation professionnelle
+          </label>
+          <textarea
+            id="profile-bio"
+            value={bioValue}
+            onChange={(event) => setBioValue(event.target.value)}
+            rows={4}
+            maxLength={BIO_MAX_LENGTH}
+            placeholder="Quelques mots sur votre pratique, votre expérience et vos attentes."
+            className="field-input resize-none text-sm leading-relaxed"
+          />
+        </section>
 
         <div className="h-px bg-border" aria-hidden="true" />
 
-        <FormGroup label="Actes et outils">
-          <fieldset className="flex min-w-0 flex-col gap-3">
-            <legend className="field-label">Actes cliniques maîtrisés</legend>
-            <CheckboxCardGroup
-              name="clinicalActs"
-              options={Object.entries(CLINICAL_ACT_LABELS).map(
-                ([value, label]) => ({ value, label }),
-              )}
-              defaultValues={initialValues.clinicalActs}
-            />
-          </fieldset>
+        <section
+          aria-labelledby="acts-heading"
+          className="flex min-w-0 flex-col gap-2"
+        >
+          <h2 id="acts-heading" className="text-headline-md">
+            Pratique clinique
+          </h2>
+          <CheckList
+            name="clinicalActs"
+            options={Object.entries(CLINICAL_ACT_LABELS).map(
+              ([value, label]) => ({ value, label }),
+            )}
+            defaultValues={initialValues.clinicalActs}
+          />
+        </section>
 
+        <div className="h-px bg-border" aria-hidden="true" />
+
+        <section
+          aria-labelledby="tools-heading"
+          className="flex min-w-0 flex-col gap-4"
+        >
+          <h2 id="tools-heading" className="text-headline-md">
+            Environnement technique
+          </h2>
           <div className="grid gap-4 sm:grid-cols-2 sm:gap-6">
-            <label className="flex min-w-0 flex-col gap-3">
+            <label className="flex min-w-0 flex-col gap-2">
               <span className="flex items-center justify-between gap-2">
-                <span className="field-label">Logiciels</span>
+                <span className="field-label">
+                  Logiciels de gestion maîtrisés
+                </span>
                 <span className="shrink-0 text-xs text-muted">
                   Séparés par des virgules
                 </span>
@@ -311,9 +356,11 @@ export function ProfileForm({
                 className="field-input"
               />
             </label>
-            <label className="flex min-w-0 flex-col gap-3">
+            <label className="flex min-w-0 flex-col gap-2">
               <span className="flex items-center justify-between gap-2">
-                <span className="field-label">Imagerie</span>
+                <span className="field-label">
+                  Imagerie & empreinte optique
+                </span>
                 <span className="shrink-0 text-xs text-muted">
                   Séparés par des virgules
                 </span>
@@ -327,7 +374,7 @@ export function ProfileForm({
               />
             </label>
           </div>
-        </FormGroup>
+        </section>
 
         <div className="h-px bg-border" aria-hidden="true" />
 
@@ -351,9 +398,7 @@ export function ProfileForm({
             {error}
           </InlineAlert>
         )}
-
-        <SubmitButton label={submitLabel} pendingLabel={pendingLabel} />
-      </Card>
+      </div>
     </Form>
   );
 }

@@ -3,7 +3,6 @@
 import type { FormEvent } from "react";
 import { useState } from "react";
 import { PencilIcon } from "@/components/atoms/icons";
-import { SectionTitle } from "@/components/atoms/section-title";
 import { CountedTextarea } from "@/components/molecules/counted-textarea";
 import { FormActions } from "@/components/molecules/form-actions";
 import { InlineAlert } from "@/components/molecules/inline-alert";
@@ -55,8 +54,9 @@ export function ApplicationMessage({
 
   if (editing) {
     return (
-      <section aria-label="Votre message" className="flex flex-1 flex-col">
-        <form onSubmit={handleSubmit} className="flex flex-1 flex-col">
+      <section aria-label="Votre message" className="flex flex-col gap-4">
+        <h2 className="text-headline-md">Votre message</h2>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
           <CountedTextarea
             label="Votre message"
             value={draft}
@@ -67,13 +67,12 @@ export function ApplicationMessage({
           />
 
           {error && (
-            <InlineAlert as="p" tone="danger" className="mt-3">
+            <InlineAlert as="p" tone="danger">
               {error}
             </InlineAlert>
           )}
 
           <FormActions
-            className="sm:mt-auto"
             pending={saving}
             submitDisabled={!draft.trim()}
             submitLabel="Enregistrer"
@@ -86,32 +85,36 @@ export function ApplicationMessage({
   }
 
   return (
-    <section aria-label="Votre message" className="flex flex-1 flex-col">
+    <section aria-label="Votre message" className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
-        <SectionTitle className="text-lg leading-tight">
-          Votre message
-        </SectionTitle>
+        <h2 className="text-headline-md">Votre message</h2>
         {canEdit && (
           <button
             type="button"
             onClick={startEditing}
-            className="inline-flex items-center gap-1.5 rounded-control px-2 py-1 text-xs font-medium text-muted transition-colors hover:bg-surface-hover hover:text-foreground"
+            className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 text-xs text-muted transition-colors hover:text-foreground"
           >
-            <PencilIcon className="h-3.5 w-3.5" />
+            <PencilIcon className="size-3.5" />
             {message ? "Modifier" : "Ajouter un message"}
           </button>
         )}
       </div>
 
       {message ? (
-        <blockquote className="mt-4 flex-1 whitespace-pre-line rounded-control bg-surface-2 p-4 text-sm leading-relaxed text-muted sm:p-5">
+        <blockquote className="border-l-2 border-primary/50 pl-5 text-sm leading-relaxed whitespace-pre-line text-foreground">
           {message}
         </blockquote>
       ) : (
-        <p className="mt-4 text-sm italic text-muted">
+        <p className="text-sm italic text-muted">
           Aucun message n'a été envoyé avec cette candidature.
         </p>
       )}
+
+      <p className="text-xs text-muted">
+        {canEdit
+          ? "Modifiable tant que le cabinet n'a pas répondu (verrouillée après décision)."
+          : "Verrouillée : cette candidature ne peut plus être modifiée."}
+      </p>
     </section>
   );
 }

@@ -3,7 +3,6 @@
 import type { FormEvent } from "react";
 import { useState } from "react";
 import { Button } from "@/components/atoms/button";
-import { Card } from "@/components/atoms/card";
 import { CountedTextarea } from "@/components/molecules/counted-textarea";
 import { FormActions } from "@/components/molecules/form-actions";
 import { InlineAlert } from "@/components/molecules/inline-alert";
@@ -45,66 +44,63 @@ export function ApplicationWithdraw({
 
   return (
     <section aria-label="Retrait de la candidature" className={className}>
-      <Card className="p-5 sm:p-6">
-        {confirming ? (
-          <form onSubmit={handleSubmit}>
+      {confirming ? (
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
             <h2 className="text-sm font-medium text-foreground">
               Retirer ma candidature
             </h2>
-            <p className="mt-1 text-sm text-muted">
+            <p className="text-sm text-muted">
               Votre candidature ne sera plus visible par le cabinet. Cette
               action est définitive.
             </p>
-
-            <div className="mt-4">
-              <CountedTextarea
-                label="Motif du retrait (optionnel)"
-                value={reason}
-                onChange={setReason}
-                maxLength={REASON_MAX_LENGTH}
-                placeholder="Ex. : j'ai finalement trouvé un remplacement sur la même période…"
-              />
-            </div>
-
-            {error && (
-              <InlineAlert as="p" tone="danger" className="mt-4">
-                {error}
-              </InlineAlert>
-            )}
-
-            <FormActions
-              className="mt-4"
-              variant="danger"
-              pending={submitting}
-              submitLabel="Confirmer le retrait"
-              pendingLabel="Retrait en cours…"
-              onCancel={() => {
-                setConfirming(false);
-                clearError();
-              }}
-            />
-          </form>
-        ) : (
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
-              <h2 className="text-sm font-medium text-foreground">
-                Vous n'êtes plus disponible ?
-              </h2>
-              <p className="mt-1 text-sm text-muted">
-                Le retrait est définitif : le cabinet n'aura plus accès à votre
-                candidature.
-              </p>
-            </div>
-            <Button
-              variant="danger"
-              className="shrink-0"
-              onClick={() => setConfirming(true)}
-            >
-              Retirer ma candidature
-            </Button>
           </div>
-        )}
-      </Card>
+
+          <CountedTextarea
+            label="Motif du retrait (optionnel)"
+            value={reason}
+            onChange={setReason}
+            maxLength={REASON_MAX_LENGTH}
+            placeholder="Ex. : j'ai finalement trouvé un remplacement sur la même période…"
+          />
+
+          {error && (
+            <InlineAlert as="p" tone="danger">
+              {error}
+            </InlineAlert>
+          )}
+
+          <FormActions
+            variant="danger"
+            pending={submitting}
+            submitLabel="Confirmer le retrait"
+            pendingLabel="Retrait en cours…"
+            onCancel={() => {
+              setConfirming(false);
+              clearError();
+            }}
+          />
+        </form>
+      ) : (
+        <div className="flex flex-col gap-4 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 flex-col gap-1">
+            <h2 className="text-sm font-medium text-foreground">
+              Vous n'êtes plus disponible ?
+            </h2>
+            <p className="text-sm text-muted">
+              Le retrait est définitif : le cabinet n'aura plus accès à votre
+              candidature.
+            </p>
+          </div>
+          <Button
+            variant="ghost"
+            className="shrink-0 rounded-full border border-danger/50 px-4 py-2 text-xs text-danger hover:bg-danger hover:text-danger-foreground"
+            onClick={() => setConfirming(true)}
+          >
+            Retirer ma candidature
+          </Button>
+        </div>
+      )}
     </section>
   );
 }
