@@ -48,7 +48,7 @@ export function SelectPill<Value extends string>({
       <span
         className={cn(
           "cursor-pointer text-control whitespace-nowrap text-muted",
-          overlay && "xl:text-black/45",
+          overlay && "xl:text-map-faint",
         )}
       >
         {label}
@@ -74,7 +74,7 @@ export function SelectPill<Value extends string>({
         <ChevronDownIcon
           className={cn(
             "pointer-events-none absolute top-1/2 right-1 size-3.5 -translate-y-1/2 text-muted",
-            overlay && "xl:text-black/45",
+            overlay && "xl:text-map-faint",
           )}
         />
       </span>

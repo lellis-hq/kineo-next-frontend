@@ -18,8 +18,9 @@
   --surface-2: #2b2a28;
   --surface-3: #363432;
   --surface-hover: #2b2a28;
-  /* The shared translucent fill for small overlays and tags. */
+  /* The shared translucent fills for small overlays, tags and their hover. */
   --tint: rgb(255 255 255 / 4%);
+  --tint-strong: rgb(255 255 255 / 8%);
 
   --foreground: #ffffff;
   --muted: #aeaaa8;
@@ -117,6 +118,7 @@
   --color-surface-3: var(--surface-3);
   --color-surface-hover: var(--surface-hover);
   --color-tint: var(--tint);
+  --color-tint-strong: var(--tint-strong);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);

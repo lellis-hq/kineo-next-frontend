@@ -85,7 +85,7 @@ export function ProgressCurve({
           aria-hidden="true"
         >
           <span
-            className="absolute -translate-x-1/2 whitespace-nowrap transition-opacity duration-200"
+            className="absolute -translate-x-1/2 whitespace-nowrap transition-opacity duration-(--duration-state)"
             style={{
               left: `${SCALE.from}%`,
               opacity: animated < LABEL_CLEARANCE ? 0 : 1,
@@ -94,7 +94,7 @@ export function ProgressCurve({
             {leftLabel}
           </span>
           <span
-            className="absolute -translate-x-1/2 whitespace-nowrap transition-opacity duration-200"
+            className="absolute -translate-x-1/2 whitespace-nowrap transition-opacity duration-(--duration-state)"
             style={{
               left: `${SCALE.to}%`,
               opacity: animated > 100 - LABEL_CLEARANCE ? 0 : 1,

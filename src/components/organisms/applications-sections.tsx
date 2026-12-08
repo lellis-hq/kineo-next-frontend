@@ -71,7 +71,7 @@ export function PositiveApplicationCard({
           Ouvrir
           <ArrowRightIcon
             aria-hidden="true"
-            className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
+            className="size-4 transition-transform duration-(--duration-state) group-hover:translate-x-0.5"
           />
         </span>
       </div>
@@ -188,7 +188,7 @@ export function ApplicationListRow({
         </Badge>
         <ChevronRightIcon
           aria-hidden="true"
-          className="hidden size-4 text-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-primary md:inline-block"
+          className="hidden size-4 text-muted transition-transform duration-(--duration-state) group-hover:translate-x-0.5 group-hover:text-primary md:inline-block"
         />
       </div>
     </Link>

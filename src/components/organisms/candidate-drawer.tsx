@@ -59,7 +59,7 @@ export function CandidateDrawer({
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-end bg-black/70 p-0 sm:p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-end bg-background/70 p-0 sm:p-4">
       <button
         type="button"
         aria-label="Fermer le dossier"

@@ -70,7 +70,7 @@ export function SegmentedControl<T extends string>({
                 : cn(
                     "text-muted hover:text-foreground",
                     !Icon && "hover:bg-surface-hover",
-                    overlay && "xl:text-black/50 xl:hover:text-map-ink",
+                    overlay && "xl:text-map-faint xl:hover:text-map-ink",
                   ),
             )}
           >

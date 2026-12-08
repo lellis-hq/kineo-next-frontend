@@ -50,7 +50,7 @@ export function UserMenu({
 
         <ChevronDownIcon
           className={cn(
-            "size-4 shrink-0 text-muted transition-transform duration-150",
+            "size-4 shrink-0 text-muted transition-transform duration-(--duration-state)",
             open && "rotate-180",
           )}
         />
