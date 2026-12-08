@@ -83,17 +83,7 @@ export function CandidateRow({
         </p>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <button
-          type="button"
-          onClick={(event) => {
-            event.stopPropagation();
-            onOpenDossier();
-          }}
-          className="text-sm font-medium text-primary hover:underline"
-        >
-          Voir le dossier
-        </button>
+      <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
         {deciding ? (
           <div className="flex items-center gap-2">
             <button
