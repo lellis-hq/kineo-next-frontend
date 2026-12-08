@@ -7,7 +7,7 @@
  * the backend keeps the authority on type, size and count.
  */
 
-import { useRef, useState } from "react";
+import { type DragEvent, useRef, useState } from "react";
 import { Button } from "@/components/atoms/button";
 import { ImageIcon, PlusIcon } from "@/components/atoms/icons";
 import { InlineAlert } from "@/components/molecules/inline-alert";
@@ -39,9 +39,32 @@ export function PhotoUpload({
   const [photos, setPhotos] = useState(initialPhotos);
   const [selected, setSelected] = useState<File[]>([]);
   const [pickError, setPickError] = useState("");
+  const [dragging, setDragging] = useState(false);
+  const dragDepth = useRef(0);
   const { pending, error, run } = useAsyncSubmit(fileErrorMessage);
 
   const remaining = LISTING_IMAGES_MAX - photos.length;
+
+  function onDragEnter(event: DragEvent) {
+    event.preventDefault();
+    dragDepth.current += 1;
+    setDragging(true);
+  }
+
+  function onDragLeave() {
+    dragDepth.current -= 1;
+    if (dragDepth.current <= 0) {
+      dragDepth.current = 0;
+      setDragging(false);
+    }
+  }
+
+  function onDrop(event: DragEvent) {
+    event.preventDefault();
+    dragDepth.current = 0;
+    setDragging(false);
+    pick(event.dataTransfer.files);
+  }
 
   function pick(files: FileList | null) {
     setPickError("");
@@ -118,26 +141,49 @@ export function PhotoUpload({
           type="button"
           onClick={() => input.current?.click()}
           disabled={pending}
-          className="flex flex-col items-center gap-1.5 rounded-control border border-dashed border-border bg-background/40 px-6 py-8 text-center transition-colors hover:border-primary/50 hover:bg-surface-3/40 disabled:opacity-50"
+          onDragEnter={onDragEnter}
+          onDragOver={(event) => event.preventDefault()}
+          onDragLeave={onDragLeave}
+          onDrop={onDrop}
+          className={`flex flex-col items-center gap-1.5 rounded-control border border-dashed px-6 py-8 text-center transition-colors disabled:opacity-50 ${
+            dragging
+              ? "border-primary bg-surface-3/40"
+              : "border-border bg-background/40 hover:border-primary/50 hover:bg-surface-3/40"
+          }`}
         >
-          <ImageIcon aria-hidden="true" className="size-5 text-muted" />
+          <ImageIcon
+            aria-hidden="true"
+            className={`size-5 transition-colors ${dragging ? "text-primary" : "text-muted"}`}
+          />
           <span className="text-sm font-medium text-foreground">
-            Choisir des photos
+            {dragging ? "Déposez vos photos ici" : "Choisir des photos"}
           </span>
           <span className="text-xs text-faint">
-            JPEG, PNG ou WebP · jusqu&apos;à {LISTING_IMAGES_MAX} photos ·{" "}
-            {formatSize(IMAGE_MAX_BYTES)} par fichier.
+            Glissez-déposez ou cliquez · JPEG, PNG ou WebP · jusqu&apos;à{" "}
+            {LISTING_IMAGES_MAX} photos · {formatSize(IMAGE_MAX_BYTES)} par
+            fichier.
           </span>
         </button>
       ) : (
-        <PhotoStrip
-          photos={photos.map((photo) => ({
-            id: photo.id,
-            url: fileUrl(photo.id),
-            originalName: photo.originalName,
-          }))}
-          onRemove={(id) => void remove(id)}
-        />
+        // biome-ignore lint/a11y/noStaticElementInteractions: drag is pointer-only; the Ajouter button above is the keyboard path
+        <div
+          onDragEnter={onDragEnter}
+          onDragOver={(event) => event.preventDefault()}
+          onDragLeave={onDragLeave}
+          onDrop={onDrop}
+          className={`rounded-xl transition-shadow ${
+            dragging ? "ring-2 ring-primary/40" : ""
+          }`}
+        >
+          <PhotoStrip
+            photos={photos.map((photo) => ({
+              id: photo.id,
+              url: fileUrl(photo.id),
+              originalName: photo.originalName,
+            }))}
+            onRemove={(id) => void remove(id)}
+          />
+        </div>
       )}
 
       {selected.length > 0 && (
