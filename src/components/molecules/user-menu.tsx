@@ -60,7 +60,7 @@ export function UserMenu({
         <div
           role="menu"
           aria-label="Compte"
-          className="absolute top-[calc(100%+0.5rem)] right-0 z-50 w-60 overflow-hidden rounded-card border border-border bg-surface p-1.5 shadow-[var(--shadow-pop)]"
+          className="menu-pop absolute top-[calc(100%+0.5rem)] right-0 z-50 w-60 overflow-hidden rounded-card border border-border bg-surface p-1.5 shadow-[var(--shadow-pop)]"
         >
           <div className="border-b border-border px-3 pt-2 pb-2.5">
             <p className="truncate text-sm font-medium text-foreground">

@@ -1073,6 +1073,27 @@
   }
 
   /*
+   * Menus and popovers popping over the page: a fade with a two-pixel drop
+   * and a 2% scale, anchored at their trigger's corner. Mount-time only —
+   * they close by unmounting, so no exit keyframes.
+   */
+  @keyframes kineo-menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-2px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .menu-pop {
+    animation: kineo-menu-in var(--duration-enter) var(--ease-enter) both;
+    transform-origin: top right;
+  }
+
+  /*
    * A 2px activity line at the top of the results panel. It never reserves
    * room, so a refresh cannot shift the table under the reader's pointer.
    */

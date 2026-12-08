@@ -90,7 +90,7 @@ export function ListingInspector({
   const shownCandidates = filterCandidates(candidates, candidateFilter);
 
   return (
-    <div className="flex flex-col gap-6 rounded-card border border-border bg-surface-2 p-6 sm:p-8">
+    <div className="row-enter flex flex-col gap-6 rounded-card border border-border bg-surface-2 p-6 sm:p-8">
       {isDraft && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-primary/40 bg-primary/10 px-4 py-3">
           <span className="text-sm font-medium text-foreground">

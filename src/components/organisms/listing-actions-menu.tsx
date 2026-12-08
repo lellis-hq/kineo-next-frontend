@@ -63,7 +63,7 @@ export function ListingActionsMenu({
           <div
             role="menu"
             aria-label="Actions sur l'annonce"
-            className="absolute top-full right-0 z-50 mt-2 w-64 rounded-card border border-border bg-surface py-1.5 shadow-lg"
+            className="menu-pop absolute top-full right-0 z-50 mt-2 w-64 rounded-card border border-border bg-surface py-1.5 shadow-lg"
           >
             <Link
               role="menuitem"
