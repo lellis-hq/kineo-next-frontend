@@ -168,7 +168,7 @@ export function ListingFormDrawer({
               <select
                 value={practiceId}
                 onChange={(event) => setPracticeId(event.target.value)}
-                className="field-input"
+                className="field-input field-select"
                 required
               >
                 {practices.map((practice) => (
@@ -231,7 +231,7 @@ export function ListingFormDrawer({
               onChange={(event) =>
                 setSpecialty(event.target.value as Specialty)
               }
-              className="field-input"
+              className="field-input field-select"
             >
               {SPECIALTY_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>

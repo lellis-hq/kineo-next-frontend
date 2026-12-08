@@ -174,7 +174,7 @@ export function ApplicationsView({
                 onChange={(event) =>
                   setSort(event.target.value as ApplicationsSortKey)
                 }
-                className="field-input w-full rounded-full sm:w-auto"
+                className="field-input field-select w-full rounded-full sm:w-auto"
               >
                 {APPLICATIONS_SORT_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
