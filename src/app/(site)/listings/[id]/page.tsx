@@ -30,10 +30,11 @@ function capacityLabel(count: number, max?: number) {
 }
 
 /**
- * The card the apply entry lives in, matched to who is reading: no profile
+ * The band a refused reader lands in, matched to who is reading: no profile
  * gets a link to create one, an installed-practice profile (which the backend
  * refuses) learns why, a failed session read is told to retry. Everything
- * else (own listing, quotas…) is refused by the backend.
+ * else (own listing, quotas…) is refused by the backend. The eligible reader
+ * gets the full band from `ApplyToListing` instead.
  */
 function ApplyBand({
   capacity,
@@ -45,11 +46,10 @@ function ApplyBand({
   return (
     <section
       aria-label="Candidature"
-      className="rounded-card border border-border bg-surface p-6 shadow-[var(--shadow-card)] sm:p-7"
+      className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-6"
     >
-      <h2 className="text-headline-md">Postuler</h2>
-      <p className="mt-2 text-sm text-muted">{capacity}</p>
-      <div className="mt-5">{children}</div>
+      <span className="text-title-lg">{capacity}</span>
+      {children}
     </section>
   );
 }
@@ -122,9 +122,11 @@ async function ApplyEntryInner({
         );
       }
       return (
-        <ApplyBand capacity={capacity}>
-          <ApplyToListing listingId={listingId} cv={await fetchProfileCv()} />
-        </ApplyBand>
+        <ApplyToListing
+          listingId={listingId}
+          cv={await fetchProfileCv()}
+          capacity={capacity}
+        />
       );
   }
 }

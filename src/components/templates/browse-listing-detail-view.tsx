@@ -1,9 +1,6 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
-import { Badge } from "@/components/atoms/badge";
-import { ClockIcon, LayersIcon, MapPinIcon } from "@/components/atoms/icons";
 import { BackLink } from "@/components/molecules/back-link";
-import { PhotoStrip } from "@/components/molecules/photo-strip";
-import { SpecialtyIcon } from "@/components/molecules/specialty-icon";
 import { fileUrl } from "@/lib/files";
 import { formatDurationDays } from "@/lib/format";
 import {
@@ -13,28 +10,49 @@ import {
   specialtyLabel,
 } from "@/lib/listings";
 import type { ApiStoredFile } from "@/lib/types/api";
+import type { BadgeTone } from "@/lib/ui-tokens";
 
-/** A section's quiet heading, above its content. */
-function SectionLabel({ children }: { children: ReactNode }) {
-  return <h2 className="text-label-lg text-faint">{children}</h2>;
+/** The status and urgency flags as filled pills, on the editorial header. */
+const PILL_CLASSES: Record<BadgeTone, string> = {
+  neutral: "bg-surface-3 text-muted",
+  info: "bg-info text-surface",
+  success: "bg-success text-success-foreground",
+  warning: "bg-warning text-warning-foreground",
+  danger: "bg-danger text-danger-foreground",
+};
+
+function Pill({ tone, children }: { tone: BadgeTone; children: ReactNode }) {
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-3 py-1 text-label-sm ${PILL_CLASSES[tone]}`}
+    >
+      {children}
+    </span>
+  );
 }
 
-/** One scannable fact of the hairline facts band. */
-function FactCell({ label, children }: { label: string; children: ReactNode }) {
+/** One key fact of the hairline band: a small label over its value. */
+function Fact({
+  label,
+  className,
+  children,
+}: {
+  label: string;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <div className="bg-surface px-5 py-4">
-      <p className="text-label-sm text-faint">{label}</p>
-      <div className="mt-1.5">{children}</div>
+    <div className={`flex flex-col gap-1.5 ${className ?? ""}`}>
+      <span className="text-label-sm text-muted">{label}</span>
+      {children}
     </div>
   );
 }
 
 /**
- * One posting as the replacement doctor reads it, in the order a candidate
- * decides: the identity, the facts that screen the posting at a glance, the
- * apply card beside the content (sticky from `lg`, first on a phone), then
- * the long-form details. `apply` is the server page's: who may apply is
- * decided there, and every reader gets a card.
+ * One posting as the replacement doctor reads it: a single centered editorial
+ * column, in the order a candidate decides. Who may apply is decided by the
+ * server page, which hands over `apply` — the one raised surface of the page.
  */
 export function BrowseListingDetailView({
   listing,
@@ -43,117 +61,117 @@ export function BrowseListingDetailView({
 }: {
   listing: BrowseListingDetail;
   photos: ApiStoredFile[];
-  /** The apply card matched to the reader; the server page never leaves it empty. */
+  /** The apply band matched to the reader; the server page never leaves it empty. */
   apply: ReactNode;
 }) {
   const status = LISTING_STATUS_META[listing.status];
   const max = listing.maxApplications;
+  const identity = [
+    specialtyLabel(listing.specialty),
+    listing.practiceName,
+    listing.city,
+  ]
+    .filter(Boolean)
+    .join(" \u00b7 ");
 
   return (
-    <div className="mx-auto w-full max-w-[84rem] px-4 py-8 sm:px-6 sm:py-12">
-      <BackLink href="/listings">Annonces</BackLink>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-10 px-4 py-8 sm:px-6 sm:py-12">
+      <div className="flex items-center justify-between gap-3">
+        <BackLink href="/listings">Annonces</BackLink>
+        <span className="text-2xs text-muted">{formatListingAge(listing)}</span>
+      </div>
 
-      <header className="mt-8 flex flex-col sm:mt-10">
-        <div className="flex flex-wrap items-center gap-3">
-          {listing.urgent && (
-            <Badge tone="danger" size="md">
-              Urgent
-            </Badge>
-          )}
-          <Badge tone={status.tone} size="md">
-            {status.label}
-          </Badge>
+      <header className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center gap-2">
+          {listing.urgent && <Pill tone="danger">Urgent</Pill>}
+          <Pill tone={status.tone}>{status.label}</Pill>
         </div>
-
-        <h1 className="mt-4 max-w-3xl text-headline sm:text-display">
+        <h1 className="text-display-sm text-balance md:text-display">
           {listing.title}
         </h1>
-
-        <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm text-muted">
-          <span className="flex items-center gap-2">
-            <SpecialtyIcon
-              specialty={listing.specialty}
-              className="size-4 shrink-0"
-            />
-            {specialtyLabel(listing.specialty)}
-          </span>
-          {listing.practiceName && (
-            <span className="flex items-center gap-2">
-              <LayersIcon className="size-4 shrink-0" />
-              {listing.practiceName}
-            </span>
-          )}
-          {listing.city && (
-            <span className="flex items-center gap-2">
-              <MapPinIcon className="size-4 shrink-0" />
-              {listing.city}
-            </span>
-          )}
-          <span className="flex items-center gap-2 text-faint">
-            <ClockIcon className="size-4 shrink-0" />
-            {formatListingAge(listing)}
-          </span>
-        </div>
+        <p className="text-sm text-muted">{identity}</p>
       </header>
 
-      <div className="mt-8 grid gap-px overflow-hidden rounded-card border border-border bg-border sm:mt-10 sm:grid-cols-3">
-        <FactCell label="Période">
-          <p className="font-mono text-sm text-foreground">
+      <section
+        aria-label="Repères de l'annonce"
+        className="grid grid-cols-1 gap-6 border-y border-border py-6 sm:grid-cols-12 sm:gap-4"
+      >
+        <Fact label="Période" className="sm:col-span-5">
+          <span className="font-mono text-mono-md tabular-nums">
             {listing.dateRange}
-          </p>
-        </FactCell>
-        <FactCell label="Durée">
-          <p className="text-sm font-medium text-foreground">
+          </span>
+        </Fact>
+        <Fact label="Durée" className="sm:col-span-3">
+          <span className="text-title-lg">
             {formatDurationDays(listing.startDate, listing.endDate)}
-          </p>
-        </FactCell>
-        <FactCell label="Candidats">
-          <p className="flex items-center gap-2 text-sm font-medium text-foreground tabular-nums">
-            {listing.applicationsCount}
-            {max ? (
-              <>
-                <span className="text-muted">/ {max}</span>
-                <span className="h-1 w-12 shrink-0 overflow-hidden rounded-full bg-border-strong">
-                  <span
-                    className="block h-full rounded-full bg-primary"
-                    style={{
-                      width: `${Math.min(100, Math.round((listing.applicationsCount / max) * 100))}%`,
-                    }}
-                  />
-                </span>
-              </>
-            ) : null}
-          </p>
-        </FactCell>
-      </div>
+          </span>
+        </Fact>
+        <Fact label="Candidats" className="sm:col-span-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-mono-md tabular-nums">
+              {listing.applicationsCount}
+              {max ? ` / ${max}` : ""}
+            </span>
+          </div>
+          {max ? (
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-3">
+              <div
+                className="h-full rounded-full bg-primary"
+                style={{
+                  width: `${Math.min(100, Math.round((listing.applicationsCount / max) * 100))}%`,
+                }}
+              />
+            </div>
+          ) : null}
+        </Fact>
+      </section>
 
-      <div className="mt-10 grid items-start gap-8 sm:mt-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
-        <div className="order-2 flex min-w-0 flex-col gap-12 sm:gap-14 lg:order-1">
-          {listing.description && (
-            <section>
-              <SectionLabel>Le poste</SectionLabel>
-              <p className="mt-3 max-w-3xl text-sm leading-7 whitespace-pre-line text-foreground/85">
-                {listing.description}
-              </p>
-            </section>
-          )}
+      {apply}
 
-          <section>
-            <SectionLabel>Le cabinet</SectionLabel>
-            <PhotoStrip
-              className="mt-4 gap-3 sm:grid-cols-2"
-              photos={photos.map((photo) => ({
-                id: photo.id,
-                url: fileUrl(photo.id),
-                originalName: photo.originalName,
-              }))}
-              emptyLabel="Le cabinet n'a pas encore ajouté de photo."
-            />
-          </section>
+      {listing.description ? (
+        <section className="flex flex-col gap-4">
+          <h2 className="text-headline-md">Le poste</h2>
+          <p className="text-sm leading-relaxed whitespace-pre-line text-muted">
+            {listing.description}
+          </p>
+        </section>
+      ) : null}
+
+      <section className="flex flex-col gap-4 border-t border-border pt-8">
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+          <h2 className="text-headline-md">Le cabinet</h2>
+          {identity ? (
+            <span className="text-2xs text-muted">
+              {[listing.practiceName, listing.city]
+                .filter(Boolean)
+                .join(" \u00b7 ")}
+            </span>
+          ) : null}
         </div>
-
-        <div className="order-1 lg:order-2 lg:sticky lg:top-24">{apply}</div>
-      </div>
+        {photos.length > 0 ? (
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {photos.map((photo) => (
+              <li
+                key={photo.id}
+                className="relative h-56 overflow-hidden rounded-xl border border-border bg-surface-2"
+              >
+                <Image
+                  src={fileUrl(photo.id)}
+                  alt={photo.originalName}
+                  fill
+                  unoptimized
+                  sizes="(max-width: 640px) 100vw, 50vw"
+                  className="object-cover"
+                />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-muted">
+            Le cabinet n'a pas encore ajouté de photo.
+          </p>
+        )}
+      </section>
     </div>
   );
 }
