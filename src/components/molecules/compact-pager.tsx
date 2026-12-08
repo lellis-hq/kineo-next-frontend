@@ -22,7 +22,7 @@ export function CompactPager({
 
   return (
     <div className="flex items-center justify-between px-1 text-muted">
-      <span className="text-sm tabular-nums">
+      <span className="text-xs tabular-nums">
         {start} – {end} sur {total}
       </span>
       <div className="flex items-center gap-1">
@@ -31,11 +31,11 @@ export function CompactPager({
           aria-label="Page précédente"
           disabled={page <= 1 || disabled}
           onClick={() => onPageChange(page - 1)}
-          className="inline-flex size-8 items-center justify-center rounded-full border border-border transition-colors hover:text-foreground disabled:opacity-40"
+          className="inline-flex size-8 items-center justify-center rounded-full text-muted transition-colors hover:text-foreground disabled:opacity-40"
         >
           <ArrowLeftIcon className="size-4" />
         </button>
-        <span className="px-1 text-sm tabular-nums">
+        <span className="px-2 font-data text-xs tabular-nums">
           {page} / {totalPages}
         </span>
         <button
@@ -43,7 +43,7 @@ export function CompactPager({
           aria-label="Page suivante"
           disabled={page >= totalPages || disabled}
           onClick={() => onPageChange(page + 1)}
-          className="inline-flex size-8 items-center justify-center rounded-full border border-border transition-colors hover:text-foreground disabled:opacity-40"
+          className="inline-flex size-8 items-center justify-center rounded-full text-muted transition-colors hover:text-foreground disabled:opacity-40"
         >
           <ArrowRightIcon className="size-4" />
         </button>

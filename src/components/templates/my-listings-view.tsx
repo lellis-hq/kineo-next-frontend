@@ -1,7 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { PlusIcon, SearchIcon } from "@/components/atoms/icons";
+import {
+  PlusIcon,
+  SearchIcon,
+  SearchXIcon,
+  ZapIcon,
+} from "@/components/atoms/icons";
 import { SelectPill } from "@/components/atoms/select-pill";
 import { CompactPager } from "@/components/molecules/compact-pager";
 import { EmptyState } from "@/components/molecules/empty-state";
@@ -219,7 +224,7 @@ export function MyListingsView({
 
   return (
     <div className={`${SITE_SHELL} flex flex-col gap-6 py-4 lg:py-6`}>
-      <header className="flex flex-col gap-5">
+      <header className="flex flex-col gap-4">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="flex flex-col gap-1">
             <h1 className="text-display-sm sm:text-display">Mes annonces</h1>
@@ -235,8 +240,8 @@ export function MyListingsView({
           </button>
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-border pt-4 md:flex-row md:items-center md:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col gap-3 border-t border-border pt-3 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-wrap items-center gap-1">
             {buckets.map((bucket) => {
               const active = currentFilter === bucket.id;
               return (
@@ -248,7 +253,7 @@ export function MyListingsView({
                   className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
                     active
                       ? "bg-primary text-primary-foreground"
-                      : "border border-border bg-surface-2 text-muted hover:text-foreground"
+                      : "text-muted hover:text-foreground"
                   }`}
                 >
                   {bucket.label} ({bucket.count})
@@ -260,12 +265,13 @@ export function MyListingsView({
               type="button"
               aria-pressed={urgentOnly}
               onClick={onUrgentToggle}
-              className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+              className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
                 urgentOnly
                   ? "bg-primary text-primary-foreground"
                   : "border border-border bg-surface-2 text-muted hover:text-foreground"
               }`}
             >
+              <ZapIcon aria-hidden="true" className="size-3.5" />
               Urgentes
             </button>
           </div>
@@ -309,7 +315,11 @@ export function MyListingsView({
           <div className="flex flex-col gap-3 lg:col-span-4">
             <div className="flex flex-col gap-2">
               {visibleListings.length === 0 ? (
-                <div className="flex flex-col items-center gap-4 rounded-xl p-8 text-center">
+                <div className="flex flex-col items-center gap-3 p-8 text-center">
+                  <SearchXIcon
+                    aria-hidden="true"
+                    className="size-8 text-muted"
+                  />
                   <p className="text-sm text-muted">Aucune annonce trouvée.</p>
                   <button
                     type="button"
@@ -318,7 +328,7 @@ export function MyListingsView({
                       if (urgentOnly) onUrgentToggle();
                       if (currentFilter !== "ALL") onFilterChange("ALL");
                     }}
-                    className="text-sm font-medium text-primary hover:underline"
+                    className="rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
                   >
                     Réinitialiser
                   </button>
