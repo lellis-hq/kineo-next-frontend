@@ -655,6 +655,92 @@
   }
 
   /*
+   * Drawers: the veil fades, the panel slides in from the right and slides
+   * back out before unmounting. Transform and opacity only — the compositor
+   * carries the whole motion; the reduced-motion switch below collapses it.
+   */
+  @keyframes kineo-veil-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes kineo-veil-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes kineo-drawer-in {
+    from {
+      opacity: 0;
+      transform: translateX(32px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes kineo-drawer-out {
+    from {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateX(32px);
+    }
+  }
+
+  .drawer-veil {
+    animation: kineo-veil-in var(--duration-enter) var(--ease-enter) both;
+  }
+
+  .drawer-panel {
+    animation: kineo-drawer-in var(--duration-enter) var(--ease-enter) both;
+  }
+
+  .drawer-veil.drawer-closing {
+    animation: kineo-veil-out var(--duration-state) var(--ease-state) both;
+  }
+
+  .drawer-panel.drawer-closing {
+    animation: kineo-drawer-out var(--duration-state) var(--ease-state) both;
+  }
+
+  /*
+   * Collapsible blocks: one grid row animated between 0fr and 1fr, the body
+   * clipped — a height animation without measuring. Closed, the block also
+   * cancels the parent flex `gap-3`, so no stray air survives under the
+   * toggle. Keep the closed margin in step if the parent's gap changes.
+   */
+  .collapse-grid {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--duration-enter) var(--ease-enter);
+  }
+
+  .collapse-grid.collapse-open {
+    grid-template-rows: 1fr;
+  }
+
+  .collapse-grid:not(.collapse-open) {
+    margin-top: -0.75rem;
+  }
+
+  .collapse-body {
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  /*
    * Header labels start where icon-bearing cells' text starts. `--cell-icon` is
    * also the line-height of icon-bearing lines, which centres the icon on its
    * text by construction. `.cell-scope` lends the same metrics to the table's
@@ -1038,6 +1124,11 @@
   .pager-spotlight {
     animation: none;
     color: var(--primary);
+  }
+
+  .drawer-veil,
+  .drawer-panel {
+    animation: none;
   }
 
   /* Static signals for the two effects whose keyframes carry the meaning. */

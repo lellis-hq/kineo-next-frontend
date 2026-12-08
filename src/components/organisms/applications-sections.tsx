@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { ArrowRightIcon, CheckIcon } from "@/components/atoms/icons";
 import { Pill } from "@/components/atoms/pill";
 import {
@@ -7,6 +7,7 @@ import {
   applicationStatus,
   practiceLabel,
 } from "@/lib/applications";
+import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
 
 /** The row label's ink: refusals in red, the rest quiet. */
@@ -20,8 +21,12 @@ function statusInk(status: ApplicationEntry["status"]) {
  */
 export function PositiveApplicationCard({
   application,
+  className,
+  style,
 }: {
   application: ApplicationEntry;
+  className?: string;
+  style?: CSSProperties;
 }) {
   const status = applicationStatus(application);
   const { listing } = application;
@@ -30,7 +35,11 @@ export function PositiveApplicationCard({
   return (
     <Link
       href={`/applications/${application.id}`}
-      className="group flex flex-col justify-between gap-5 rounded-card border border-primary/50 bg-surface-2 p-5 transition-colors hover:bg-surface-3 focus-visible:outline-offset-[-2px]"
+      style={style}
+      className={cn(
+        "group flex flex-col justify-between gap-5 rounded-card border border-primary/50 bg-surface-2 p-5 transition-colors hover:bg-surface-3 focus-visible:outline-offset-[-2px]",
+        className,
+      )}
     >
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">

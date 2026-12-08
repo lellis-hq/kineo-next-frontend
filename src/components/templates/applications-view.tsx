@@ -28,11 +28,13 @@ import {
   sortRows,
   summarySentence,
 } from "@/lib/applications";
+import { cn } from "@/lib/cn";
 import { SITE_SHELL } from "@/lib/layout";
 import {
   APPLICATIONS_PAGE_SIZE_CHOICES,
   type ApplicationsPageSize,
 } from "@/lib/page-size";
+import { rowEnterStyle } from "@/lib/row-enter";
 
 interface ApplicationsViewProps {
   data: ApplicationsData;
@@ -264,10 +266,12 @@ export function ApplicationsView({
                 {(allPositiveShown
                   ? positive
                   : positive.slice(0, POSITIVE_PREVIEW_COUNT)
-                ).map((application) => (
+                ).map((application, index) => (
                   <PositiveApplicationCard
                     key={application.id}
                     application={application}
+                    className="row-enter"
+                    style={rowEnterStyle(index)}
                   />
                 ))}
               </div>
@@ -336,17 +340,21 @@ export function ApplicationsView({
                   />
                 </button>
               </div>
-              {archivesOpen && (
-                <ApplicationList>
-                  {closed.map((application) => (
-                    <ApplicationListRow
-                      key={application.id}
-                      application={application}
-                      closed
-                    />
-                  ))}
-                </ApplicationList>
-              )}
+              <div
+                className={cn("collapse-grid", archivesOpen && "collapse-open")}
+              >
+                <div className="collapse-body">
+                  <ApplicationList>
+                    {closed.map((application) => (
+                      <ApplicationListRow
+                        key={application.id}
+                        application={application}
+                        closed
+                      />
+                    ))}
+                  </ApplicationList>
+                </div>
+              </div>
             </section>
           )}
         </>
