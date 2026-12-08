@@ -14,40 +14,26 @@ import {
 } from "@/components/organisms/applications-sections";
 import {
   APPLICATION_FILTERS,
+  APPLICATIONS_SORT_OPTIONS,
   type ApplicationsData,
   type ApplicationsFilter,
+  type ApplicationsSortKey,
   countForBucket,
   countForSituation,
+  hasSituation,
+  matchRows,
+  POSITIVE_PREVIEW_COUNT,
   REJECTION_SITUATIONS,
   type RejectionSituationFilter,
+  SECTION_OF,
+  sortRows,
+  summarySentence,
 } from "@/lib/applications";
 import { SITE_SHELL } from "@/lib/layout";
 import {
   APPLICATIONS_PAGE_SIZE_CHOICES,
   type ApplicationsPageSize,
 } from "@/lib/page-size";
-import { SPECIALTY_LABELS } from "@/lib/profile";
-
-/** Which section a loaded application belongs to, as the page groups them. */
-type Section = "positive" | "pending" | "closed";
-
-const SECTION_OF: Record<string, Section> = {
-  SHORTLISTED: "positive",
-  ACCEPTED: "positive",
-  PENDING: "pending",
-  REJECTED: "closed",
-  WITHDRAWN: "closed",
-};
-
-type SortKey = "recent" | "start";
-
-/** Two rows of two cards before the section asks to be unfolded. */
-const POSITIVE_PREVIEW_COUNT = 4;
-
-const SORT_OPTIONS: { value: SortKey; label: string }[] = [
-  { value: "recent", label: "Tri : Plus récentes" },
-  { value: "start", label: "Tri : Début de mission" },
-];
 
 interface ApplicationsViewProps {
   data: ApplicationsData;
@@ -86,7 +72,7 @@ export function ApplicationsView({
   const positiveCount = data.counts.ACCEPTED + data.counts.SHORTLISTED;
 
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<SortKey>("recent");
+  const [sort, setSort] = useState<ApplicationsSortKey>("recent");
   const [archivesOpen, setArchivesOpen] = useState(false);
   const [allPositiveShown, setAllPositiveShown] = useState(false);
 
@@ -184,10 +170,12 @@ export function ApplicationsView({
               <select
                 id="applications-sort"
                 value={sort}
-                onChange={(event) => setSort(event.target.value as SortKey)}
+                onChange={(event) =>
+                  setSort(event.target.value as ApplicationsSortKey)
+                }
                 className="field-input w-full rounded-full sm:w-auto"
               >
-                {SORT_OPTIONS.map((option) => (
+                {APPLICATIONS_SORT_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
                   </option>
@@ -417,75 +405,5 @@ export function ApplicationsView({
         />
       )}
     </div>
-  );
-}
-
-/** The two facts of the header, as one sentence. */
-function summarySentence(data: ApplicationsData): string {
-  const positives = data.counts.ACCEPTED;
-  const awaiting = data.counts.PENDING + data.counts.SHORTLISTED;
-  if (positives === 0 && awaiting === 0) {
-    return "Aucune candidature n'attend de retour.";
-  }
-  const parts: string[] = [];
-  if (positives > 0) {
-    parts.push(
-      `${positives} réponse${positives > 1 ? "s" : ""} positive${
-        positives > 1 ? "s" : ""
-      } à traiter`,
-    );
-  }
-  if (awaiting > 0) {
-    parts.push(
-      `${awaiting} dossier${awaiting > 1 ? "s" : ""} en attente de retour`,
-    );
-  }
-  return `${parts.join(" · ")}.`;
-}
-
-/** Newest first, or by the mission's start date with the open-ended last. */
-function sortRows(
-  applications: ApplicationsData["applications"],
-  sort: SortKey,
-): ApplicationsData["applications"] {
-  const rows = [...applications];
-  if (sort === "start") {
-    rows.sort((a, b) => {
-      const aStart = a.listing.startDate ?? "9999";
-      const bStart = b.listing.startDate ?? "9999";
-      return aStart.localeCompare(bStart);
-    });
-  }
-  return rows;
-}
-
-/** Case-insensitive match over the posting's own words. */
-function matchRows(
-  applications: ApplicationsData["applications"],
-  query: string,
-): ApplicationsData["applications"] {
-  const needle = query.trim().toLowerCase();
-  return applications.filter((application) => {
-    const { listing } = application;
-    const haystack = [
-      listing.title,
-      listing.practiceName,
-      listing.practiceCity,
-      listing.specialty ? SPECIALTY_LABELS[listing.specialty] : "",
-    ]
-      .filter(Boolean)
-      .join(" ")
-      .toLowerCase();
-    return haystack.includes(needle);
-  });
-}
-
-/**
- * Whether any situation has rows. « Toutes » is excluded: an erasure settles a
- * rejection without putting it in any of the three.
- */
-function hasSituation(data: ApplicationsData): boolean {
-  return REJECTION_SITUATIONS.some(
-    (option) => option.id !== "ALL" && countForSituation(option.id, data) > 0,
   );
 }
