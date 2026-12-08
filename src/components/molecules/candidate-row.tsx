@@ -26,7 +26,17 @@ export function CandidateRow({
   const status = STATUS_META[application.status];
 
   return (
-    <article className="flex flex-col gap-3 rounded-xl border border-border bg-surface-3/60 p-4 transition-colors hover:border-primary/30 sm:p-5">
+    <article
+      onClick={onOpenDossier}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onOpenDossier();
+        }
+      }}
+      className="flex cursor-pointer flex-col gap-3 rounded-xl border border-border bg-surface-3/60 p-4 transition-colors hover:border-primary/30 sm:p-5"
+    >
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="flex min-w-0 items-center gap-3.5">
           <Avatar
@@ -35,9 +45,16 @@ export function CandidateRow({
             className="size-11 shrink-0"
           />
           <div className="min-w-0">
-            <span className="text-title-md font-medium text-foreground">
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                onOpenDossier();
+              }}
+              className="text-left text-title-md font-medium text-foreground transition-colors hover:text-primary"
+            >
               {applicant.displayName}
-            </span>
+            </button>
             <span className="text-xs text-muted">
               {specialtyLabel(applicant.specialty)}
               {applicant.city ? ` · ${applicant.city}` : ""}
@@ -57,20 +74,16 @@ export function CandidateRow({
         </p>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={onOpenDossier}
-          className="text-sm font-medium text-primary hover:underline"
-        >
-          Voir le dossier
-        </button>
+      <div className="flex flex-wrap items-center justify-end gap-2">
         {deciding ? (
           <div className="flex items-center gap-2">
             <button
               type="button"
               disabled={busy}
-              onClick={onReject}
+              onClick={(event) => {
+                event.stopPropagation();
+                onReject();
+              }}
               className="rounded-full px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:text-foreground disabled:opacity-50"
             >
               Décliner
@@ -78,7 +91,10 @@ export function CandidateRow({
             <button
               type="button"
               disabled={busy}
-              onClick={onShortlist}
+              onClick={(event) => {
+                event.stopPropagation();
+                onShortlist();
+              }}
               className="rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
             >
               {application.status === "PENDING" ? "Retenir" : "Accepter"}
