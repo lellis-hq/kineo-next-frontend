@@ -204,97 +204,95 @@ export function ListingInspector({
       <section
         id="listing-photos"
         aria-label="Photos de l'annonce"
-        className="flex flex-col gap-4 border-b border-border pb-6"
+        className="flex flex-col gap-4"
       >
-        <h3 className="text-label-sm uppercase tracking-wider text-muted">
-          Photos de l&apos;annonce
-        </h3>
+        <h3 className="text-headline-md">Photos de l&apos;annonce</h3>
         {photosLoading ? (
           <p className="text-sm text-muted">Chargement des photos…</p>
         ) : (
           <PhotoUpload listingId={listing.id} initialPhotos={photos} />
         )}
+      </section>
 
-        <section
-          aria-label="Candidatures reçues"
-          className="flex flex-col gap-4"
-        >
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="text-headline-md">Candidatures reçues</h3>
-            {newCount > 0 && (
-              <span className="text-sm text-primary">
-                {newCount} nouveau{newCount > 1 ? "x" : ""} profil
-                {newCount > 1 ? "s" : ""} à examiner
-              </span>
-            )}
-          </div>
-
-          {!candidatesLoading && !candidatesError && candidates.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2">
-              {CANDIDATE_FILTERS.map((filter) => (
-                <button
-                  key={filter.id}
-                  type="button"
-                  aria-pressed={candidateFilter === filter.id}
-                  onClick={() => setCandidateFilter(filter.id)}
-                  className={`rounded-full px-3 py-2 text-xs font-medium transition-colors ${
-                    candidateFilter === filter.id
-                      ? "bg-surface-3 text-foreground"
-                      : "text-muted hover:text-foreground"
-                  }`}
-                >
-                  {filter.label} ({filterCounts[filter.id]})
-                </button>
-              ))}
-            </div>
+      <section
+        aria-label="Candidatures reçues"
+        className="flex flex-col gap-4 border-t border-border pt-6"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="text-headline-md">Candidatures reçues</h3>
+          {newCount > 0 && (
+            <span className="text-sm text-primary">
+              {newCount} nouveau{newCount > 1 ? "x" : ""} profil
+              {newCount > 1 ? "s" : ""} à examiner
+            </span>
           )}
+        </div>
 
-          {candidatesLoading ? (
-            <p className="flex items-center gap-2 py-6 text-sm text-muted">
-              <FileTextIcon aria-hidden="true" className="size-4" />
-              Chargement des candidatures…
-            </p>
-          ) : candidatesError ? (
-            <div className="flex flex-col items-start gap-3">
-              <InlineAlert as="p" tone="danger">
-                {candidatesError}
-              </InlineAlert>
+        {!candidatesLoading && !candidatesError && candidates.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            {CANDIDATE_FILTERS.map((filter) => (
               <button
+                key={filter.id}
                 type="button"
-                onClick={onRetryCandidates}
-                className="text-sm font-medium text-primary hover:underline"
+                aria-pressed={candidateFilter === filter.id}
+                onClick={() => setCandidateFilter(filter.id)}
+                className={`rounded-full px-3 py-2 text-xs font-medium transition-colors ${
+                  candidateFilter === filter.id
+                    ? "bg-surface-3 text-foreground"
+                    : "text-muted hover:text-foreground"
+                }`}
               >
-                Réessayer
+                {filter.label} ({filterCounts[filter.id]})
               </button>
-            </div>
-          ) : candidates.length === 0 ? (
-            <EmptyState
-              title="Aucune candidature"
-              description={
-                isDraft
-                  ? "Publiez l'annonce pour que les candidats puissent postuler."
-                  : "Votre annonce est en ligne : les candidats postulent depuis le fil public."
-              }
-            />
-          ) : shownCandidates.length === 0 ? (
-            <p className="py-4 text-sm text-muted">
-              Aucun candidat dans ce filtre.
-            </p>
-          ) : (
-            <div className="flex flex-col gap-3">
-              {shownCandidates.map((candidate) => (
-                <CandidateRow
-                  key={candidate.id}
-                  application={candidate}
-                  busy={busy}
-                  onOpenDossier={() => onOpenDossier(candidate)}
-                  onShortlist={() => onShortlist(candidate)}
-                  onReject={() => onReject(candidate)}
-                />
-              ))}
-            </div>
-          )}
-        </section>
+            ))}
+          </div>
+        )}
+
+        {candidatesLoading ? (
+          <p className="flex items-center gap-2 py-6 text-sm text-muted">
+            <FileTextIcon aria-hidden="true" className="size-4" />
+            Chargement des candidatures…
+          </p>
+        ) : candidatesError ? (
+          <div className="flex flex-col items-start gap-3">
+            <InlineAlert as="p" tone="danger">
+              {candidatesError}
+            </InlineAlert>
+            <button
+              type="button"
+              onClick={onRetryCandidates}
+              className="text-sm font-medium text-primary hover:underline"
+            >
+              Réessayer
+            </button>
+          </div>
+        ) : candidates.length === 0 ? (
+          <EmptyState
+            title="Aucune candidature"
+            description={
+              isDraft
+                ? "Publiez l'annonce pour que les candidats puissent postuler."
+                : "Votre annonce est en ligne : les candidats postulent depuis le fil public."
+            }
+          />
+        ) : shownCandidates.length === 0 ? (
+          <p className="py-4 text-sm text-muted">
+            Aucun candidat dans ce filtre.
+          </p>
+        ) : (
+          <div className="flex flex-col gap-3">
+            {shownCandidates.map((candidate) => (
+              <CandidateRow
+                key={candidate.id}
+                application={candidate}
+                busy={busy}
+                onOpenDossier={() => onOpenDossier(candidate)}
+                onShortlist={() => onShortlist(candidate)}
+                onReject={() => onReject(candidate)}
+              />
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

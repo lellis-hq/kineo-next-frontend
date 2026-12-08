@@ -13,17 +13,11 @@ export interface PhotoView {
  */
 export function PhotoStrip({
   photos,
-  emptyLabel,
   className,
 }: {
   photos: readonly PhotoView[];
-  emptyLabel: string;
   className?: string;
 }) {
-  if (photos.length === 0) {
-    return <p className="text-sm text-muted">{emptyLabel}</p>;
-  }
-
   return (
     <ul className={cn("grid grid-cols-2 gap-2 sm:grid-cols-3", className)}>
       {photos.map((photo) => (
