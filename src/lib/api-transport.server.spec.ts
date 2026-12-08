@@ -4,6 +4,16 @@ import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 let incoming = new Headers();
 mock.module("next/headers", () => ({ headers: async () => incoming }));
 
+/**
+ * These specs run outside a request scope, where the real `connection()`
+ * throws. The rest of `next/server` stays real: other specs import it.
+ */
+const realServer = await import("next/server");
+mock.module("next/server", () => ({
+  ...realServer,
+  connection: async () => {},
+}));
+
 const { serverTransport } = await import("./api-transport.server");
 
 const realFetch = globalThis.fetch;

@@ -22,6 +22,6 @@ export function adaptNextReplacement(
     period: formatDateRange(upcoming.startDate, upcoming.endDate),
     label: "Période à couvrir par un remplaçant",
     title: upcoming.title,
-    href: `/listings/mine/${upcoming.id}`,
+    href: "/listings/mine",
   };
 }

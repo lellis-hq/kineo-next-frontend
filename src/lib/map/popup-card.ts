@@ -70,6 +70,7 @@ function singleCard(
       disc(icon("box", "size-3")),
       shortReference(listing.id),
       twoTone("Période", listing.dateRange),
+      "font-mono",
     ),
   );
 
@@ -146,13 +147,14 @@ function identity(
   mark: HTMLElement,
   label: string,
   detail: HTMLElement,
+  labelClass?: string,
 ): HTMLElement {
   const row = el("div", "flex shrink-0 items-center gap-2.5 pr-7");
   const text = el("div", "flex min-w-0 flex-col gap-0.5");
   text.append(
     el(
       "p",
-      "truncate text-control leading-tight font-semibold tabular-nums",
+      `truncate text-control leading-tight font-semibold tabular-nums${labelClass ? ` ${labelClass}` : ""}`,
       label,
     ),
     detail,

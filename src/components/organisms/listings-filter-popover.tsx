@@ -96,7 +96,7 @@ export function ListingsFilterPopover({
           role="dialog"
           aria-label="Filtres de recherche"
           className={cn(
-            "absolute top-[calc(100%+0.5rem)] right-0 z-30 w-[19rem] max-w-[calc(100vw-2rem)] rounded-card border border-border bg-surface p-4",
+            "menu-pop absolute top-[calc(100%+0.5rem)] right-0 z-30 w-[19rem] max-w-[calc(100vw-2rem)] rounded-card border border-border bg-surface p-4",
             "shadow-[var(--shadow-pop)]",
           )}
         >

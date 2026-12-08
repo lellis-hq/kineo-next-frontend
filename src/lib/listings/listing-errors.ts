@@ -95,10 +95,3 @@ export function listingActionErrorMessage(
     "service-down": `Le service est hors service : l'annonce n'a pas été ${done}. Réessayez dans quelques minutes.`,
   });
 }
-
-export function listingReadErrorMessage(error: unknown): string {
-  return errorMessage(error, {
-    forbidden:
-      "Cette annonce ne vous appartient pas, ou elle n'existe plus. Retournez à vos annonces.",
-  });
-}

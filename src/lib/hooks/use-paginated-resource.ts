@@ -100,11 +100,14 @@ export function usePaginatedResource<T, V>({
 
   const restore = useCallback(() => {
     revoke();
-    setData(initialData);
+    // The cache holds the freshest copy of this exact view — the opening
+    // snapshot is older than every fetch since, mutations included.
+    const cached = cacheKey ? readBrowseCache<T>(cacheKey) : undefined;
+    setData(cached ?? initialData);
     setError(null);
     setLoading(false);
     afterRestore.current?.();
-  }, [revoke, initialData]);
+  }, [revoke, cacheKey, initialData]);
 
   /** The first run always adopts `initialData`, the server's opening answer. */
   const hydrated = useRef(false);
@@ -132,13 +135,13 @@ export function usePaginatedResource<T, V>({
     fetchView(view);
   }, [view, initialData, fetchView, restore, seedFromServer, revoke]);
 
+  /**
+   * Retries and post-mutation refreshes: the network, even on the default
+   * view — replaying `initialData` would hide the reader's latest changes.
+   */
   const reload = useCallback(() => {
-    if (defaultView.current(view)) {
-      restore();
-      return;
-    }
     fetchView(view, true);
-  }, [view, fetchView, restore]);
+  }, [view, fetchView]);
 
   /** Adopts rows a mutation already refetched, without a second request. */
   const replace = useCallback(

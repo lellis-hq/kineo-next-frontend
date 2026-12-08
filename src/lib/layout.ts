@@ -1,3 +1,17 @@
+/**
+ * The fluid gutters: 16px on a phone, growing with the viewport, capped at
+ * 96px on very wide screens. Shared so every band breathes in step.
+ */
+export const SITE_GUTTERS = "px-[clamp(1rem,4.5vw,6rem)]";
+
+/**
+ * The shell's ceiling, tuned so common screens never see it: at 1440px the
+ * fluid gutters already hold the content under 1680px, and a 1920px monitor
+ * gives up only about 60px a side. Only very wide screens stop stretching
+ * and centre, so no band reads as a line across a huge display.
+ */
+export const SITE_WIDTH = "max-w-[105rem]";
+
 /** Member console page shell — listings, applications, profile. */
 export const PAGE_CONTAINER =
   "mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-10";
@@ -12,8 +26,7 @@ export const MARKETING_SECTION = "py-16 sm:py-24";
 export const PROSE_CONTAINER =
   "mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-14";
 
-export const STRIP_CONTAINER =
-  "mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:px-6";
+export const STRIP_CONTAINER = `mx-auto flex w-full flex-wrap items-center justify-between gap-3 ${SITE_WIDTH} ${SITE_GUTTERS} pt-4`;
 
 /** Back link to the parent screen — the top of every detail page. */
 export const BACK_LINK =
@@ -21,9 +34,10 @@ export const BACK_LINK =
 
 /**
  * The horizontal geometry shared by the header, the content and the footer, so
- * the three bands line up. `max-w-360` is 108rem on the 0.3rem spacing unit.
+ * the three bands line up. Fully fluid: no width cap, the content takes every
+ * pixel between the gutters on any screen.
  */
-export const SITE_SHELL = "mx-auto w-full max-w-360 px-4 sm:px-8 lg:px-10";
+export const SITE_SHELL = `mx-auto w-full ${SITE_WIDTH} ${SITE_GUTTERS}`;
 
 /** Header height, mobile: same band the skeleton reserves so nothing moves on hydration. */
 export const HEADER_HEIGHT = "h-[calc(3.75rem+env(safe-area-inset-top))]";

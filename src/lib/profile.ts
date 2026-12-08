@@ -11,13 +11,35 @@ export const RPPS_ERROR_MESSAGE = `Le numéro RPPS doit contenir exactement ${RP
 /** Mirrors the backend's `city` bound (`textField(100, "City")`). */
 export const CITY_MAX_LENGTH = 100;
 
+/** Mirrors the backend's profile-extension bounds (`create-profile.dto.ts`). */
+export const PHONE_MIN_LENGTH = 6;
+export const PHONE_MAX_LENGTH = 20;
+export const PHONE_PATTERN = /^\+?[0-9\s.-]+$/;
+export const BIO_MAX_LENGTH = 600;
+export const RADIUS_KM_MIN = 5;
+export const RADIUS_KM_MAX = 150;
+export const RETROCESSION_MIN = 0;
+export const RETROCESSION_MAX = 100;
+export const CLINICAL_ACTS_MAX = 12;
+export const TOOLS_MAX = 10;
+export const TOOL_MAX_LENGTH = 60;
+
 import { percentOf } from "./format";
 import {
   CITY_CODE_REGEX,
   DEPARTMENT_CODE_REGEX,
   POSTAL_CODE_REGEX,
 } from "./geo/validation";
-import type { ApiProfile, ApiUser, ProfileType, Specialty } from "./types/api";
+import type {
+  ApiProfile,
+  ApiUser,
+  AvailabilityStatus,
+  ClinicalAct,
+  ProfileType,
+  Specialty,
+} from "./types/api";
+
+export type { AvailabilityStatus, ClinicalAct };
 
 /** The structured location fields the API now accepts on a profile. */
 interface ApiProfileGeo {
@@ -59,10 +81,21 @@ export const PROFILE_TYPE_LABELS: Record<ProfileType, string> = {
   BOTH: "Les deux",
 };
 
-export const PROFILE_TYPE_DESCRIPTIONS: Record<ProfileType, string> = {
-  INSTALLED: "Vous publiez des annonces pour trouver un remplaçant.",
-  REPLACEMENT: "Vous cherchez des remplacements à pourvoir.",
-  BOTH: "Vous publiez des annonces et candidatez aux remplacements.",
+export const AVAILABILITY_STATUS_LABELS: Record<AvailabilityStatus, string> = {
+  AVAILABLE: "Disponible",
+  SOON: "Bientôt disponible",
+  PAUSED: "En pause",
+};
+
+export const CLINICAL_ACT_LABELS: Record<ClinicalAct, string> = {
+  OMNIPRATIQUE: "Omnipratique",
+  ENDODONTIE_MECANISEE: "Endodontie mécanisée",
+  PROTHESE_FIXEE: "Prothèse fixée",
+  EMPREINTE_OPTIQUE: "Empreinte optique",
+  CHIRURGIE_ORALE: "Chirurgie orale",
+  PEDODONTIE: "Pédodontie",
+  IMPLANTOLOGIE: "Implantologie",
+  PARODONTOLOGIE: "Parodontologie",
 };
 
 /** One step towards a complete profile, as the checklist shows it. */
@@ -162,6 +195,16 @@ export interface ProfileFormData {
   latitude?: number;
   longitude?: number;
   isPublic: boolean;
+  phone?: string;
+  bio?: string;
+  availabilityStatus?: AvailabilityStatus;
+  /** An ISO calendar day — the backend turns it into a UTC midnight Date. */
+  availableFrom?: string;
+  radiusKm?: number;
+  minRetrocession?: number;
+  clinicalActs?: ClinicalAct[];
+  software?: string[];
+  imagingEquipment?: string[];
 }
 
 /** Raw form state — select values may still be empty before user input. */
@@ -176,6 +219,17 @@ export interface ProfileFormValues {
   latitude: string;
   longitude: string;
   isPublic: boolean;
+  phone: string;
+  bio: string;
+  availabilityStatus: AvailabilityStatus | "";
+  /** The date input's own format, `yyyy-mm-dd`. */
+  availableFrom: string;
+  radiusKm: string;
+  minRetrocession: string;
+  clinicalActs: ClinicalAct[];
+  /** Comma-separated free text, parsed into the API's list. */
+  software: string;
+  imagingEquipment: string;
 }
 
 export const EMPTY_PROFILE_FORM: ProfileFormValues = {
@@ -189,6 +243,15 @@ export const EMPTY_PROFILE_FORM: ProfileFormValues = {
   latitude: "",
   longitude: "",
   isPublic: true,
+  phone: "",
+  bio: "",
+  availabilityStatus: "",
+  availableFrom: "",
+  radiusKm: "",
+  minRetrocession: "",
+  clinicalActs: [],
+  software: "",
+  imagingEquipment: "",
 };
 
 export function profileToFormValues(profile: ApiProfile): ProfileFormValues {
@@ -210,6 +273,23 @@ export function profileToFormValues(profile: ApiProfile): ProfileFormValues {
         ? String(geo.longitude)
         : "",
     isPublic: profile.isPublic ?? true,
+    phone: profile.phone ?? "",
+    bio: profile.bio ?? "",
+    availabilityStatus: profile.availabilityStatus ?? "",
+    availableFrom: profile.availableFrom
+      ? profile.availableFrom.slice(0, 10)
+      : "",
+    radiusKm:
+      profile.radiusKm !== null && profile.radiusKm !== undefined
+        ? String(profile.radiusKm)
+        : "",
+    minRetrocession:
+      profile.minRetrocession !== null && profile.minRetrocession !== undefined
+        ? String(profile.minRetrocession)
+        : "",
+    clinicalActs: profile.clinicalActs ?? [],
+    software: (profile.software ?? []).join(", "),
+    imagingEquipment: (profile.imagingEquipment ?? []).join(", "),
   };
 }
 
@@ -273,6 +353,102 @@ export function validateProfileForm(
     return { error: "Coordonnées invalides." };
   }
 
+  const phone = values.phone.trim();
+  if (
+    phone &&
+    (phone.length < PHONE_MIN_LENGTH ||
+      phone.length > PHONE_MAX_LENGTH ||
+      !PHONE_PATTERN.test(phone))
+  ) {
+    return { error: "Le numéro de téléphone n'est pas valide." };
+  }
+
+  const bio = values.bio.trim();
+  if (bio.length > BIO_MAX_LENGTH) {
+    return {
+      error: `La présentation ne peut pas dépasser ${BIO_MAX_LENGTH} caractères.`,
+    };
+  }
+
+  let availableFrom: string | undefined;
+  const rawAvailableFrom = values.availableFrom.trim();
+  if (rawAvailableFrom) {
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(rawAvailableFrom) ||
+      Number.isNaN(Date.parse(`${rawAvailableFrom}T00:00:00.000Z`))
+    ) {
+      return { error: "La date de disponibilité n'est pas valide." };
+    }
+    availableFrom = rawAvailableFrom;
+  }
+
+  let radiusKm: number | undefined;
+  const rawRadius = values.radiusKm.trim();
+  if (rawRadius) {
+    radiusKm = Number(rawRadius);
+    if (
+      !Number.isInteger(radiusKm) ||
+      radiusKm < RADIUS_KM_MIN ||
+      radiusKm > RADIUS_KM_MAX
+    ) {
+      return {
+        error: `Le rayon de déplacement doit être compris entre ${RADIUS_KM_MIN} et ${RADIUS_KM_MAX} km.`,
+      };
+    }
+  }
+
+  let minRetrocession: number | undefined;
+  const rawRetrocession = values.minRetrocession.trim();
+  if (rawRetrocession) {
+    minRetrocession = Number(rawRetrocession);
+    if (
+      !Number.isInteger(minRetrocession) ||
+      minRetrocession < RETROCESSION_MIN ||
+      minRetrocession > RETROCESSION_MAX
+    ) {
+      return {
+        error: `La rétrocession minimale doit être comprise entre ${RETROCESSION_MIN} et ${RETROCESSION_MAX} %.`,
+      };
+    }
+  }
+
+  const clinicalActs = [...new Set(values.clinicalActs)];
+  if (clinicalActs.length > CLINICAL_ACTS_MAX) {
+    return {
+      error: `Sélectionnez au plus ${CLINICAL_ACTS_MAX} actes cliniques.`,
+    };
+  }
+
+  const parseTools = (
+    raw: string,
+    label: string,
+  ): { tools?: string[]; error?: string } => {
+    const tools = [
+      ...new Set(
+        raw
+          .split(",")
+          .map((tool) => tool.trim())
+          .filter(Boolean),
+      ),
+    ];
+    if (tools.length > TOOLS_MAX) {
+      return { error: `Renseignez au plus ${TOOLS_MAX} ${label}.` };
+    }
+    if (tools.some((tool) => tool.length > TOOL_MAX_LENGTH)) {
+      return {
+        error: `Chaque élément ne peut pas dépasser ${TOOL_MAX_LENGTH} caractères.`,
+      };
+    }
+    return { tools };
+  };
+  const software = parseTools(values.software, "logiciels");
+  if (software.error) return { error: software.error };
+  const imagingEquipment = parseTools(
+    values.imagingEquipment,
+    "équipements d'imagerie",
+  );
+  if (imagingEquipment.error) return { error: imagingEquipment.error };
+
   return {
     payload: {
       specialty: values.specialty,
@@ -285,6 +461,15 @@ export function validateProfileForm(
       latitude,
       longitude,
       isPublic: values.isPublic,
+      phone: phone || undefined,
+      bio: bio || undefined,
+      availabilityStatus: values.availabilityStatus || undefined,
+      availableFrom,
+      radiusKm,
+      minRetrocession,
+      clinicalActs,
+      software: software.tools,
+      imagingEquipment: imagingEquipment.tools,
     },
   };
 }

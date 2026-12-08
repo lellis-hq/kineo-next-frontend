@@ -6,25 +6,20 @@
 export { type ActiveFilter, activeFilters } from "./active-filters";
 export type {
   FacetsRail,
-  ListingDetailRail,
   ListingStatusRow,
   MyListingsRailData,
   SpecialtyRailRow,
 } from "./adapters";
 export {
   adaptFacetsRail,
-  adaptListingDetailRail,
   adaptMyListingsRail,
   countForFilter,
-  countForReceivedFilter,
   countRecruitingListings,
-  formatActiveApplications,
   formatCapacity,
   formatListingAge,
   listingFilterBuckets,
   listingStatusRows,
   RECEIVED_DECISION_LABELS,
-  RECEIVED_STATUS_LABELS,
   receivedDecisionLabel,
   recruitingCount,
   SPECIALTY_RAIL_ROWS,
@@ -35,6 +30,13 @@ export {
   applicationDecisionErrorMessage,
 } from "./application-decision-errors";
 export { DEFAULT_BROWSE_LIMIT } from "./browse-contracts";
+export type { CandidateFilter } from "./candidate-filters";
+export {
+  CANDIDATE_FILTERS,
+  candidateFilterCounts,
+  filterCandidates,
+  isNewCandidate,
+} from "./candidate-filters";
 export type {
   ApplicationApplicant,
   ListingApplicationsData,
@@ -46,34 +48,45 @@ export type {
   MyListing,
   ReceivedApplication,
   ReceivedApplicationCounts,
-  ReceivedApplicationsFilter,
-  ReceivedApplicationsFilterOption,
 } from "./contracts";
 export {
   LISTING_FILTERS,
   LISTING_STATUS_META,
   LISTING_STATUS_ORDER,
-  RECEIVED_FILTERS,
   RECRUITING_STATUSES,
 } from "./contracts";
 export {
   ACTION_SUCCESS,
   LISTING_TRANSITION_CODES,
   listingActionErrorMessage,
-  listingReadErrorMessage,
 } from "./listing-errors";
-export type { ListingActionKind, MyListingsData } from "./service";
+export type { PilotageSortKey } from "./pilotage";
+export {
+  PILOTAGE_SORT_OPTIONS,
+  searchListings,
+  sortPilotageListings,
+} from "./pilotage";
+export type {
+  CreateListingValues,
+  ListingActionKind,
+  MyListingsData,
+  UpdateListingValues,
+} from "./service";
 export {
   acceptReceivedApplication,
   cancelListing,
   closeListing,
+  createListing,
+  deleteListing,
   fetchListingApplications,
   fetchMyListing,
   fetchMyListings,
   LISTING_APPLICATIONS_PAGE_SIZE,
   markApplicationViewed,
+  publishListing,
   rejectReceivedApplication,
   shortlistReceivedApplication,
+  updateListing,
 } from "./service";
 
 /* Browse feed — the replacement doctor's side (`/listings`). */

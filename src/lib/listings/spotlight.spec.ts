@@ -9,12 +9,9 @@ describe("spotlightClass", () => {
     expect(spotlightClass(null, "l1")).toBeUndefined();
   });
 
-  it("alternates the sheen keyframe on each pick", () => {
+  it("marks the picked row", () => {
     expect(spotlightClass({ id: "l1", nonce: 1, fromPage: 1 }, "l1")).toBe(
-      "row-spotlight row-spotlight-b",
-    );
-    expect(spotlightClass({ id: "l1", nonce: 2, fromPage: 1 }, "l1")).toBe(
-      "row-spotlight row-spotlight-a",
+      "row-spotlight",
     );
   });
 });

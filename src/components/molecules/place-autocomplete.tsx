@@ -64,7 +64,7 @@ export function PlaceAutocomplete({
         <MapPinIcon
           className={cn(
             "pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted",
-            overlay && "xl:text-black/45",
+            overlay && "xl:text-map-faint",
           )}
         />
         <input
@@ -88,7 +88,7 @@ export function PlaceAutocomplete({
           className={cn(
             "field-input rounded-full py-1.5 pl-9 pr-9",
             overlay && MAP_PILL,
-            overlay && "xl:placeholder:text-black/45",
+            overlay && "xl:placeholder:text-map-faint",
           )}
         />
         {text.length > 0 && (

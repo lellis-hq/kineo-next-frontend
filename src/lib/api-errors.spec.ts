@@ -1,6 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { ApiError } from "./api-client";
-import { classifyError, errorMessage, neverReached } from "./api-errors";
+import {
+  classifyError,
+  errorDetails,
+  errorMessage,
+  neverReached,
+} from "./api-errors";
 
 describe("classifyError", () => {
   test("reads a 401 as an expired session", () => {
@@ -61,6 +66,46 @@ describe("errorMessage", () => {
 
   test("falls back to the default copy for the kind", () => {
     expect(errorMessage(new ApiError(401, "/x"))).toContain("session");
+  });
+});
+
+describe("errorDetails", () => {
+  test("reads a client-side ApiError's own fields", () => {
+    const error = new ApiError(
+      409,
+      "/applications",
+      "refusé",
+      undefined,
+      "QUOTA",
+    );
+    expect(errorDetails(error)).toEqual({ status: 409, code: "QUOTA" });
+    expect(errorDetails(new ApiError(401, "/x"))).toEqual({
+      status: 401,
+      code: null,
+    });
+  });
+
+  test("recovers the detail from a stripped server error's message", () => {
+    const error = new Error("API 429: /api/auth/get-session");
+    expect(errorDetails(error)).toEqual({ status: 429, code: null });
+  });
+
+  test("recovers the detail from the digest when the message is gone", () => {
+    const error = new Error(
+      "An error occurred in the Server Components render.",
+    ) as Error & { digest?: string };
+    error.digest = "api-409-APPLICATION_EXISTS";
+    expect(errorDetails(error)).toEqual({
+      status: 409,
+      code: "APPLICATION_EXISTS",
+    });
+  });
+
+  test("reads nothing from an error without any channel", () => {
+    const error = new Error("Something broke") as Error & { digest?: string };
+    error.digest = "1912322898";
+    expect(errorDetails(error)).toEqual({ status: null, code: null });
+    expect(errorDetails("nope")).toEqual({ status: null, code: null });
   });
 });
 

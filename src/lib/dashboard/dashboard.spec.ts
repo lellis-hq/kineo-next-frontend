@@ -19,6 +19,7 @@ const entry = (id: string, over: Partial<ApplicationEntry> = {}) =>
     status: "PENDING",
     decisionSource: null,
     createdAt: "2026-10-01T08:00:00.000Z",
+    updatedAt: "2026-10-01T08:00:00.000Z",
     submittedLabel: "Postulé hier",
     viewed: true,
     rejectionBucket: null,
@@ -38,7 +39,7 @@ describe("adaptNextReplacement", () => {
     });
 
     expect(next.title).toBe("Annonce soon");
-    expect(next.href).toBe("/listings/mine/soon");
+    expect(next.href).toBe("/listings/mine");
     expect(next.period).not.toBeNull();
   });
 

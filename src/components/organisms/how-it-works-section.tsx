@@ -89,9 +89,7 @@ export function HowItWorksSection() {
                       <p className="text-xs text-muted tabular-nums">
                         #{String(index + 1).padStart(2, "0")}
                       </p>
-                      <h3 className="mt-0.5 text-base font-medium sm:text-lg">
-                        {step.title}
-                      </h3>
+                      <h3 className="mt-0.5 text-title-lg">{step.title}</h3>
                       <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted">
                         {step.description}
                       </p>

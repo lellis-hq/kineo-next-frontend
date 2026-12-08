@@ -1,0 +1,64 @@
+import { describe, expect, it } from "bun:test";
+import {
+  candidateFilterCounts,
+  filterCandidates,
+  isNewCandidate,
+} from "./candidate-filters";
+import type { ReceivedApplication } from "./contracts";
+
+const candidate = (
+  overrides: Partial<ReceivedApplication>,
+): ReceivedApplication => ({
+  id: "c1",
+  status: "PENDING",
+  decisionSource: null,
+  submittedLabel: "hier",
+  viewed: false,
+  applicant: {
+    displayName: "Dr Martin",
+    specialty: "GENERALIST",
+    profileType: "REPLACEMENT",
+    verified: false,
+    anonymized: false,
+  },
+  raw: {} as ReceivedApplication["raw"],
+  ...overrides,
+});
+
+const rows = [
+  candidate({ id: "new1" }),
+  candidate({ id: "seen", viewed: true }),
+  candidate({ id: "short", status: "SHORTLISTED" }),
+  candidate({ id: "accepted", status: "ACCEPTED" }),
+];
+
+describe("isNewCandidate", () => {
+  it("flags only the pending unseen rows", () => {
+    expect(isNewCandidate(candidate({}))).toBe(true);
+    expect(isNewCandidate(candidate({ viewed: true }))).toBe(false);
+    expect(isNewCandidate(candidate({ status: "SHORTLISTED" }))).toBe(false);
+  });
+});
+
+describe("candidateFilterCounts", () => {
+  it("counts each pill", () => {
+    expect(candidateFilterCounts(rows)).toEqual({
+      all: 4,
+      new: 1,
+      shortlisted: 1,
+    });
+  });
+});
+
+describe("filterCandidates", () => {
+  it("keeps everything on the default filter", () => {
+    expect(filterCandidates(rows, "all")).toEqual(rows);
+  });
+
+  it("narrows to the new and shortlisted rows", () => {
+    expect(filterCandidates(rows, "new").map((c) => c.id)).toEqual(["new1"]);
+    expect(filterCandidates(rows, "shortlisted").map((c) => c.id)).toEqual([
+      "short",
+    ]);
+  });
+});

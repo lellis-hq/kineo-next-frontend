@@ -165,6 +165,7 @@ export function MyListingsContainer({
           setView({ ...view, pageSize: next, page: 1 });
         }}
         loading={loading}
+        onRefresh={reload}
       />
     </>
   );

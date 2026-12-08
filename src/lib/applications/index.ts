@@ -52,3 +52,14 @@ export {
   updateApplicationMessage,
   withdrawApplication,
 } from "./service";
+export type { Section } from "./view-model";
+export {
+  APPLICATIONS_SORT_OPTIONS,
+  type ApplicationsSortKey,
+  hasSituation,
+  matchRows,
+  POSITIVE_PREVIEW_COUNT,
+  SECTION_OF,
+  sortRows,
+  summarySentence,
+} from "./view-model";

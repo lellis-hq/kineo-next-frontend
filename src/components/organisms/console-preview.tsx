@@ -43,7 +43,7 @@ export function ConsolePreview() {
     <div
       aria-hidden="true"
       inert
-      className="rounded-[1.6rem] border border-border-strong bg-background/80 p-2 shadow-[var(--shadow-pop)] sm:p-2.5"
+      className="rounded-xl border border-border-strong bg-background/80 p-2 shadow-[var(--shadow-pop)] sm:p-2.5"
     >
       <div className="flex items-center justify-between px-3 pt-1.5 pb-3">
         <span className="flex items-center gap-1.5">
@@ -54,7 +54,7 @@ export function ConsolePreview() {
         <span className="rounded-full bg-surface px-3 py-1 text-2xs text-muted">
           {preview.caption}
         </span>
-        <span className="grid size-5 place-items-center rounded-[0.35rem] border-[1.5px] border-primary text-[0.625rem] font-bold text-primary">
+        <span className="grid size-5 place-items-center rounded-sm border-[1.5px] border-primary text-[0.625rem] font-bold text-primary">
           K
         </span>
       </div>

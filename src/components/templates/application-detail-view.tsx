@@ -1,34 +1,63 @@
 import { Badge } from "@/components/atoms/badge";
-import { Card } from "@/components/atoms/card";
-import {
-  CalendarIcon,
-  LayersIcon,
-  MapPinIcon,
-  PercentIcon,
-} from "@/components/atoms/icons";
+import { Button } from "@/components/atoms/button";
+import { ApplicationJourney } from "@/components/molecules/application-journey";
 import { ApplicationMessage } from "@/components/molecules/application-message";
 import { ApplicationStatusBanner } from "@/components/molecules/application-status-banner";
 import { ApplicationWithdraw } from "@/components/molecules/application-withdraw";
 import { BackLink } from "@/components/molecules/back-link";
-import { FactRow } from "@/components/molecules/fact-row";
-import { Panel } from "@/components/molecules/panel";
-import { ProgressTrack } from "@/components/molecules/progress-track";
-import { SpecialtyIcon } from "@/components/molecules/specialty-icon";
 import {
   type ApplicationEntry,
   applicationProgress,
   applicationStatus,
-  practiceLabel,
   WITHDRAWABLE_STATUSES,
 } from "@/lib/applications";
-import { formatDayMonth, formatDurationDays } from "@/lib/format";
-import { BOARD_SHELL } from "@/lib/layout";
+import { formatDateTime, formatDurationDays } from "@/lib/format";
 import { specialtyLabel } from "@/lib/listings";
 
+/** One unboxed fact of the two-column band: an uppercase label, the value. */
+function Fact({
+  label,
+  value,
+  hint,
+}: {
+  label: string;
+  value: string;
+  hint?: string;
+}) {
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      <span className="text-xs uppercase tracking-wider text-muted">
+        {label}
+      </span>
+      <p className="text-headline-md text-foreground tabular-nums">{value}</p>
+      {hint && <p className="text-xs text-muted">{hint}</p>}
+    </div>
+  );
+}
+
+/** One row of the traceability list: a muted label, the value on the right. */
+function TraceRow({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-4 py-3.5">
+      <dt className="text-xs text-muted">{label}</dt>
+      <dd className="min-w-0 text-right text-sm text-foreground tabular-nums">
+        {children}
+      </dd>
+    </div>
+  );
+}
+
 /**
- * One application, on the console board: its journey on top — the track the
- * list draws, here with its labels and dates — the posting down the rail,
- * the message and the withdrawal beside it.
+ * One application as its sender follows it, in the editorial cut: only the
+ * tracking panel and the posting's recall stay boxed — the facts, the message,
+ * the traceability and the withdrawal sit unboxed on the page, separated by
+ * hairlines.
  */
 export function ApplicationDetailView({
   application,
@@ -41,95 +70,154 @@ export function ApplicationDetailView({
 }) {
   const { listing } = application;
   const status = applicationStatus(application);
-  const practice = practiceLabel(listing);
   const canWithdraw = WITHDRAWABLE_STATUSES.has(application.status);
+  const steps = applicationProgress(application);
+  const doneCount = steps.filter((step) => step.state === "done").length;
+  const stepLabel = `Étape ${Math.min(Math.max(doneCount, 1), steps.length)} sur ${steps.length}`;
 
   return (
-    <div className={BOARD_SHELL}>
-      <header className="flex flex-col gap-3 pt-2">
-        <BackLink href="/applications">Mes candidatures</BackLink>
+    <div className="mx-auto w-full max-w-[88rem] px-4 py-6 sm:px-6 sm:py-10">
+      <BackLink href="/applications">Mes candidatures</BackLink>
+
+      <header className="mt-5 border-b border-border pb-6 sm:mt-6">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <h1 className="min-w-0 text-2xl leading-tight font-medium tracking-tight break-words sm:text-3xl">
-            {listing.title}
-          </h1>
           <Badge tone={status.tone} size="md">
             {status.label}
           </Badge>
+          <p className="text-sm text-muted tabular-nums">
+            {[
+              listing.practiceName,
+              listing.practiceCity,
+              application.submittedLabel,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
         </div>
-        {practice && <p className="text-sm text-muted">{practice}</p>}
+
+        <h1 className="mt-3 max-w-3xl text-headline sm:text-display">
+          {listing.title}
+        </h1>
       </header>
 
-      <Panel title="Suivi">
-        <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-10">
-          <ProgressTrack steps={applicationProgress(application)} />
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-12">
+        <section
+          aria-label="Suivi de la candidature"
+          className="flex flex-col gap-6 rounded-xl border border-border bg-surface p-5 sm:p-7 lg:col-span-12"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-title-lg">Suivi de votre candidature</h2>
+            <span className="font-mono text-xs text-muted tabular-nums">
+              {stepLabel}
+            </span>
+          </div>
+          <ApplicationJourney steps={steps} />
           <ApplicationStatusBanner application={application} />
-        </div>
-      </Panel>
+        </section>
 
-      <div className="grid items-start gap-3 lg:grid-cols-[22.5rem_minmax(0,1fr)]">
-        <Panel title="Annonce" className="order-2 lg:order-1">
-          <dl className="divide-y divide-border">
-            {listing.practiceName && (
-              <FactRow mark={<LayersIcon />} label="Cabinet">
-                {listing.practiceName}
-              </FactRow>
-            )}
-            {listing.practiceCity && (
-              <FactRow mark={<MapPinIcon />} label="Lieu">
-                {listing.practiceCity}
-              </FactRow>
-            )}
-            {listing.specialty && (
-              <FactRow
-                mark={<SpecialtyIcon specialty={listing.specialty} />}
-                label="Spécialité"
-              >
-                {specialtyLabel(listing.specialty)}
-              </FactRow>
-            )}
-            <FactRow mark={<CalendarIcon />} label="Période">
-              {listing.startDate && listing.endDate ? (
-                <>
-                  <span className="block whitespace-nowrap">
-                    {formatDayMonth(listing.startDate)} →{" "}
-                    {formatDayMonth(listing.endDate)}
-                  </span>
-                  <span className="block text-xs font-normal text-muted">
-                    {formatDurationDays(listing.startDate, listing.endDate)}
-                  </span>
-                </>
-              ) : (
-                <span className="font-normal text-muted">Non communiquée</span>
-              )}
-            </FactRow>
-            <FactRow mark={<PercentIcon />} label="Rémunération">
-              {listing.remuneration ?? (
-                <span className="font-normal text-muted">Non précisée</span>
-              )}
-            </FactRow>
-          </dl>
-
-          {listing.description && (
-            <div className="mt-4 rounded-control bg-tint px-4 py-3">
-              <p className="text-2xs text-muted">Description</p>
-              <p className="mt-1 text-sm leading-relaxed whitespace-pre-line text-foreground/85">
-                {listing.description}
-              </p>
-            </div>
-          )}
-        </Panel>
-
-        <div className="order-1 flex min-w-0 flex-col gap-3 lg:order-2">
-          <Card className="px-5 py-5 shadow-[var(--shadow-card)] sm:px-6">
-            <ApplicationMessage
-              message={application.message}
-              canEdit={application.status === "PENDING"}
-              onSaveMessage={onSaveMessage}
+        <div className="flex min-w-0 flex-col gap-8 lg:col-span-8">
+          <section
+            aria-label="Les faits à retenir"
+            className="grid gap-6 border-y border-border py-6 sm:grid-cols-2 sm:gap-8"
+          >
+            <Fact
+              label="Période du remplacement"
+              value={listing.dateRange ?? "Non communiquée"}
+              hint={
+                listing.startDate && listing.endDate
+                  ? formatDurationDays(listing.startDate, listing.endDate)
+                  : undefined
+              }
             />
-          </Card>
+            <Fact
+              label="Rémunération annoncée"
+              value={listing.remuneration ?? "Non précisée"}
+            />
+          </section>
+
+          <ApplicationMessage
+            message={application.message}
+            canEdit={application.status === "PENDING"}
+            onSaveMessage={onSaveMessage}
+          />
+
+          <section
+            aria-labelledby="dossier-heading"
+            className="flex flex-col gap-4"
+          >
+            <header className="flex items-baseline justify-between gap-3">
+              <h2 id="dossier-heading" className="text-headline-md">
+                Traçabilité du dossier
+              </h2>
+              <span className="font-mono text-xs text-primary break-all">
+                {application.id}
+              </span>
+            </header>
+
+            <dl className="divide-y divide-border border-y border-border">
+              <TraceRow label="Envoyée le">
+                {formatDateTime(application.createdAt)}
+              </TraceRow>
+              <TraceRow label="Consultée par le cabinet">
+                {application.viewedAt ? (
+                  formatDateTime(application.viewedAt)
+                ) : (
+                  <span className="font-normal text-muted">Pas encore</span>
+                )}
+              </TraceRow>
+              <TraceRow label="Réponse du cabinet">
+                {application.respondedAt ? (
+                  formatDateTime(application.respondedAt)
+                ) : (
+                  <span className="font-normal text-muted">En attente</span>
+                )}
+              </TraceRow>
+              <TraceRow label="Dernière mise à jour">
+                {formatDateTime(application.updatedAt)}
+              </TraceRow>
+            </dl>
+          </section>
 
           {canWithdraw && <ApplicationWithdraw onWithdraw={onWithdraw} />}
         </div>
+
+        <aside className="lg:col-span-4">
+          <section className="flex h-full flex-col gap-6 rounded-xl border border-border bg-surface p-5 sm:p-7">
+            <div className="flex flex-col gap-5">
+              <header className="flex flex-col gap-1 border-b border-border pb-4">
+                <p className="text-xs text-primary">L'annonce en rappel</p>
+                <h2 className="text-title-lg text-balance">
+                  {listing.practiceName ?? listing.title}
+                </h2>
+                <p className="text-xs text-muted">
+                  {[
+                    listing.practiceCity,
+                    listing.specialty
+                      ? specialtyLabel(listing.specialty)
+                      : undefined,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ") || "Détails sur la fiche complète"}
+                </p>
+              </header>
+
+              <p className="text-sm leading-relaxed text-muted line-clamp-6">
+                {listing.description ??
+                  "Le cabinet n'a pas fourni de description pour cette annonce."}
+              </p>
+            </div>
+
+            <footer className="border-t border-border pt-4">
+              <Button
+                href={`/listings/${listing.id}`}
+                variant="primary"
+                className="w-full"
+              >
+                Revoir l'annonce
+              </Button>
+            </footer>
+          </section>
+        </aside>
       </div>
     </div>
   );

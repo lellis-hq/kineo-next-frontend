@@ -283,3 +283,75 @@ async function mutateListing(
     transport,
   );
 }
+
+/** The fields a create form collects; `practiceId` exists on create only. */
+export interface CreateListingValues {
+  practiceId: string;
+  title: string;
+  startDate: string;
+  endDate: string;
+  specialty: MyListing["specialty"];
+  urgent: boolean;
+  description?: string;
+  maxApplications?: number;
+}
+
+/** The editable fields of an existing listing — never its practice. */
+export type UpdateListingValues = Omit<CreateListingValues, "practiceId">;
+
+/** POST /replacement-listings — creates a draft for a practice the user owns. */
+export async function createListing(
+  values: CreateListingValues,
+  transport?: ApiTransport,
+): Promise<MyListing> {
+  const raw = await apiFetch<ApiReplacementListing>(
+    "/replacement-listings",
+    {
+      method: "POST",
+      body: JSON.stringify(values),
+    },
+    transport,
+  );
+  return adaptMyListing(raw);
+}
+
+/** PATCH /replacement-listings/:id — edits the posting's own fields. */
+export async function updateListing(
+  id: string,
+  values: UpdateListingValues,
+  transport?: ApiTransport,
+): Promise<MyListing> {
+  const raw = await apiFetch<ApiReplacementListing>(
+    `/replacement-listings/${encodeURIComponent(id)}`,
+    { method: "PATCH", body: JSON.stringify(values) },
+    transport,
+  );
+  return adaptMyListing(raw);
+}
+
+/** PATCH /replacement-listings/:id/publish — makes a draft publicly visible. */
+export async function publishListing(
+  id: string,
+  transport?: ApiTransport,
+): Promise<MyListing> {
+  const raw = await apiFetch<ApiReplacementListing>(
+    `/replacement-listings/${encodeURIComponent(id)}/publish`,
+    { method: "PATCH" },
+    transport,
+  );
+  return adaptMyListing(raw);
+}
+
+/** DELETE /replacement-listings/:id — removes a draft for good. */
+export async function deleteListing(
+  id: string,
+  transport?: ApiTransport,
+): Promise<void> {
+  await apiFetch(
+    `/replacement-listings/${encodeURIComponent(id)}`,
+    {
+      method: "DELETE",
+    },
+    transport,
+  );
+}

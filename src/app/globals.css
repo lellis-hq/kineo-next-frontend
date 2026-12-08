@@ -15,58 +15,99 @@
    */
   --background: #11100f;
   --surface: #201f1e;
-  --surface-2: #282624;
-  --surface-3: #312f2c;
-  --surface-hover: #292725;
-  /* The shared translucent fill for small overlays and tags. */
+  --surface-2: #2b2a28;
+  --surface-3: #363432;
+  --surface-hover: #2b2a28;
+  /* The shared translucent fills for small overlays, tags and their hover. */
   --tint: rgb(255 255 255 / 4%);
+  --tint-strong: rgb(255 255 255 / 8%);
 
   --foreground: #ffffff;
-  --muted: #a6a29a;
+  --muted: #aeaaa8;
   --faint: rgb(255 255 255 / 38%);
 
   --primary: #d7d1b0;
   --primary-hover: #e3ddc4;
-  --primary-foreground: #11100f;
+  --primary-foreground: #1e1c07;
 
-  --border: rgb(255 255 255 / 5%);
-  --border-strong: rgb(255 255 255 / 11%);
+  --secondary: #cbc6b7;
+  --on-secondary: #1d1c12;
+  --primary-container: #34311a;
+  --on-primary-container: #eae3c1;
+
+  --border: #32302f;
+  --border-strong: #61605e;
   --ring: rgb(215 209 176 / 35%);
 
   /*
    * The map's light paper, behind the tiles and the loading/failure states, so
    * it never flashes a dark rectangle.
    */
-  --map-base: #f3f0e8;
-  --map-ink: #16150f;
+  --map-base: #f5f0ed;
+  --map-ink: #11100f;
 
   /*
    * On the map: the popup card and the white controls. `--map-muted` holds
    * 5.7:1 on white.
    */
   --map-card: #ffffff;
-  --map-muted: rgb(22 21 15 / 64%);
-  --map-faint: rgb(22 21 15 / 48%);
-  --map-line: rgb(22 21 15 / 10%);
-  --map-wash: rgb(22 21 15 / 5%);
+  --map-muted: rgb(17 16 15 / 64%);
+  --map-faint: rgb(17 16 15 / 48%);
+  --map-line: rgb(17 16 15 / 10%);
+  --map-wash: rgb(17 16 15 / 5%);
   /* The marketing stills of the map (`MapPaper`): parks and water. */
-  --map-park: #cfe0c3;
-  --map-water: #b9d3df;
+  --map-park: #dce6d5;
+  --map-water: #cbe0f0;
 
-  /* The status tones, muted to sit in the cream-and-charcoal palette. */
-  --danger: #e48a7c;
-  --danger-hover: #ec9d90;
-  --danger-foreground: #11100f;
-  --warning: #dcbc72;
-  --success: #a3c49a;
+  /* The status tones, from the design system's telemetry palette. */
+  --danger: #ffb4ab;
+  --danger-hover: #ffc9c2;
+  --danger-foreground: #690005;
+  --warning: #fde047;
+  --warning-foreground: #422006;
+  --success: #86efac;
+  --success-foreground: #052e16;
   --info: #a9bccb;
+
+  /* The warm end of the daily-progress gauge's gradient. */
+  --gauge-warm: #d97b6c;
 
   --shadow-card: inset 0 1px 0 rgb(255 255 255 / 3%);
   --shadow-pop: 0 16px 40px rgb(0 0 0 / 45%);
 
+  /* The design system's radius scale, plus the two names the app uses. */
+  --radius-sm: 0.375rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.5rem;
+  --radius: 0.75rem;
   --radius-control: 0.75rem;
 
   --radius-card: 1.25rem;
+
+  /*
+   * The type pairing of the design system: Geist carries the interface, Space
+   * Grotesk the brand and display sizes, Geist Mono the identifiers and the
+   * tabular data.
+   */
+  --font-body: var(--font-geist), "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-brand:
+    var(--font-space-grotesk), "Space Grotesk", ui-sans-serif, system-ui,
+    sans-serif;
+  --font-data:
+    var(--font-geist-mono), "Geist Mono", ui-monospace, "SFMono-Regular", Menlo,
+    monospace;
+
+  /*
+   * Motion: state feedback is immediate (`120ms`), surfaces enter with a firm
+   * deceleration and exit faster, per the design system.
+   */
+  --duration-state: 120ms;
+  --duration-enter: 220ms;
+  --duration-exit: 150ms;
+  --ease-state: ease-out;
+  --ease-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
 }
 
 @theme inline {
@@ -77,6 +118,7 @@
   --color-surface-3: var(--surface-3);
   --color-surface-hover: var(--surface-hover);
   --color-tint: var(--tint);
+  --color-tint-strong: var(--tint-strong);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
@@ -98,31 +140,82 @@
   --color-danger-hover: var(--danger-hover);
   --color-danger-foreground: var(--danger-foreground);
   --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
   --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-secondary: var(--secondary);
+  --color-on-secondary: var(--on-secondary);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary-container: var(--on-primary-container);
+  --color-gauge-warm: var(--gauge-warm);
   --color-info: var(--info);
 
   /*
    * Three radii: `rounded-full` for pills, `rounded-control` for controls and
-   * insets, `rounded-card` for cards and popovers. Tailwind's own `rounded-lg`
-   * etc. are not used.
+   * insets, `rounded-card` for cards and popovers. The design system's four
+   * steps sit alongside (`rounded-sm` 6px, `rounded-md` 16px, `rounded-xl`
+   * 24px, bare `rounded` 12px).
    */
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius: var(--radius);
   --radius-control: var(--radius-control);
   --radius-card: var(--radius-card);
 
-  /* 11px for secondary lines under a value, 13px for controls. */
-  --text-2xs: 0.6875rem;
-  --text-control: 0.8125rem;
-
   /*
-   * The base spacing unit, raised from Tailwind's 0.25rem: every spacing
-   * utility scales by 1.2 (`gap-3` is 14.4px). Hand-written `rem` values in
-   * `@layer components` don't follow it and are adjusted there.
+   * The two app-specific levels, aligned on the design system's table:
+   * 12px/16px (`body-sm`) for secondary lines under a value, 13px/18px
+   * (`label-lg`) for controls.
    */
-  --spacing: 0.3rem;
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1rem;
+  --text-control: 0.8125rem;
+  --text-control--line-height: 1.125rem;
+  --text-control--letter-spacing: 0.0063rem;
 
-  --font-sans:
-    var(--font-space-grotesk), "Space Grotesk", ui-sans-serif, system-ui,
-    sans-serif;
+  /* The design system's 4px base: every spacing utility steps by 4px. */
+  --spacing: 0.25rem;
+
+  /* The text scale, from the design system's typography table. */
+  --text-display: 2.5rem;
+  --text-display--line-height: 2.75rem;
+  --text-display--letter-spacing: -0.0313rem;
+  --text-display--font-weight: 600;
+  --text-display-sm: 1.875rem;
+  --text-display-sm--line-height: 2.25rem;
+  --text-display-sm--letter-spacing: -0.0156rem;
+  --text-display-sm--font-weight: 600;
+  --text-headline: 2rem;
+  --text-headline--line-height: 2.375rem;
+  --text-headline--letter-spacing: -0.0156rem;
+  --text-headline--font-weight: 600;
+  --text-headline-md: 1.375rem;
+  --text-headline-md--line-height: 1.75rem;
+  --text-headline-md--letter-spacing: -0.0094rem;
+  --text-headline-md--font-weight: 500;
+  --text-title-lg: 1.125rem;
+  --text-title-lg--line-height: 1.5rem;
+  --text-title-lg--font-weight: 500;
+  --text-title-md: 0.9375rem;
+  --text-title-md--line-height: 1.25rem;
+  --text-title-md--font-weight: 500;
+  --text-label-lg: 0.8125rem;
+  --text-label-lg--line-height: 1.125rem;
+  --text-label-lg--letter-spacing: 0.0063rem;
+  --text-label-lg--font-weight: 500;
+  --text-label-sm: 0.75rem;
+  --text-label-sm--line-height: 1rem;
+  --text-label-sm--letter-spacing: 0.0125rem;
+  --text-label-sm--font-weight: 500;
+  --text-mono-md: 0.8125rem;
+  --text-mono-md--line-height: 1.125rem;
+  --text-mono-md--font-weight: 500;
+
+  --font-sans: var(--font-body);
+  --font-display: var(--font-brand);
+  --font-mono: var(--font-data);
 }
 
 @layer base {
@@ -135,9 +228,7 @@
   body {
     background: var(--background);
     color: var(--foreground);
-    font-family:
-      var(--font-space-grotesk), "Space Grotesk", ui-sans-serif, system-ui,
-      sans-serif;
+    font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     /* Guard rail: no child should create horizontal page scroll.
@@ -149,6 +240,7 @@
   h2,
   h3,
   h4 {
+    font-family: var(--font-brand);
     font-weight: 500;
     letter-spacing: -0.02em;
   }
@@ -191,7 +283,7 @@
   /* A scroller whose thumb shows only on hover or focus (the workspace rails). */
   .scrollbar-quiet {
     scrollbar-color: transparent transparent;
-    transition: scrollbar-color 200ms ease;
+    transition: scrollbar-color var(--duration-state) var(--ease-state);
   }
 
   .scrollbar-quiet:hover,
@@ -220,9 +312,9 @@
     border: 1px solid transparent;
     cursor: pointer;
     transition:
-      background-color 150ms ease,
-      color 150ms ease,
-      transform 120ms ease;
+      background-color var(--duration-state) var(--ease-state),
+      color var(--duration-state) var(--ease-state),
+      transform var(--duration-state) var(--ease-state);
   }
 
   .chip:hover {
@@ -237,26 +329,23 @@
     color: var(--primary-foreground);
   }
 
-  /*
-   * The other sizes a chip is drawn at. Values are the scaled utilities they
-   * replace (`--spacing` is 0.3rem, so `px-3` is 0.9rem, not 0.75rem).
-   */
+  /* The other sizes a chip is drawn at, from the spacing utilities. */
   .chip-sm {
-    /* was: min-h-0 px-3 py-1.5 */
+    /* min-h-0 px-3 py-1.5 */
     min-height: 0;
-    padding: 0.45rem 0.9rem;
+    padding: 0.375rem 0.75rem;
   }
 
   .chip-md {
-    /* was: min-h-[2.375rem] px-3 py-1.5 */
+    /* min-h-[2.375rem] px-3 py-1.5 */
     min-height: 2.375rem;
-    padding: 0.45rem 0.9rem;
+    padding: 0.375rem 0.75rem;
   }
 
   .chip-block {
-    /* was: min-h-0 w-full px-3 py-2 */
+    /* min-h-0 w-full px-3 py-2 */
     min-height: 0;
-    padding: 0.6rem 0.9rem;
+    padding: 0.5rem 0.75rem;
     width: 100%;
   }
 
@@ -356,7 +445,7 @@
   }
 
   .table tbody tr {
-    transition: background-color 150ms ease;
+    transition: background-color var(--duration-state) var(--ease-state);
   }
 
   .table tbody tr:hover {
@@ -383,9 +472,9 @@
     font-size: 1rem;
     color: var(--foreground);
     transition:
-      border-color 150ms ease,
-      box-shadow 150ms ease,
-      background-color 150ms ease;
+      border-color var(--duration-state) var(--ease-state),
+      box-shadow var(--duration-state) var(--ease-state),
+      background-color var(--duration-state) var(--ease-state);
   }
 
   .field-input:hover:not(:disabled):not(:focus) {
@@ -439,7 +528,7 @@
 
   .tick-fill {
     width: var(--fill);
-    transition: width 300ms ease;
+    transition: width var(--duration-enter) var(--ease-enter);
   }
 
   @supports (width: round(down, 50%, 4px)) {
@@ -468,7 +557,7 @@
   }
 
   .hero-enter {
-    animation: kineo-fade-up 560ms cubic-bezier(0.22, 0.68, 0.28, 1) both;
+    animation: kineo-fade-up var(--duration-enter) var(--ease-enter) both;
     animation-delay: var(--hero-delay);
   }
 
@@ -476,18 +565,19 @@
     outline: 2px solid transparent;
     outline-offset: 2px;
     transition:
-      transform 180ms ease,
-      box-shadow 240ms ease,
-      outline-color 400ms ease;
+      background-color var(--duration-state) var(--ease-state),
+      border-color var(--duration-state) var(--ease-state),
+      outline-color var(--duration-state) var(--ease-state);
   }
 
+  /* The sheet's elevation rule: a raised tone and a stronger border, no shadow. */
   .card-lift:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-pop);
+    background-color: var(--surface-2);
+    border-color: var(--border-strong);
   }
 
   .icon-tilt {
-    transition: transform 240ms cubic-bezier(0.22, 0.68, 0.28, 1);
+    transition: transform var(--duration-state) var(--ease-state);
   }
 
   .card-lift:hover .icon-tilt {
@@ -495,80 +585,27 @@
   }
 
   /*
-   * The card's half of the map → list spotlight: a transitioned outline and a
-   * sheen on a pseudo-element, so clearing it can't replay `row-enter`.
+   * The card's half of the map → list spotlight: a primary outline and tint,
+   * transitioned on the card itself so clearing it can't replay `row-enter`.
    */
   .card-lift.row-spotlight {
-    position: relative;
-    overflow: hidden;
     outline-color: var(--primary);
-  }
-
-  .card-lift.row-spotlight::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(
-      100deg,
-      transparent 20%,
-      color-mix(in srgb, var(--primary) 14%, transparent) 50%,
-      transparent 80%
-    );
-    transform: translateX(-120%);
-    animation-duration: 900ms;
-    animation-timing-function: cubic-bezier(0.22, 0.68, 0.28, 1);
-    animation-fill-mode: both;
-  }
-
-  .card-lift.row-spotlight-a::after {
-    animation-name: kineo-spotlight-sheen-a;
-  }
-
-  .card-lift.row-spotlight-b::after {
-    animation-name: kineo-spotlight-sheen-b;
-  }
-
-  /*
-   * Two identical keyframe sets: CSS only restarts an animation when its
-   * `animation-name` changes, so alternating them replays the sweep.
-   */
-  @keyframes kineo-spotlight-sheen-a {
-    from {
-      transform: translateX(-120%);
-    }
-    to {
-      transform: translateX(120%);
-    }
-  }
-
-  @keyframes kineo-spotlight-sheen-b {
-    from {
-      transform: translateX(-120%);
-    }
-    to {
-      transform: translateX(120%);
-    }
+    background-color: color-mix(in srgb, var(--primary) 8%, var(--surface));
   }
 
   /* The pager's page count, when a pick turned the list to another page. */
   @keyframes kineo-pager-spotlight {
-    0% {
+    from {
       color: var(--primary);
-      text-shadow: 0 0 14px color-mix(in srgb, var(--primary) 40%, transparent);
     }
-    55% {
-      color: var(--primary);
-      text-shadow: 0 0 6px color-mix(in srgb, var(--primary) 20%, transparent);
-    }
-    100% {
+    to {
       color: var(--muted);
-      text-shadow: 0 0 0 transparent;
     }
   }
 
   .pager-spotlight {
-    animation: kineo-pager-spotlight 1.8s ease-out both;
+    animation: kineo-pager-spotlight var(--duration-enter) var(--ease-enter)
+      both;
   }
 
   @property --reveal-delay {
@@ -581,8 +618,8 @@
     opacity: 0;
     transform: translateY(16px);
     transition:
-      opacity 480ms cubic-bezier(0.22, 0.68, 0.28, 1),
-      transform 480ms cubic-bezier(0.22, 0.68, 0.28, 1);
+      opacity var(--duration-enter) var(--ease-enter),
+      transform var(--duration-enter) var(--ease-enter);
     transition-delay: var(--reveal-delay);
   }
 
@@ -613,8 +650,94 @@
   }
 
   .row-enter {
-    animation: kineo-row-enter 420ms cubic-bezier(0.22, 0.68, 0.28, 1) both;
+    animation: kineo-row-enter var(--duration-enter) var(--ease-enter) both;
     animation-delay: var(--row-delay);
+  }
+
+  /*
+   * Drawers: the veil fades, the panel slides in from the right and slides
+   * back out before unmounting. Transform and opacity only — the compositor
+   * carries the whole motion; the reduced-motion switch below collapses it.
+   */
+  @keyframes kineo-veil-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes kineo-veil-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes kineo-drawer-in {
+    from {
+      opacity: 0;
+      transform: translateX(32px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes kineo-drawer-out {
+    from {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateX(32px);
+    }
+  }
+
+  .drawer-veil {
+    animation: kineo-veil-in var(--duration-enter) var(--ease-enter) both;
+  }
+
+  .drawer-panel {
+    animation: kineo-drawer-in var(--duration-enter) var(--ease-enter) both;
+  }
+
+  .drawer-veil.drawer-closing {
+    animation: kineo-veil-out var(--duration-state) var(--ease-state) both;
+  }
+
+  .drawer-panel.drawer-closing {
+    animation: kineo-drawer-out var(--duration-state) var(--ease-state) both;
+  }
+
+  /*
+   * Collapsible blocks: one grid row animated between 0fr and 1fr, the body
+   * clipped — a height animation without measuring. Closed, the block also
+   * cancels the parent flex `gap-3`, so no stray air survives under the
+   * toggle. Keep the closed margin in step if the parent's gap changes.
+   */
+  .collapse-grid {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--duration-enter) var(--ease-enter);
+  }
+
+  .collapse-grid.collapse-open {
+    grid-template-rows: 1fr;
+  }
+
+  .collapse-grid:not(.collapse-open) {
+    margin-top: -0.75rem;
+  }
+
+  .collapse-body {
+    overflow: hidden;
+    min-height: 0;
   }
 
   /*
@@ -663,7 +786,7 @@
    */
   .listings-table tbody td:first-child {
     box-shadow: inset 0 0 0 transparent;
-    transition: box-shadow 200ms ease;
+    transition: box-shadow var(--duration-state) var(--ease-state);
   }
 
   .listings-table tbody tr:hover td:first-child {
@@ -687,68 +810,13 @@
     outline: 2px solid transparent;
     outline-offset: -2px;
     transition:
-      background-color 300ms ease,
-      outline-color 400ms ease;
+      background-color var(--duration-enter) var(--ease-enter),
+      outline-color var(--duration-enter) var(--ease-enter);
   }
 
   .listings-table tbody tr.row-spotlight {
     outline-color: var(--primary);
     background-color: color-mix(in srgb, var(--primary) 8%, var(--surface-2));
-  }
-
-  .listings-table tbody tr.row-spotlight td {
-    position: relative;
-    overflow: hidden;
-  }
-
-  .listings-table tbody tr.row-spotlight td::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(
-      100deg,
-      transparent 20%,
-      color-mix(in srgb, var(--primary) 14%, transparent) 50%,
-      transparent 80%
-    );
-    transform: translateX(-120%);
-    animation-duration: 900ms;
-    animation-timing-function: cubic-bezier(0.22, 0.68, 0.28, 1);
-    animation-fill-mode: both;
-  }
-
-  /* Staggered across columns so the sheen reads as one sweep. */
-  .listings-table tbody tr.row-spotlight td:nth-child(2)::after {
-    animation-delay: 35ms;
-  }
-
-  .listings-table tbody tr.row-spotlight td:nth-child(3)::after {
-    animation-delay: 70ms;
-  }
-
-  .listings-table tbody tr.row-spotlight td:nth-child(4)::after {
-    animation-delay: 105ms;
-  }
-
-  .listings-table tbody tr.row-spotlight td:nth-child(5)::after {
-    animation-delay: 140ms;
-  }
-
-  .listings-table tbody tr.row-spotlight td:nth-child(6)::after {
-    animation-delay: 175ms;
-  }
-
-  .listings-table tbody tr.row-spotlight td:nth-child(7)::after {
-    animation-delay: 210ms;
-  }
-
-  .listings-table tbody tr.row-spotlight-a td::after {
-    animation-name: kineo-spotlight-sheen-a;
-  }
-
-  .listings-table tbody tr.row-spotlight-b td::after {
-    animation-name: kineo-spotlight-sheen-b;
   }
 
   /* MapLibre's own chrome, matched to the light map rather than the page. */
@@ -818,11 +886,11 @@
   }
 
   .maplibregl-marker.is-entering .marker-dot {
-    animation: kineo-marker-enter 240ms cubic-bezier(0.22, 0.68, 0.28, 1) both;
+    animation: kineo-marker-enter var(--duration-enter) var(--ease-enter) both;
   }
 
   .maplibregl-marker.is-leaving .marker-dot {
-    animation: kineo-marker-exit 180ms ease-in both;
+    animation: kineo-marker-exit var(--duration-exit) var(--ease-exit) both;
   }
 
   /*
@@ -1005,6 +1073,27 @@
   }
 
   /*
+   * Menus and popovers popping over the page: a fade with a two-pixel drop
+   * and a 2% scale, anchored at their trigger's corner. Mount-time only —
+   * they close by unmounting, so no exit keyframes.
+   */
+  @keyframes kineo-menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-2px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .menu-pop {
+    animation: kineo-menu-in var(--duration-enter) var(--ease-enter) both;
+    transform-origin: top right;
+  }
+
+  /*
    * A 2px activity line at the top of the results panel. It never reserves
    * room, so a refresh cannot shift the table under the reader's pointer.
    */
@@ -1056,6 +1145,11 @@
   .pager-spotlight {
     animation: none;
     color: var(--primary);
+  }
+
+  .drawer-veil,
+  .drawer-panel {
+    animation: none;
   }
 
   /* Static signals for the two effects whose keyframes carry the meaning. */

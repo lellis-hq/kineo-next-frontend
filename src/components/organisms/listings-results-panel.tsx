@@ -39,7 +39,7 @@ const RESULTS_BOX = "lg:min-h-0 lg:flex-1";
  * Declared on both states: a transition class added together with the opacity
  * it animates has nothing to transition from.
  */
-const REFRESHING = "transition-opacity duration-200 ease-out";
+const REFRESHING = "transition-opacity duration-(--duration-state) ease-out";
 
 /** Turning the collection: which page, how big, what the pager announces. */
 interface ListingsPaging {

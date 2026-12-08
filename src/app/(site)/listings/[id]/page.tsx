@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
+import { type ReactNode, Suspense } from "react";
 import { LoadingState } from "@/components/molecules/loading-state";
-import { Panel } from "@/components/molecules/panel";
 import { ApplyToListing } from "@/components/organisms/apply-to-listing";
 import { BrowseListingDetailView } from "@/components/templates/browse-listing-detail-view";
 import { serverTransport } from "@/lib/api-transport.server";
-import { fetchListingImages } from "@/lib/files";
+import { fetchListingImages, fetchMyFiles } from "@/lib/files";
 import { fetchBrowseListing } from "@/lib/listings";
 import { requireExisting } from "@/lib/require-member";
 import { fetchServerAuth } from "@/lib/server-auth";
+import type { ApiStoredFile } from "@/lib/types/api";
 
 export const metadata: Metadata = {
   title: "Annonce — Kineo",
@@ -17,53 +17,116 @@ export const metadata: Metadata = {
     "Détail d'une annonce de remplacement : cabinet, lieu, période, spécialité et description.",
 };
 
+/** « 2 places restantes sur 5 », or the uncapped equivalent. */
+function capacityLabel(count: number, max?: number) {
+  if (!max) {
+    return "Candidatures ouvertes";
+  }
+  const remaining = max - count;
+  if (remaining <= 0) {
+    return "Toutes les places sont pourvues";
+  }
+  return `${remaining} place${remaining > 1 ? "s" : ""} restante${remaining > 1 ? "s" : ""} sur ${max}`;
+}
+
 /**
- * The apply entry, matched to who is reading: no profile gets a link to create
- * one, an installed-practice profile (which the backend refuses) gets nothing.
- * The listing is members-only, so `anonymous` means the session read failed on
- * its own. Everything else (own listing, quotas…) is refused by the backend.
+ * The band a refused reader lands in, matched to who is reading: no profile
+ * gets a link to create one, an installed-practice profile (which the backend
+ * refuses) learns why, a failed session read is told to retry. Everything
+ * else (own listing, quotas…) is refused by the backend. The eligible reader
+ * gets the full band from `ApplyToListing` instead.
  */
-function ApplyEntry({ listingId }: { listingId: string }) {
+function ApplyBand({
+  capacity,
+  children,
+}: {
+  capacity: string;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      aria-label="Candidature"
+      className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-6"
+    >
+      <span className="text-title-lg">{capacity}</span>
+      {children}
+    </section>
+  );
+}
+
+/** The reader's profile CV, newest first; an unreadable list means no CV. */
+async function fetchProfileCv(): Promise<ApiStoredFile | null> {
+  const files = await fetchMyFiles(serverTransport).catch(() => []);
+  const cvs = files
+    .filter((file) => file.kind === "CV")
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return cvs[0] ?? null;
+}
+
+function ApplyEntry({
+  listingId,
+  capacity,
+}: {
+  listingId: string;
+  capacity: string;
+}) {
   return (
     <Suspense fallback={null}>
-      <ApplyEntryInner listingId={listingId} />
+      <ApplyEntryInner listingId={listingId} capacity={capacity} />
     </Suspense>
   );
 }
 
-async function ApplyEntryInner({ listingId }: { listingId: string }) {
+async function ApplyEntryInner({
+  listingId,
+  capacity,
+}: {
+  listingId: string;
+  capacity: string;
+}) {
   const auth = await fetchServerAuth();
 
   switch (auth.status) {
     case "anonymous":
-      return null;
     case "unavailable":
       // The posting stays readable; only the apply entry needs the session.
       return (
-        <Panel title="Candidature">
+        <ApplyBand capacity={capacity}>
           <p className="text-sm text-muted">
             Impossible de vérifier votre session pour le moment. Rechargez la
             page dans un instant pour postuler.
           </p>
-        </Panel>
+        </ApplyBand>
       );
     case "member":
       if (auth.role === null) {
         return (
-          <Panel title="Candidature">
+          <ApplyBand capacity={capacity}>
             <p className="text-sm text-muted">
               <Link href="/profile/create" className="font-medium">
                 Créez votre profil
               </Link>{" "}
               pour postuler à cette annonce.
             </p>
-          </Panel>
+          </ApplyBand>
         );
       }
-      return auth.role === "INSTALLED" ? null : (
-        <Panel title="Candidature">
-          <ApplyToListing listingId={listingId} />
-        </Panel>
+      if (auth.role === "INSTALLED") {
+        return (
+          <ApplyBand capacity={capacity}>
+            <p className="text-sm text-muted">
+              Vous êtes connecté avec un profil de cabinet : seul un profil de
+              remplacement peut postuler à une annonce.
+            </p>
+          </ApplyBand>
+        );
+      }
+      return (
+        <ApplyToListing
+          listingId={listingId}
+          cv={await fetchProfileCv()}
+          capacity={capacity}
+        />
       );
   }
 }
@@ -96,7 +159,15 @@ async function BrowseListingDetailPageInner({
     <BrowseListingDetailView
       listing={listing}
       photos={photos}
-      apply={<ApplyEntry listingId={listing.id} />}
+      apply={
+        <ApplyEntry
+          listingId={listing.id}
+          capacity={capacityLabel(
+            listing.applicationsCount,
+            listing.maxApplications,
+          )}
+        />
+      }
     />
   );
 }

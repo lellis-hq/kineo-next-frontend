@@ -81,6 +81,39 @@ export function classifyError(error: unknown): ErrorKind {
   return status >= 500 ? "unavailable" : "unknown";
 }
 
+/** The HTTP status and backend code an error page can display. */
+export interface ErrorDetail {
+  status: number | null;
+  code: string | null;
+}
+
+const STATUS_IN_MESSAGE = /^API (\d{3})/;
+const CODE_IN_MESSAGE = /\[([A-Za-z0-9_.-]+)\]$/;
+const DETAIL_IN_DIGEST = /^api-(\d{3})(?:-([A-Za-z0-9_.-]+))?$/;
+
+/**
+ * What the reader's error boundary can know. An `ApiError` thrown client-side
+ * keeps its fields; across the server→client boundary Next.js strips custom
+ * fields (and, in production, the message), so `ApiError` also rides its
+ * status and code in the `digest`, which always survives.
+ */
+export function errorDetails(error: unknown): ErrorDetail {
+  if (!(error instanceof Error)) {
+    return { status: null, code: null };
+  }
+  const digest = DETAIL_IN_DIGEST.exec(
+    (error as Error & { digest?: string }).digest ?? "",
+  );
+  if (error instanceof ApiError) {
+    return { status: error.status, code: error.code ?? digest?.[2] ?? null };
+  }
+  const status = STATUS_IN_MESSAGE.exec(error.message);
+  return {
+    status: Number(digest?.[1] ?? status?.[1]) || null,
+    code: digest?.[2] ?? CODE_IN_MESSAGE.exec(error.message)?.[1] ?? null,
+  };
+}
+
 /**
  * Whether no status was ever received. Needed beside `classifyError` for the
  * auth client, which resolves with a status-less object when the network drops.

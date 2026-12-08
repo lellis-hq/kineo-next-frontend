@@ -33,7 +33,8 @@ function FooterLink({ href, label }: { href: string; label: string }) {
   );
 }
 
-function FooterLinkGroup({
+/** One link row: its quiet title, then the links on the same line. */
+function FooterLinkRow({
   title,
   links,
 }: {
@@ -41,65 +42,59 @@ function FooterLinkGroup({
   links: Array<{ label: string; href: string }>;
 }) {
   return (
-    <nav aria-label={title} className="min-w-40">
-      <h3 className="text-2xs leading-tight font-medium text-faint">{title}</h3>
-
-      <ul className="mt-2 flex flex-col gap-1.5">
-        {links.map((link) => (
-          <li key={`${title}-${link.label}`}>
-            <FooterLink href={link.href} label={link.label} />
-          </li>
-        ))}
-      </ul>
+    <nav
+      aria-label={title}
+      className="flex flex-wrap items-center gap-x-4 gap-y-1"
+    >
+      <h3 className="text-label-sm text-faint">{title}</h3>
+      {links.map((link) => (
+        <FooterLink
+          key={`${title}-${link.label}`}
+          href={link.href}
+          label={link.label}
+        />
+      ))}
     </nav>
   );
 }
 
 /**
- * The site footer. `bg-background` rather than `bg-surface`, so it doesn't
- * merge with the call-to-action band above it.
+ * A one-band footer: brand and tagline on the left, both link rows on the
+ * right, the legal line under a hairline. `bg-background` rather than
+ * `bg-surface`, so it doesn't merge with the call-to-action band above it.
  */
 export function SiteFooter() {
   return (
     <footer className="border-t border-border bg-background">
-      <div
-        className={cn(
-          SITE_SHELL,
-          "flex flex-col gap-5 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pt-5 sm:pb-[calc(1.125rem+env(safe-area-inset-bottom))]",
-          "sm:flex-row sm:items-start sm:justify-between sm:gap-10",
-        )}
-      >
-        {/* Only the brand gives way in a row; the link columns keep their width. */}
-        <div className="min-w-0 sm:flex-1">
-          <div className="flex items-center gap-2.5">
+      <div className={cn(SITE_SHELL, "py-5")}>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+          <div className="flex min-w-0 items-center gap-2.5">
             <Link
               href="/"
               aria-label="Kineo — Accueil"
-              className="inline-flex rounded-control"
+              className="inline-flex shrink-0 rounded-control"
             >
               <KineoLogo />
             </Link>
             <BetaBadge />
+            <span className="hidden min-w-0 truncate text-sm text-muted md:inline">
+              {footerContent.tagline}
+            </span>
           </div>
 
-          <p
-            className="mt-2 max-w-md truncate text-sm leading-snug text-muted"
-            title={footerContent.tagline}
-          >
-            {footerContent.tagline}
-          </p>
-
-          <p className="mt-1.5 text-2xs text-faint">
-            © {COPYRIGHT_YEAR} Kineo. Tous droits réservés.
-          </p>
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
+            <FooterLinkRow title="Produit" links={footerContent.productLinks} />
+            <FooterLinkRow
+              title="Légal & Contact"
+              links={footerContent.legalLinks}
+            />
+          </div>
         </div>
 
-        <div className="flex flex-col gap-5 sm:shrink-0 sm:flex-row sm:gap-8 lg:gap-12">
-          <FooterLinkGroup title="Produit" links={footerContent.productLinks} />
-          <FooterLinkGroup
-            title="Légal & Contact"
-            links={footerContent.legalLinks}
-          />
+        <div className="mt-4 border-t border-border pt-3">
+          <p className="text-2xs text-faint">
+            © {COPYRIGHT_YEAR} Kineo. Tous droits réservés.
+          </p>
         </div>
       </div>
     </footer>

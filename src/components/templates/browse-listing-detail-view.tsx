@@ -1,22 +1,9 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
-import { Badge } from "@/components/atoms/badge";
-import {
-  CalendarIcon,
-  ClockIcon,
-  LayersIcon,
-  MapPinIcon,
-  UsersIcon,
-} from "@/components/atoms/icons";
+import { Pill } from "@/components/atoms/pill";
 import { BackLink } from "@/components/molecules/back-link";
-import { CapacityBar } from "@/components/molecules/capacity-bar";
-import { FactRow } from "@/components/molecules/fact-row";
-import { MapPaper, type MapPaperPin } from "@/components/molecules/map-paper";
-import { Panel } from "@/components/molecules/panel";
-import { PhotoStrip } from "@/components/molecules/photo-strip";
-import { SpecialtyIcon } from "@/components/molecules/specialty-icon";
 import { fileUrl } from "@/lib/files";
-import { formatDayMonth, formatDurationDays } from "@/lib/format";
-import { BOARD_SHELL } from "@/lib/layout";
+import { formatDurationDays } from "@/lib/format";
 import {
   type BrowseListingDetail,
   formatListingAge,
@@ -25,13 +12,28 @@ import {
 } from "@/lib/listings";
 import type { ApiStoredFile } from "@/lib/types/api";
 
-/** The posting's pin: the paper is a still, so the spot is symbolic. */
-const PIN: readonly MapPaperPin[] = [{ x: 46, y: 50, active: true }];
+/** One key fact of the hairline band: a small label over its value. */
+function Fact({
+  label,
+  className,
+  children,
+}: {
+  label: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={`flex flex-col gap-1.5 ${className ?? ""}`}>
+      <span className="text-label-sm text-muted">{label}</span>
+      {children}
+    </div>
+  );
+}
 
 /**
- * One posting as the replacement doctor reads it, on the console board: the
- * facts and the place down the rail, the way to apply and the description
- * beside them. `apply` is the server page's: who may apply is decided there.
+ * One posting as the replacement doctor reads it: a single centered editorial
+ * column, in the order a candidate decides. Who may apply is decided by the
+ * server page, which hands over `apply` — the one raised surface of the page.
  */
 export function BrowseListingDetailView({
   listing,
@@ -40,118 +42,117 @@ export function BrowseListingDetailView({
 }: {
   listing: BrowseListingDetail;
   photos: ApiStoredFile[];
-  /** The apply panel matched to the reader; it renders nothing for a practice. */
+  /** The apply band matched to the reader; the server page never leaves it empty. */
   apply: ReactNode;
 }) {
   const status = LISTING_STATUS_META[listing.status];
-  const place = [listing.practiceName, listing.city]
+  const max = listing.maxApplications;
+  const identity = [
+    specialtyLabel(listing.specialty),
+    listing.practiceName,
+    listing.city,
+  ]
     .filter(Boolean)
-    .join(" · ");
+    .join(" \u00b7 ");
 
   return (
-    <div className={BOARD_SHELL}>
-      <header className="flex flex-col gap-3 pt-2">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-10 px-4 py-8 sm:px-6 sm:py-12">
+      <div className="flex items-center justify-between gap-3">
         <BackLink href="/listings">Annonces</BackLink>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <h1 className="min-w-0 text-2xl leading-tight font-medium tracking-tight break-words sm:text-3xl">
-            {listing.title}
-          </h1>
-          <div className="flex items-center gap-2">
-            {listing.urgent && (
-              <Badge tone="danger" size="md">
-                Urgent
-              </Badge>
-            )}
-            <Badge tone={status.tone} size="md">
-              {status.label}
-            </Badge>
-          </div>
+        <span className="text-2xs text-muted">{formatListingAge(listing)}</span>
+      </div>
+
+      <header className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center gap-2">
+          {listing.urgent && <Pill tone="danger">Urgent</Pill>}
+          <Pill tone={status.tone}>{status.label}</Pill>
         </div>
-        {place && <p className="text-sm text-muted">{place}</p>}
+        <h1 className="text-display-sm text-balance md:text-display">
+          {listing.title}
+        </h1>
+        <p className="text-sm text-muted">{identity}</p>
       </header>
 
-      <div className="grid items-start gap-3 lg:grid-cols-[22.5rem_minmax(0,1fr)]">
-        <div className="order-2 flex flex-col gap-3 lg:order-1">
-          <Panel title="Annonce">
-            <dl className="cell-scope divide-y divide-border">
-              <FactRow mark={<LayersIcon />} label="Cabinet">
-                {listing.practiceName}
-              </FactRow>
-              <FactRow mark={<MapPinIcon />} label="Lieu">
-                {listing.city || "—"}
-              </FactRow>
-              <FactRow
-                mark={<SpecialtyIcon specialty={listing.specialty} />}
-                label="Spécialité"
+      <section
+        aria-label="Repères de l'annonce"
+        className="grid grid-cols-1 gap-6 border-y border-border py-6 sm:grid-cols-12 sm:gap-4"
+      >
+        <Fact label="Période" className="sm:col-span-5">
+          <span className="font-mono text-mono-md tabular-nums">
+            {listing.dateRange}
+          </span>
+        </Fact>
+        <Fact label="Durée" className="sm:col-span-3">
+          <span className="text-title-lg">
+            {formatDurationDays(listing.startDate, listing.endDate)}
+          </span>
+        </Fact>
+        <Fact label="Candidats" className="sm:col-span-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-mono-md tabular-nums">
+              {listing.applicationsCount}
+              {max ? ` / ${max}` : ""}
+            </span>
+          </div>
+          {max ? (
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-3">
+              <div
+                className="h-full rounded-full bg-primary"
+                style={{
+                  width: `${Math.min(100, Math.round((listing.applicationsCount / max) * 100))}%`,
+                }}
+              />
+            </div>
+          ) : null}
+        </Fact>
+      </section>
+
+      {apply}
+
+      {listing.description ? (
+        <section className="flex flex-col gap-4">
+          <h2 className="text-headline-md">Le poste</h2>
+          <p className="text-sm leading-relaxed whitespace-pre-line text-muted">
+            {listing.description}
+          </p>
+        </section>
+      ) : null}
+
+      <section className="flex flex-col gap-4 border-t border-border pt-8">
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+          <h2 className="text-headline-md">Le cabinet</h2>
+          {identity ? (
+            <span className="text-2xs text-muted">
+              {[listing.practiceName, listing.city]
+                .filter(Boolean)
+                .join(" \u00b7 ")}
+            </span>
+          ) : null}
+        </div>
+        {photos.length > 0 ? (
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {photos.map((photo) => (
+              <li
+                key={photo.id}
+                className="relative h-56 overflow-hidden rounded-xl border border-border bg-surface-2"
               >
-                {specialtyLabel(listing.specialty)}
-              </FactRow>
-              <FactRow mark={<CalendarIcon />} label="Période">
-                <span className="block whitespace-nowrap">
-                  {formatDayMonth(listing.startDate)} →{" "}
-                  {formatDayMonth(listing.endDate)}
-                </span>
-                <span className="block text-xs font-normal text-muted">
-                  {formatDurationDays(listing.startDate, listing.endDate)}
-                </span>
-              </FactRow>
-              <FactRow mark={<UsersIcon />} label="Candidats">
-                <CapacityBar
-                  count={listing.applicationsCount}
-                  max={listing.maxApplications}
+                <Image
+                  src={fileUrl(photo.id)}
+                  alt={photo.originalName}
+                  fill
+                  unoptimized
+                  sizes="(max-width: 640px) 100vw, 50vw"
+                  className="object-cover"
                 />
-              </FactRow>
-              <FactRow mark={<ClockIcon />} label="Publication">
-                {formatListingAge(listing)}
-              </FactRow>
-            </dl>
-          </Panel>
-
-          {listing.city && (
-            <Panel title="Lieu" flush>
-              <div className="px-2 pb-2">
-                <MapPaper pins={PIN} className="h-44">
-                  <span className="absolute top-1/2 left-[46%] ml-5 -translate-y-1/2 rounded-control bg-map-card px-3 py-2 shadow-[0_4px_16px_rgb(22_21_15/0.2)]">
-                    <span className="block text-xs font-medium whitespace-nowrap text-map-ink">
-                      {listing.city}
-                    </span>
-                    <span className="block text-[0.625rem] whitespace-nowrap text-map-muted">
-                      {listing.practiceName}
-                    </span>
-                  </span>
-                </MapPaper>
-              </div>
-            </Panel>
-          )}
-        </div>
-
-        <div className="order-1 flex min-w-0 flex-col gap-3 lg:order-2">
-          {apply}
-
-          <Panel title="Photos">
-            <PhotoStrip
-              photos={photos.map((photo) => ({
-                id: photo.id,
-                url: fileUrl(photo.id),
-                originalName: photo.originalName,
-              }))}
-              emptyLabel="Le cabinet n'a pas encore ajouté de photo."
-            />
-          </Panel>
-
-          <Panel title="Description">
-            {listing.description ? (
-              <p className="max-w-3xl text-sm leading-relaxed whitespace-pre-line text-foreground/85">
-                {listing.description}
-              </p>
-            ) : (
-              <p className="text-sm text-muted">
-                Le cabinet n&apos;a pas ajouté de description.
-              </p>
-            )}
-          </Panel>
-        </div>
-      </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-muted">
+            Le cabinet n'a pas encore ajouté de photo.
+          </p>
+        )}
+      </section>
     </div>
   );
 }

@@ -72,7 +72,7 @@ export function ListingsFacetsRail({
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 transition-opacity duration-200",
+        "flex flex-col gap-3 transition-opacity duration-(--duration-state)",
         busy && "pointer-events-none opacity-60",
       )}
       aria-busy={busy}
