@@ -7,7 +7,7 @@ import type { MyListing } from "./contracts";
 export type PilotageSortKey = "recent" | "urgent" | "start";
 
 export const PILOTAGE_SORT_OPTIONS = [
-  { value: "recent", label: "Récent" },
+  { value: "recent", label: "Plus récentes" },
   { value: "urgent", label: "Urgence" },
   { value: "start", label: "Début" },
 ] as const;

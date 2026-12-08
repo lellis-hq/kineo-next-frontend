@@ -159,8 +159,34 @@ export function ListingInspector({
           </div>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-1">
-          <h2 className="text-balance text-headline">{listing.title}</h2>
+        <div className="flex min-w-0 flex-col gap-3">
+          <h2 className="text-balance text-headline-md">{listing.title}</h2>
+
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5">
+            <div className="flex items-center gap-2">
+              <CalendarIcon aria-hidden="true" className="size-4 text-muted" />
+              <span className="text-sm text-foreground tabular-nums">
+                {listing.dateRange ?? "À définir"}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <UsersIcon aria-hidden="true" className="size-4 text-muted" />
+              <span className="text-sm text-foreground tabular-nums">
+                {listing.maxApplications
+                  ? `${listing.applicationsCount} sur ${listing.maxApplications} poste${listing.maxApplications > 1 ? "s" : ""}`
+                  : `${listing.applicationsCount} candidature${listing.applicationsCount > 1 ? "s" : ""}`}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <StethoscopeIcon
+                aria-hidden="true"
+                className="size-4 text-muted"
+              />
+              <span className="text-sm text-foreground">
+                {specialtyLabel(listing.specialty)}
+              </span>
+            </div>
+          </div>
         </div>
 
         {(listingFeedback || listingActionError) && (
@@ -185,29 +211,6 @@ export function ListingInspector({
             onBack={() => onAsk(null)}
           />
         )}
-
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-3 pt-1">
-          <div className="flex items-center gap-2">
-            <CalendarIcon aria-hidden="true" className="size-4 text-muted" />
-            <span className="text-title-md text-foreground tabular-nums">
-              {listing.dateRange ?? "À définir"}
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <UsersIcon aria-hidden="true" className="size-4 text-muted" />
-            <span className="text-title-md text-foreground tabular-nums">
-              {listing.maxApplications
-                ? `${listing.applicationsCount} sur ${listing.maxApplications} poste${listing.maxApplications > 1 ? "s" : ""}`
-                : `${listing.applicationsCount} candidature${listing.applicationsCount > 1 ? "s" : ""}`}
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <StethoscopeIcon aria-hidden="true" className="size-4 text-muted" />
-            <span className="text-title-md text-foreground">
-              {specialtyLabel(listing.specialty)}
-            </span>
-          </div>
-        </div>
       </header>
 
       <section

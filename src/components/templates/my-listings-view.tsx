@@ -224,10 +224,12 @@ export function MyListingsView({
 
   return (
     <div className={`${SITE_SHELL} flex flex-col gap-6 py-4 lg:py-6`}>
-      <header className="flex flex-col gap-4">
+      <header className="flex flex-col gap-4 border-b border-border pb-4">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="flex flex-col gap-1">
-            <h1 className="text-display-sm sm:text-display">Mes annonces</h1>
+            <h1 className="text-balance text-display-sm sm:text-display">
+              Mes annonces
+            </h1>
             <p className="text-sm text-muted">{subtitle}</p>
           </div>
           <button
@@ -240,8 +242,8 @@ export function MyListingsView({
           </button>
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-border pt-3 md:flex-row md:items-center md:justify-between">
-          <div className="flex flex-wrap items-center gap-1">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
             {buckets.map((bucket) => {
               const active = currentFilter === bucket.id;
               return (
@@ -250,10 +252,10 @@ export function MyListingsView({
                   type="button"
                   aria-pressed={active}
                   onClick={() => onFilterChange(bucket.id)}
-                  className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                  className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
                     active
                       ? "bg-primary text-primary-foreground"
-                      : "text-muted hover:text-foreground"
+                      : "border border-border bg-surface-2 text-muted hover:text-foreground"
                   }`}
                 >
                   {bucket.label} ({bucket.count})
@@ -265,32 +267,21 @@ export function MyListingsView({
               type="button"
               aria-pressed={urgentOnly}
               onClick={onUrgentToggle}
-              className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
                 urgentOnly
                   ? "bg-primary text-primary-foreground"
                   : "border border-border bg-surface-2 text-muted hover:text-foreground"
               }`}
             >
-              <ZapIcon aria-hidden="true" className="size-3.5" />
+              <ZapIcon
+                aria-hidden="true"
+                className={`size-3.5 ${urgentOnly ? "" : "text-warning"}`}
+              />
               Urgentes
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
-            <div className="relative w-full sm:w-52">
-              <SearchIcon
-                aria-hidden="true"
-                className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted"
-              />
-              <input
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Rechercher par titre"
-                aria-label="Rechercher par titre"
-                className="field-input rounded-full py-1.5 pl-10"
-              />
-            </div>
+          <div className="flex shrink-0 items-center gap-2">
             <SelectPill
               label="Tri :"
               ariaLabel="Trier les annonces"
@@ -313,6 +304,21 @@ export function MyListingsView({
       ) : (
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           <div className="flex flex-col gap-3 lg:col-span-4">
+            <div className="relative w-full">
+              <SearchIcon
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Rechercher une annonce..."
+                aria-label="Rechercher par titre"
+                className="field-input w-full rounded-full py-2 pl-10 pr-4"
+              />
+            </div>
+
             <div className="flex flex-col gap-2">
               {visibleListings.length === 0 ? (
                 <div className="flex flex-col items-center gap-3 p-8 text-center">
