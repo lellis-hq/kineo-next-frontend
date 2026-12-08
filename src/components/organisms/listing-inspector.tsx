@@ -93,10 +93,10 @@ export function ListingInspector({
   const shownCandidates = filterCandidates(candidates, candidateFilter);
 
   return (
-    <div className="row-enter scrollbar-quiet flex flex-col gap-8 rounded-xl border border-border bg-surface-2 p-6 sm:p-8 lg:max-h-[calc(100dvh-7rem-env(safe-area-inset-top))] lg:overflow-y-auto">
+    <div className="row-enter scrollbar-quiet flex flex-col gap-8 rounded-xl border border-border bg-surface p-6 sm:p-8 lg:max-h-[calc(100dvh-7rem-env(safe-area-inset-top))] lg:overflow-y-auto">
       {isDraft && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/40 bg-primary/10 px-4 py-3">
-          <span className="text-sm font-medium text-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/40 bg-primary-container px-4 py-3">
+          <span className="text-sm font-medium text-on-primary-container">
             Brouillon — non visible publiquement
           </span>
           <div className="flex items-center gap-2">
@@ -104,7 +104,7 @@ export function ListingInspector({
               type="button"
               disabled={lifecyclePending}
               onClick={onDelete}
-              className="rounded-full border border-border bg-surface px-3.5 py-2 text-xs font-medium text-danger transition-colors hover:bg-surface-3/60 disabled:opacity-50"
+              className="rounded-full border border-border bg-background px-3.5 py-2 text-xs font-medium text-danger transition-colors hover:bg-surface-2/60 disabled:opacity-50"
             >
               Supprimer
             </button>
@@ -146,7 +146,7 @@ export function ListingInspector({
             <button
               type="button"
               onClick={onEdit}
-              className="rounded-full border border-border bg-surface-3 px-4 py-2 text-xs font-medium text-foreground transition-colors hover:bg-surface-3/70"
+              className="rounded-full border border-border bg-surface-2 px-4 py-2 text-xs font-medium text-foreground transition-colors hover:bg-surface-3"
             >
               Modifier
             </button>

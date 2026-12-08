@@ -40,7 +40,7 @@ export function CandidateRow({
           onOpenDossier();
         }
       }}
-      className="flex cursor-pointer flex-col gap-4 rounded-xl border border-border bg-surface-3 p-5 transition-colors hover:border-primary/30 sm:p-6"
+      className="flex cursor-pointer flex-col gap-4 rounded-xl border border-border bg-surface-2 p-5 transition-colors hover:border-primary/30 sm:p-6"
     >
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="flex min-w-0 items-center gap-3.5">
@@ -50,7 +50,7 @@ export function CandidateRow({
             className={
               isNewCandidate(application)
                 ? "size-11 shrink-0 border-primary bg-primary text-primary-foreground"
-                : "size-11 shrink-0 border-border bg-surface-2 text-foreground"
+                : "size-11 shrink-0 border-border bg-surface text-foreground"
             }
           />
           <div className="min-w-0">

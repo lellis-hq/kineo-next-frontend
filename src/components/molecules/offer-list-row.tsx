@@ -23,7 +23,7 @@ export function OfferListRow({
       aria-pressed={selected}
       onClick={onSelect}
       className={`flex w-full flex-col gap-1.5 rounded-xl p-5 text-left transition-colors ${
-        selected ? "bg-surface-2" : "hover:bg-surface-2/50"
+        selected ? "bg-surface" : "hover:bg-surface/50"
       }`}
     >
       <div className="flex items-center justify-between gap-2">

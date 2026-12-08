@@ -105,7 +105,7 @@ export function PhotoUpload({
             variant="outline"
             onClick={() => input.current?.click()}
             disabled={pending || remaining === 0}
-            className="px-3.5 py-2"
+            className="bg-surface-2 px-3.5 py-2 hover:bg-surface-3"
           >
             <PlusIcon className="size-4" />
             Ajouter
@@ -118,7 +118,7 @@ export function PhotoUpload({
           type="button"
           onClick={() => input.current?.click()}
           disabled={pending}
-          className="flex flex-col items-center gap-1.5 rounded-control border border-dashed border-border bg-surface/40 px-6 py-8 text-center transition-colors hover:border-primary/50 hover:bg-surface-3/40 disabled:opacity-50"
+          className="flex flex-col items-center gap-1.5 rounded-control border border-dashed border-border bg-background/40 px-6 py-8 text-center transition-colors hover:border-primary/50 hover:bg-surface-3/40 disabled:opacity-50"
         >
           <ImageIcon aria-hidden="true" className="size-5 text-muted" />
           <span className="text-sm font-medium text-foreground">
