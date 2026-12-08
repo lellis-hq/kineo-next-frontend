@@ -2,12 +2,17 @@ import { Avatar } from "@/components/atoms/avatar";
 import { Badge } from "@/components/atoms/badge";
 import { isAwaitingDecision, STATUS_META } from "@/lib/applications";
 import {
+  isNewCandidate,
   type ReceivedApplication,
   receivedDecisionLabel,
   specialtyLabel,
 } from "@/lib/listings";
 
-/** One candidate of the inspector, above their quick decisions. */
+/**
+ * One candidate of the inspector, above their quick decisions. The whole card
+ * opens the dossier; the name and the footer link are the keyboard-reachable
+ * ways in, and the decision buttons stop the propagation.
+ */
 export function CandidateRow({
   application,
   onOpenDossier,
@@ -35,14 +40,18 @@ export function CandidateRow({
           onOpenDossier();
         }
       }}
-      className="flex cursor-pointer flex-col gap-3 rounded-xl border border-border bg-surface-3/60 p-4 transition-colors hover:border-primary/30 sm:p-5"
+      className="flex cursor-pointer flex-col gap-4 rounded-xl border border-border bg-surface-3 p-5 transition-colors hover:border-primary/30 sm:p-6"
     >
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="flex min-w-0 items-center gap-3.5">
           <Avatar
             name={applicant.displayName}
             image={applicant.image}
-            className="size-11 shrink-0"
+            className={
+              isNewCandidate(application)
+                ? "border-primary bg-primary text-primary-foreground"
+                : "size-11 shrink-0"
+            }
           />
           <div className="min-w-0">
             <button
@@ -74,7 +83,17 @@ export function CandidateRow({
         </p>
       )}
 
-      <div className="flex flex-wrap items-center justify-end gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            onOpenDossier();
+          }}
+          className="text-sm font-medium text-primary hover:underline"
+        >
+          Voir le dossier
+        </button>
         {deciding ? (
           <div className="flex items-center gap-2">
             <button

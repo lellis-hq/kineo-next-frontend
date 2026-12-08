@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { FileTextIcon } from "@/components/atoms/icons";
-import { Pill } from "@/components/atoms/pill";
 import { CandidateRow } from "@/components/molecules/candidate-row";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { InlineAlert } from "@/components/molecules/inline-alert";
@@ -90,9 +89,9 @@ export function ListingInspector({
   const shownCandidates = filterCandidates(candidates, candidateFilter);
 
   return (
-    <div className="row-enter scrollbar-quiet flex flex-col gap-6 rounded-card border border-border bg-surface-2 p-6 sm:p-8 lg:max-h-[calc(100dvh-7rem-env(safe-area-inset-top))] lg:overflow-y-auto">
+    <div className="row-enter scrollbar-quiet flex flex-col gap-8 rounded-xl border border-border bg-surface-2 p-6 sm:p-8 lg:max-h-[calc(100dvh-7rem-env(safe-area-inset-top))] lg:overflow-y-auto">
       {isDraft && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-primary/40 bg-primary/10 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/40 bg-primary/10 px-4 py-3">
           <span className="text-sm font-medium text-foreground">
             Brouillon — non visible publiquement
           </span>
@@ -117,26 +116,40 @@ export function ListingInspector({
         </div>
       )}
 
-      <header className="flex flex-col gap-4 rounded-xl border border-border bg-surface-3/60 p-4 sm:p-5">
+      <header className="flex flex-col gap-5">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-          <div className="flex min-w-0 flex-col gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <Pill tone={status.tone}>{status.label}</Pill>
-              {listing.urgent && <Pill tone="warning">Urgente</Pill>}
-              <span className="font-data text-xs text-muted tabular-nums">
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <h2 className="text-balance text-headline">{listing.title}</h2>
+            <div className="flex flex-wrap items-center gap-2 pt-1 text-sm">
+              <span
+                className={
+                  recruiting
+                    ? "font-medium text-success"
+                    : "font-medium text-muted"
+                }
+              >
+                {status.label}
+              </span>
+              {listing.urgent && (
+                <>
+                  <span className="text-faint">·</span>
+                  <span className="font-medium text-warning">Urgente</span>
+                </>
+              )}
+              <span className="text-faint">·</span>
+              <span className="text-muted">
                 Publiée {formatRelativeTime(listing.createdAt)}
               </span>
             </div>
-            <h2 className="text-balance text-headline">{listing.title}</h2>
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={onEdit}
-              className="rounded-full border border-border bg-surface-2 px-4 py-2 text-xs font-medium text-foreground transition-colors hover:bg-surface-2/70"
+              className="rounded-full border border-border bg-surface-3 px-4 py-2 text-xs font-medium text-foreground transition-colors hover:bg-surface-3/70"
             >
-              Éditer
+              Modifier
             </button>
             <ListingActionsMenu
               listingId={listing.id}
@@ -171,31 +184,25 @@ export function ListingInspector({
           />
         )}
 
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-3 pt-1">
-          <div className="flex flex-col">
+        <div className="grid grid-cols-1 gap-x-8 gap-y-3 pt-2 sm:grid-cols-3">
+          <div className="flex flex-col gap-1">
             <span className="text-xs text-muted">Période</span>
-            <span className="text-title-md text-foreground tabular-nums">
+            <span className="text-title-lg text-foreground tabular-nums">
               {listing.dateRange ?? "À définir"}
             </span>
           </div>
-          <div className="flex flex-col">
-            <span className="text-xs text-muted">Capacité</span>
-            <span className="text-title-md text-foreground tabular-nums">
+          <div className="flex flex-col gap-1">
+            <span className="text-xs text-muted">Postes</span>
+            <span className="text-title-lg text-foreground tabular-nums">
               {listing.maxApplications
                 ? `${listing.applicationsCount} sur ${listing.maxApplications} poste${listing.maxApplications > 1 ? "s" : ""}`
                 : `${listing.applicationsCount} candidature${listing.applicationsCount > 1 ? "s" : ""}`}
             </span>
           </div>
-          <div className="flex flex-col">
+          <div className="flex flex-col gap-1">
             <span className="text-xs text-muted">Spécialité</span>
-            <span className="text-title-md text-foreground">
+            <span className="text-title-lg text-foreground">
               {specialtyLabel(listing.specialty)}
-            </span>
-          </div>
-          <div className="flex flex-col">
-            <span className="text-xs text-muted">Photos</span>
-            <span className="text-title-md text-foreground tabular-nums">
-              {photos.length} ajoutée{photos.length > 1 ? "s" : ""}
             </span>
           </div>
         </div>
@@ -204,49 +211,54 @@ export function ListingInspector({
       <section
         id="listing-photos"
         aria-label="Photos de l'annonce"
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-4 border-t border-border pt-8"
       >
-        <h3 className="text-headline-md">Photos de l&apos;annonce</h3>
         {photosLoading ? (
           <p className="text-sm text-muted">Chargement des photos…</p>
         ) : (
-          <PhotoUpload listingId={listing.id} initialPhotos={photos} />
+          <PhotoUpload
+            listingId={listing.id}
+            initialPhotos={photos}
+            heading="Photos du cabinet"
+          />
         )}
       </section>
 
       <section
         aria-label="Candidatures reçues"
-        className="flex flex-col gap-4 border-t border-border pt-6"
+        className="flex flex-col gap-4 border-t border-border pt-8"
       >
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="text-headline-md">Candidatures reçues</h3>
-          {newCount > 0 && (
-            <span className="text-sm text-primary">
-              {newCount} nouveau{newCount > 1 ? "x" : ""} profil
-              {newCount > 1 ? "s" : ""} à examiner
-            </span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-baseline gap-2">
+            <h3 className="text-headline-md">Candidatures reçues</h3>
+            {newCount > 0 && (
+              <span className="text-sm text-primary">
+                {newCount} nouveau{newCount > 1 ? "x" : ""} profil
+                {newCount > 1 ? "s" : ""} à examiner
+              </span>
+            )}
+          </div>
+
+          {!candidatesLoading && !candidatesError && candidates.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              {CANDIDATE_FILTERS.map((filter) => (
+                <button
+                  key={filter.id}
+                  type="button"
+                  aria-pressed={candidateFilter === filter.id}
+                  onClick={() => setCandidateFilter(filter.id)}
+                  className={`rounded-full px-3 py-2 text-xs font-medium transition-colors ${
+                    candidateFilter === filter.id
+                      ? "bg-surface-3 text-foreground"
+                      : "text-muted hover:text-foreground"
+                  }`}
+                >
+                  {filter.label} ({filterCounts[filter.id]})
+                </button>
+              ))}
+            </div>
           )}
         </div>
-
-        {!candidatesLoading && !candidatesError && candidates.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
-            {CANDIDATE_FILTERS.map((filter) => (
-              <button
-                key={filter.id}
-                type="button"
-                aria-pressed={candidateFilter === filter.id}
-                onClick={() => setCandidateFilter(filter.id)}
-                className={`rounded-full px-3 py-2 text-xs font-medium transition-colors ${
-                  candidateFilter === filter.id
-                    ? "bg-surface-3 text-foreground"
-                    : "text-muted hover:text-foreground"
-                }`}
-              >
-                {filter.label} ({filterCounts[filter.id]})
-              </button>
-            ))}
-          </div>
-        )}
 
         {candidatesLoading ? (
           <p className="flex items-center gap-2 py-6 text-sm text-muted">

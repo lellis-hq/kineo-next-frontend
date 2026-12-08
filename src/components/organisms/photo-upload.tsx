@@ -1,14 +1,15 @@
 "use client";
 
 /**
- * The owner's photo panel of one listing: a quiet drop-in area, a thumbnail
- * grid and a delete control per photo. Writes go through the file service;
+ * The owner's photo panel of one listing: a titled header row with the count
+ * and the add control, a thumbnail grid with a delete control per photo, and
+ * a drop-in area while the grid is empty. Writes go through the file service;
  * the backend keeps the authority on type, size and count.
  */
 
 import { useRef, useState } from "react";
 import { Button } from "@/components/atoms/button";
-import { ImageIcon, PlusIcon, TrashIcon } from "@/components/atoms/icons";
+import { ImageIcon, PlusIcon } from "@/components/atoms/icons";
 import { InlineAlert } from "@/components/molecules/inline-alert";
 import { PendingButton } from "@/components/molecules/pending-button";
 import { PhotoStrip } from "@/components/molecules/photo-strip";
@@ -28,9 +29,11 @@ import type { ApiStoredFile } from "@/lib/types/api";
 export function PhotoUpload({
   listingId,
   initialPhotos,
+  heading,
 }: {
   listingId: string;
   initialPhotos: ApiStoredFile[];
+  heading: string;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [photos, setPhotos] = useState(initialPhotos);
@@ -79,7 +82,7 @@ export function PhotoUpload({
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <input
         ref={input}
         type="file"
@@ -89,6 +92,26 @@ export function PhotoUpload({
         aria-label="Choisir des photos"
         onChange={(event) => pick(event.target.files)}
       />
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-baseline gap-2">
+          <h3 className="text-headline-md">{heading}</h3>
+          <span className="font-data text-xs text-muted tabular-nums">
+            {photos.length} / {LISTING_IMAGES_MAX}
+          </span>
+        </div>
+        {photos.length > 0 && (
+          <Button
+            variant="outline"
+            onClick={() => input.current?.click()}
+            disabled={pending || remaining === 0}
+            className="px-3.5 py-2"
+          >
+            <PlusIcon className="size-4" />
+            Ajouter
+          </Button>
+        )}
+      </div>
 
       {photos.length === 0 ? (
         <button
@@ -107,53 +130,14 @@ export function PhotoUpload({
           </span>
         </button>
       ) : (
-        <>
-          <PhotoStrip
-            photos={photos.map((photo) => ({
-              id: photo.id,
-              url: fileUrl(photo.id),
-              originalName: photo.originalName,
-            }))}
-          />
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <Button
-              variant="outline"
-              onClick={() => input.current?.click()}
-              disabled={pending || remaining === 0}
-              className="px-4 py-2"
-            >
-              <PlusIcon className="size-4" />
-              Ajouter
-            </Button>
-            <span className="text-xs text-faint">
-              {remaining} emplacement{remaining > 1 ? "s" : ""} restant
-              {remaining > 1 ? "s" : ""} · {formatSize(IMAGE_MAX_BYTES)} par
-              fichier.
-            </span>
-          </div>
-        </>
-      )}
-
-      {photos.length > 0 && (
-        <ul className="flex flex-col gap-1">
-          {photos.map((photo) => (
-            <li
-              key={photo.id}
-              className="flex items-center justify-between gap-3 text-xs text-muted"
-            >
-              <span className="min-w-0 truncate">{photo.originalName}</span>
-              <button
-                type="button"
-                onClick={() => void remove(photo.id)}
-                disabled={pending}
-                aria-label={`Supprimer ${photo.originalName}`}
-                className="shrink-0 rounded-control p-1 text-muted transition-colors hover:bg-surface-2 hover:text-foreground disabled:opacity-50"
-              >
-                <TrashIcon className="size-4" />
-              </button>
-            </li>
-          ))}
-        </ul>
+        <PhotoStrip
+          photos={photos.map((photo) => ({
+            id: photo.id,
+            url: fileUrl(photo.id),
+            originalName: photo.originalName,
+          }))}
+          onRemove={(id) => void remove(id)}
+        />
       )}
 
       {selected.length > 0 && (
