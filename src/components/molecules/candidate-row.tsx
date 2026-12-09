@@ -228,48 +228,36 @@ export function CandidateRow({
         </p>
       )}
 
-      {!deciding &&
-        (application.status === "REJECTED" ||
-          application.status === "ACCEPTED") && (
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-3">
-            {application.status === "REJECTED" && (
-              <button
-                type="button"
-                disabled={busy || !canReopen}
-                title={
-                  canReopen
-                    ? undefined
-                    : "Cette annonce n'est plus ouverte : la candidature ne peut plus être remise en attente."
-                }
-                onClick={(event) => {
-                  event.stopPropagation();
-                  onReopen();
-                }}
-                className="rounded-full border border-border bg-surface px-4 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-3 disabled:opacity-50"
-              >
-                Remettre en attente
-              </button>
-            )}
-            {application.status === "ACCEPTED" && (
-              <button
-                type="button"
-                disabled={busy || !canCancelPlacement}
-                title={
-                  canCancelPlacement
-                    ? undefined
-                    : "Cette annonce n'est plus ouverte : l'acceptation ne peut plus être annulée."
-                }
-                onClick={(event) => {
-                  event.stopPropagation();
-                  setConfirming("cancelPlacement");
-                }}
-                className="rounded-full px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:text-foreground disabled:opacity-50"
-              >
-                Annuler l'acceptation
-              </button>
-            )}
-          </div>
-        )}
+      {!deciding && (canReopen || canCancelPlacement) && (
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-3">
+          {canReopen && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={(event) => {
+                event.stopPropagation();
+                onReopen();
+              }}
+              className="rounded-full border border-border bg-surface px-4 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-3 disabled:opacity-50"
+            >
+              Remettre en attente
+            </button>
+          )}
+          {canCancelPlacement && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={(event) => {
+                event.stopPropagation();
+                setConfirming("cancelPlacement");
+              }}
+              className="rounded-full px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:text-foreground disabled:opacity-50"
+            >
+              Annuler l'acceptation
+            </button>
+          )}
+        </div>
+      )}
 
       <ConfirmDialog
         open={confirming === "accept"}
