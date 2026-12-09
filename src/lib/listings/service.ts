@@ -242,6 +242,23 @@ export async function reopenReceivedApplication(
   );
 }
 
+/** PATCH /applications/:id/cancel-placement — undoes an acceptance. */
+export async function cancelPlacementReceivedApplication(
+  id: string,
+  reason: string | undefined,
+  transport?: ApiTransport,
+): Promise<void> {
+  const trimmed = reason?.trim();
+  await apiFetch(
+    `/applications/${encodeURIComponent(id)}/cancel-placement`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(trimmed ? { reason: trimmed } : {}),
+    },
+    transport,
+  );
+}
+
 /**
  * One of the user's own listings, by id. The endpoint relaxes its status gate
  * for the owner, so drafts and cancelled postings resolve, and a 404 means the

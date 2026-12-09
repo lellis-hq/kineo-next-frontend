@@ -10,6 +10,7 @@ import {
 } from "./application-decision-errors";
 import {
   acceptReceivedApplication,
+  cancelPlacementReceivedApplication,
   markApplicationViewed,
   rejectReceivedApplication,
   reopenReceivedApplication,
@@ -45,7 +46,7 @@ describe("received-application decisions", () => {
       return seen;
     };
 
-    const [viewed, shortlisted, accepted, rejected, reopened] =
+    const [viewed, shortlisted, accepted, rejected, reopened, cancelled] =
       await Promise.all([
         one((seen) => markApplicationViewed(APPLICATION_ID, recorder(seen))),
         one((seen) =>
@@ -60,6 +61,13 @@ describe("received-application decisions", () => {
         one((seen) =>
           reopenReceivedApplication(APPLICATION_ID, recorder(seen)),
         ),
+        one((seen) =>
+          cancelPlacementReceivedApplication(
+            APPLICATION_ID,
+            undefined,
+            recorder(seen),
+          ),
+        ),
       ]);
 
     expect(viewed).toEqual([`PATCH /applications/${APPLICATION_ID}/view`]);
@@ -72,6 +80,9 @@ describe("received-application decisions", () => {
       // No reason, no object: an empty payload does not travel.
     ]);
     expect(reopened).toEqual([`PATCH /applications/${APPLICATION_ID}/reopen`]);
+    expect(cancelled).toEqual([
+      `PATCH /applications/${APPLICATION_ID}/cancel-placement`,
+    ]);
   });
 
   test("sends the trimmed reason only when the practice wrote one", async () => {

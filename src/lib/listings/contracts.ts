@@ -5,6 +5,7 @@
 
 import type {
   ApiApplicationRow,
+  ApplicationAction,
   ApplicationDecisionSource,
   ApplicationStatus,
   ProfileType,
@@ -130,6 +131,8 @@ export interface ReceivedApplication {
   /** True once the practice has opened the application (viewedAt set). */
   viewed: boolean;
   viewedAt?: string;
+  /** Commands the backend still allows for this caller. */
+  availableActions: ApplicationAction[];
   applicant: ApplicationApplicant;
   raw: ApiApplicationRow;
 }

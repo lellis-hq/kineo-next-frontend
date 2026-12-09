@@ -88,6 +88,19 @@ export const APPLICATION_STATUSES = [
 
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
 
+/** What the caller may still do with an application, decided by the backend. */
+export const APPLICATION_ACTIONS = [
+  "SHORTLIST",
+  "ACCEPT",
+  "REJECT",
+  "WITHDRAW",
+  "REOPEN",
+  "CANCEL_WITHDRAWAL",
+  "CANCEL_PLACEMENT",
+] as const;
+
+export type ApplicationAction = (typeof APPLICATION_ACTIONS)[number];
+
 /**
  * Which outcome ended the application; null while it is open. Mirrors the
  * backend's `DecisionSource` enum. `SYSTEM` is an account erasure: `WITHDRAWN`

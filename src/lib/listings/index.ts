@@ -75,6 +75,7 @@ export type {
 export {
   acceptReceivedApplication,
   cancelListing,
+  cancelPlacementReceivedApplication,
   closeListing,
   createListing,
   deleteListing,

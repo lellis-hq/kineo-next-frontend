@@ -22,6 +22,7 @@ const candidate = (
     anonymized: false,
   },
   raw: {} as ReceivedApplication["raw"],
+  availableActions: [],
   ...overrides,
 });
 

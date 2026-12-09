@@ -6,6 +6,7 @@ import { isAwaitingDecision } from "@/lib/applications";
 import {
   acceptReceivedApplication,
   applicationDecisionErrorMessage,
+  cancelPlacementReceivedApplication,
   fetchListingApplications,
   markApplicationViewed,
   type ReceivedApplication,
@@ -212,6 +213,14 @@ export function useCandidateDecisions({
     [decide],
   );
 
+  const cancelPlacement = useCallback(
+    (application: ReceivedApplication) =>
+      decide(application, "PENDING", () =>
+        cancelPlacementReceivedApplication(application.id, undefined),
+      ),
+    [decide],
+  );
+
   const closeDossier = useCallback(() => setDrawerId(null), []);
 
   const drawerApplication = useMemo(
@@ -235,5 +244,6 @@ export function useCandidateDecisions({
     accept,
     reject,
     reopen,
+    cancelPlacement,
   };
 }

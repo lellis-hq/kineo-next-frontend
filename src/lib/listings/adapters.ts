@@ -8,6 +8,7 @@ import { SPECIALTY_LABELS, SPECIALTY_SHORT_LABELS } from "../profile";
 import type {
   ApiApplicationRow,
   ApiReplacementListing,
+  ApplicationAction,
   ApplicationDecisionSource,
   ReplacementListingStatus,
 } from "../types/api";
@@ -114,6 +115,12 @@ export function adaptReceivedApplication(
     withdrawnReason: application.withdrawnReason?.trim() || undefined,
     viewed: Boolean(application.viewedAt),
     viewedAt: application.viewedAt ?? undefined,
+    availableActions:
+      (
+        application as ApiApplicationRow & {
+          availableActions?: ApplicationAction[];
+        }
+      ).availableActions ?? [],
     applicant,
     raw: application,
   };
