@@ -481,6 +481,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/applications/{id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the status history of an application */
+        get: operations["ApplicationsController_findEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/applications/{id}": {
         parameters: {
             query?: never;
@@ -567,6 +584,23 @@ export interface paths {
         patch: operations["ApplicationsController_reject"];
         trace?: never;
     };
+    "/applications/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Reopen a rejected application */
+        patch: operations["ApplicationsController_reopen"];
+        trace?: never;
+    };
     "/applications/{id}/withdraw": {
         parameters: {
             query?: never;
@@ -584,6 +618,40 @@ export interface paths {
         patch: operations["ApplicationsController_withdraw"];
         trace?: never;
     };
+    "/applications/{id}/cancel-placement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Cancel the placement of an accepted application */
+        patch: operations["ApplicationsController_cancelPlacement"];
+        trace?: never;
+    };
+    "/applications/{id}/cancel-withdrawal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Cancel your own withdrawal */
+        patch: operations["ApplicationsController_cancelWithdrawal"];
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -591,7 +659,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Liveness probe, and readiness with ?deep=1 */
+        /** Liveness probe, and readiness with ?deep=1 (token in a header or the query) */
         get: operations["HealthController_check"];
         put?: never;
         post?: never;
@@ -686,30 +754,30 @@ export interface components {
             longitude?: number;
             /** @description Whether the profile is visible in the public directory */
             isPublic?: boolean;
-            /** @description Contact phone; shown on the member's own profile only */
+            /** @description Personal contact line; owner-only, never published in the directory */
             phone?: string;
-            /** @description Free-text professional presentation */
+            /** @description Free-text presentation of the practitioner */
             bio?: string;
             /**
-             * @description Whether the member is open to a replacement right now
+             * @description Calendar status: available, soon, or paused
              * @enum {string}
              */
             availabilityStatus?: "AVAILABLE" | "SOON" | "PAUSED";
-            /** @description Earliest start date, when not available right away */
-            availableFrom?: string;
-            /** @description How far the member accepts to travel, in kilometres */
-            radiusKm?: number;
-            /** @description Minimum accepted revenue share, in percent */
-            minRetrocession?: number;
             /**
-             * @description Clinical acts mastered, from the closed reference list
-             * @enum {string}
+             * Format: date
+             * @description When the calendar opens again, as an ISO date (YYYY-MM-DD); meaningful for the SOON status
              */
-            clinicalActs?: Array<"OMNIPRATIQUE" | "ENDODONTIE_MECANISEE" | "PROTHESE_FIXEE" | "EMPREINTE_OPTIQUE" | "CHIRURGIE_ORALE" | "PEDODONTIE" | "IMPLANTOLOGIE" | "PARODONTOLOGIE">;
-            /** @description Practice-management software the member masters */
-            software?: Array<string>;
-            /** @description Imaging and optical-impression equipment */
-            imagingEquipment?: Array<string>;
+            availableFrom?: string;
+            /** @description Travel radius the replacement accepts, in kilometres */
+            radiusKm?: number;
+            /** @description Minimum fee retrocession accepted, in percent */
+            minRetrocession?: number;
+            /** @description Clinical acts the practitioner is comfortable performing */
+            clinicalActs?: ("OMNIPRATIQUE" | "ENDODONTIE_MECANISEE" | "PROTHESE_FIXEE" | "EMPREINTE_OPTIQUE" | "CHIRURGIE_ORALE" | "PEDODONTIE" | "IMPLANTOLOGIE" | "PARODONTOLOGIE")[];
+            /** @description Practice software the practitioner uses */
+            software?: string[];
+            /** @description Imaging equipment the practitioner can operate */
+            imagingEquipment?: string[];
         };
         Profile: {
             id: string;
@@ -727,18 +795,17 @@ export interface components {
             departmentCode: string | null;
             latitude: number | null;
             longitude: number | null;
-            phone?: string | null;
-            bio?: string | null;
+            phone: string | null;
+            bio: string | null;
             /** @enum {string} */
-            availabilityStatus?: "AVAILABLE" | "SOON" | "PAUSED";
+            availabilityStatus: "AVAILABLE" | "SOON" | "PAUSED";
             /** Format: date-time */
-            availableFrom?: string | null;
-            radiusKm?: number | null;
-            minRetrocession?: number | null;
-            /** @enum {string} */
-            clinicalActs?: Array<"OMNIPRATIQUE" | "ENDODONTIE_MECANISEE" | "PROTHESE_FIXEE" | "EMPREINTE_OPTIQUE" | "CHIRURGIE_ORALE" | "PEDODONTIE" | "IMPLANTOLOGIE" | "PARODONTOLOGIE">;
-            software?: Array<string>;
-            imagingEquipment?: Array<string>;
+            availableFrom: string | null;
+            radiusKm: number | null;
+            minRetrocession: number | null;
+            clinicalActs: ("OMNIPRATIQUE" | "ENDODONTIE_MECANISEE" | "PROTHESE_FIXEE" | "EMPREINTE_OPTIQUE" | "CHIRURGIE_ORALE" | "PEDODONTIE" | "IMPLANTOLOGIE" | "PARODONTOLOGIE")[];
+            software: string[];
+            imagingEquipment: string[];
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -759,6 +826,16 @@ export interface components {
                 departmentCode: string | null;
                 latitude: number | null;
                 longitude: number | null;
+                bio: string | null;
+                /** @enum {string} */
+                availabilityStatus: "AVAILABLE" | "SOON" | "PAUSED";
+                /** Format: date-time */
+                availableFrom: string | null;
+                radiusKm: number | null;
+                minRetrocession: number | null;
+                clinicalActs: ("OMNIPRATIQUE" | "ENDODONTIE_MECANISEE" | "PROTHESE_FIXEE" | "EMPREINTE_OPTIQUE" | "CHIRURGIE_ORALE" | "PEDODONTIE" | "IMPLANTOLOGIE" | "PARODONTOLOGIE")[];
+                software: string[];
+                imagingEquipment: string[];
                 /** Format: date-time */
                 createdAt: string;
                 /** Format: date-time */
@@ -785,17 +862,16 @@ export interface components {
             departmentCode: string | null;
             latitude: number | null;
             longitude: number | null;
-            bio?: string | null;
+            bio: string | null;
             /** @enum {string} */
-            availabilityStatus?: "AVAILABLE" | "SOON" | "PAUSED";
+            availabilityStatus: "AVAILABLE" | "SOON" | "PAUSED";
             /** Format: date-time */
-            availableFrom?: string | null;
-            radiusKm?: number | null;
-            minRetrocession?: number | null;
-            /** @enum {string} */
-            clinicalActs?: Array<"OMNIPRATIQUE" | "ENDODONTIE_MECANISEE" | "PROTHESE_FIXEE" | "EMPREINTE_OPTIQUE" | "CHIRURGIE_ORALE" | "PEDODONTIE" | "IMPLANTOLOGIE" | "PARODONTOLOGIE">;
-            software?: Array<string>;
-            imagingEquipment?: Array<string>;
+            availableFrom: string | null;
+            radiusKm: number | null;
+            minRetrocession: number | null;
+            clinicalActs: ("OMNIPRATIQUE" | "ENDODONTIE_MECANISEE" | "PROTHESE_FIXEE" | "EMPREINTE_OPTIQUE" | "CHIRURGIE_ORALE" | "PEDODONTIE" | "IMPLANTOLOGIE" | "PARODONTOLOGIE")[];
+            software: string[];
+            imagingEquipment: string[];
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -828,6 +904,30 @@ export interface components {
             longitude?: number;
             /** @description Whether the profile is visible in the public directory */
             isPublic?: boolean;
+            /** @description Personal contact line; owner-only, never published in the directory */
+            phone?: string;
+            /** @description Free-text presentation of the practitioner */
+            bio?: string;
+            /**
+             * @description Calendar status: available, soon, or paused
+             * @enum {string}
+             */
+            availabilityStatus?: "AVAILABLE" | "SOON" | "PAUSED";
+            /**
+             * Format: date
+             * @description When the calendar opens again, as an ISO date (YYYY-MM-DD); meaningful for the SOON status
+             */
+            availableFrom?: string;
+            /** @description Travel radius the replacement accepts, in kilometres */
+            radiusKm?: number;
+            /** @description Minimum fee retrocession accepted, in percent */
+            minRetrocession?: number;
+            /** @description Clinical acts the practitioner is comfortable performing */
+            clinicalActs?: ("OMNIPRATIQUE" | "ENDODONTIE_MECANISEE" | "PROTHESE_FIXEE" | "EMPREINTE_OPTIQUE" | "CHIRURGIE_ORALE" | "PEDODONTIE" | "IMPLANTOLOGIE" | "PARODONTOLOGIE")[];
+            /** @description Practice software the practitioner uses */
+            software?: string[];
+            /** @description Imaging equipment the practitioner can operate */
+            imagingEquipment?: string[];
         };
         CreatePracticeDto: {
             /** @description Name of the practice or clinic */
@@ -953,7 +1053,7 @@ export interface components {
             /** @enum {string} */
             specialty: "GENERALIST" | "DENTIST" | "DERMATOLOGIST" | "PSYCHIATRIST" | "OTHER";
             /** @enum {string} */
-            status: "DRAFT" | "OPEN" | "IN_DISCUSSION" | "FULL" | "FILLED" | "CLOSED" | "CLOSED_NO_CANDIDATE" | "CANCELLED";
+            status: "DRAFT" | "OPEN" | "FILLED" | "CLOSED" | "CANCELLED";
             urgent: boolean;
             description: string | null;
             maxApplications: number | null;
@@ -982,7 +1082,7 @@ export interface components {
                 /** @enum {string} */
                 specialty: "GENERALIST" | "DENTIST" | "DERMATOLOGIST" | "PSYCHIATRIST" | "OTHER";
                 /** @enum {string} */
-                status: "DRAFT" | "OPEN" | "IN_DISCUSSION" | "FULL" | "FILLED" | "CLOSED" | "CLOSED_NO_CANDIDATE" | "CANCELLED";
+                status: "DRAFT" | "OPEN" | "FILLED" | "CLOSED" | "CANCELLED";
                 urgent: boolean;
                 maxApplications: number | null;
                 applicationsCount: number;
@@ -1000,11 +1100,8 @@ export interface components {
                     total: number;
                     DRAFT: number;
                     OPEN: number;
-                    IN_DISCUSSION: number;
-                    FULL: number;
                     FILLED: number;
                     CLOSED: number;
-                    CLOSED_NO_CANDIDATE: number;
                     CANCELLED: number;
                 };
                 nextRecruitingListing?: {
@@ -1107,6 +1204,7 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+            availableActions?: ("SHORTLIST" | "ACCEPT" | "REJECT" | "WITHDRAW" | "REOPEN" | "CANCEL_WITHDRAWAL" | "CANCEL_PLACEMENT")[];
             listing?: {
                 id: string;
                 title: string;
@@ -1117,7 +1215,7 @@ export interface components {
                 /** @enum {string} */
                 specialty: "GENERALIST" | "DENTIST" | "DERMATOLOGIST" | "PSYCHIATRIST" | "OTHER";
                 /** @enum {string} */
-                status: "DRAFT" | "OPEN" | "IN_DISCUSSION" | "FULL" | "FILLED" | "CLOSED" | "CLOSED_NO_CANDIDATE" | "CANCELLED";
+                status: "DRAFT" | "OPEN" | "FILLED" | "CLOSED" | "CANCELLED";
                 urgent: boolean;
                 description: string | null;
                 practice: {
@@ -1166,6 +1264,7 @@ export interface components {
                 createdAt: string;
                 /** Format: date-time */
                 updatedAt: string;
+                availableActions?: ("SHORTLIST" | "ACCEPT" | "REJECT" | "WITHDRAW" | "REOPEN" | "CANCEL_WITHDRAWAL" | "CANCEL_PLACEMENT")[];
                 listing?: {
                     id: string;
                     title: string;
@@ -1176,7 +1275,7 @@ export interface components {
                     /** @enum {string} */
                     specialty: "GENERALIST" | "DENTIST" | "DERMATOLOGIST" | "PSYCHIATRIST" | "OTHER";
                     /** @enum {string} */
-                    status: "DRAFT" | "OPEN" | "IN_DISCUSSION" | "FULL" | "FILLED" | "CLOSED" | "CLOSED_NO_CANDIDATE" | "CANCELLED";
+                    status: "DRAFT" | "OPEN" | "FILLED" | "CLOSED" | "CANCELLED";
                     urgent: boolean;
                     practice: {
                         id: string;
@@ -1222,6 +1321,18 @@ export interface components {
                 respondedCount?: number;
             };
         };
+        ApplicationEvent: {
+            id: string;
+            /** @enum {string|null} */
+            fromStatus: "PENDING" | "SHORTLISTED" | "ACCEPTED" | "REJECTED" | "WITHDRAWN" | null;
+            /** @enum {string} */
+            toStatus: "PENDING" | "SHORTLISTED" | "ACCEPTED" | "REJECTED" | "WITHDRAWN";
+            /** @enum {string} */
+            actor: "PRACTICE" | "CANDIDATE" | "PLATFORM" | "SYSTEM";
+            reason: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
         RejectApplicationDto: {
             /** @description Optional reason shared with the applicant */
             rejectionReason?: string;
@@ -1229,6 +1340,10 @@ export interface components {
         WithdrawApplicationDto: {
             /** @description Optional reason for withdrawing */
             withdrawnReason?: string;
+        };
+        CancelPlacementDto: {
+            /** @description Optional reason for cancelling the placement */
+            reason?: string;
         };
         UpdateApplicationDto: {
             /** @description Updated message, only editable while the application is pending */
@@ -1960,8 +2075,8 @@ export interface operations {
                 q?: string;
                 /** @description Filter urgent listings only */
                 urgent?: boolean | "true" | "false";
-                /** @description Filter by status. Only meaningful on the caller's own listings: the public feed is always the applicable set, OPEN and IN_DISCUSSION. */
-                status?: "DRAFT" | "OPEN" | "IN_DISCUSSION" | "FULL" | "FILLED" | "CLOSED" | "CLOSED_NO_CANDIDATE" | "CANCELLED";
+                /** @description Filter by status, comma-separated for several. Only meaningful on the caller's own listings: the public feed is always the applicable set, OPEN and IN_DISCUSSION. */
+                status?: ("DRAFT" | "OPEN" | "FILLED" | "CLOSED" | "CANCELLED")[];
                 /** @description Only listings starting on or after this date (ISO 8601) */
                 startDateFrom?: string;
                 /** @description Only listings starting on or before this date (ISO 8601) */
@@ -2046,8 +2161,8 @@ export interface operations {
                 q?: string;
                 /** @description Filter urgent listings only */
                 urgent?: boolean | "true" | "false";
-                /** @description Filter by status. Only meaningful on the caller's own listings: the public feed is always the applicable set, OPEN and IN_DISCUSSION. */
-                status?: "DRAFT" | "OPEN" | "IN_DISCUSSION" | "FULL" | "FILLED" | "CLOSED" | "CLOSED_NO_CANDIDATE" | "CANCELLED";
+                /** @description Filter by status, comma-separated for several. Only meaningful on the caller's own listings: the public feed is always the applicable set, OPEN and IN_DISCUSSION. */
+                status?: ("DRAFT" | "OPEN" | "FILLED" | "CLOSED" | "CANCELLED")[];
                 /** @description Only listings starting on or after this date (ISO 8601) */
                 startDateFrom?: string;
                 /** @description Only listings starting on or before this date (ISO 8601) */
@@ -2099,8 +2214,8 @@ export interface operations {
                 q?: string;
                 /** @description Filter urgent listings only */
                 urgent?: boolean | "true" | "false";
-                /** @description Filter by status. Only meaningful on the caller's own listings: the public feed is always the applicable set, OPEN and IN_DISCUSSION. */
-                status?: "DRAFT" | "OPEN" | "IN_DISCUSSION" | "FULL" | "FILLED" | "CLOSED" | "CLOSED_NO_CANDIDATE" | "CANCELLED";
+                /** @description Filter by status, comma-separated for several. Only meaningful on the caller's own listings: the public feed is always the applicable set, OPEN and IN_DISCUSSION. */
+                status?: ("DRAFT" | "OPEN" | "FILLED" | "CLOSED" | "CANCELLED")[];
                 /** @description Only listings starting on or after this date (ISO 8601) */
                 startDateFrom?: string;
                 /** @description Only listings starting on or before this date (ISO 8601) */
@@ -2146,8 +2261,8 @@ export interface operations {
                 q?: string;
                 /** @description Filter urgent listings only */
                 urgent?: boolean | "true" | "false";
-                /** @description Filter by status. Only meaningful on the caller's own listings: the public feed is always the applicable set, OPEN and IN_DISCUSSION. */
-                status?: "DRAFT" | "OPEN" | "IN_DISCUSSION" | "FULL" | "FILLED" | "CLOSED" | "CLOSED_NO_CANDIDATE" | "CANCELLED";
+                /** @description Filter by status, comma-separated for several. Only meaningful on the caller's own listings: the public feed is always the applicable set, OPEN and IN_DISCUSSION. */
+                status?: ("DRAFT" | "OPEN" | "FILLED" | "CLOSED" | "CANCELLED")[];
                 /** @description Only listings starting on or after this date (ISO 8601) */
                 startDateFrom?: string;
                 /** @description Only listings starting on or before this date (ISO 8601) */
@@ -2197,8 +2312,8 @@ export interface operations {
                 q?: string;
                 /** @description Filter urgent listings only */
                 urgent?: boolean | "true" | "false";
-                /** @description Filter by status. Only meaningful on the caller's own listings: the public feed is always the applicable set, OPEN and IN_DISCUSSION. */
-                status?: "DRAFT" | "OPEN" | "IN_DISCUSSION" | "FULL" | "FILLED" | "CLOSED" | "CLOSED_NO_CANDIDATE" | "CANCELLED";
+                /** @description Filter by status, comma-separated for several. Only meaningful on the caller's own listings: the public feed is always the applicable set, OPEN and IN_DISCUSSION. */
+                status?: ("DRAFT" | "OPEN" | "FILLED" | "CLOSED" | "CANCELLED")[];
                 /** @description Only listings starting on or after this date (ISO 8601) */
                 startDateFrom?: string;
                 /** @description Only listings starting on or before this date (ISO 8601) */
@@ -2613,6 +2728,37 @@ export interface operations {
             };
         };
     };
+    ApplicationsController_findEvents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The application's status events, oldest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationEvent"][];
+                };
+            };
+            /** @description Application not found or no access */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     ApplicationsController_findOne: {
         parameters: {
             query?: never;
@@ -2807,6 +2953,37 @@ export interface operations {
             };
         };
     };
+    ApplicationsController_reopen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The application, pending again */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Application"];
+                };
+            };
+            /** @description Application cannot be reopened in its current status */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"] | components["schemas"]["ApiValidationError"];
+                };
+            };
+        };
+    };
     ApplicationsController_withdraw: {
         parameters: {
             query?: never;
@@ -2842,13 +3019,83 @@ export interface operations {
             };
         };
     };
+    ApplicationsController_cancelPlacement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelPlacementDto"];
+            };
+        };
+        responses: {
+            /** @description The application, pending again */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Application"];
+                };
+            };
+            /** @description Application has no active placement */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"] | components["schemas"]["ApiValidationError"];
+                };
+            };
+        };
+    };
+    ApplicationsController_cancelWithdrawal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The application, back in its previous status */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Application"];
+                };
+            };
+            /** @description Application has not been withdrawn */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"] | components["schemas"]["ApiValidationError"];
+                };
+            };
+        };
+    };
     HealthController_check: {
         parameters: {
             query: {
                 deep: string;
                 token: string;
             };
-            header?: never;
+            header: {
+                authorization: string;
+                /** @description Deep-probe token. `Authorization: Bearer <token>` is accepted too; `?token=` still works but is deprecated. */
+                "x-health-token"?: string;
+            };
             path?: never;
             cookie?: never;
         };

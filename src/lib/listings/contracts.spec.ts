@@ -35,8 +35,6 @@ describe("LISTING_STATUS_META", () => {
 
   test("counts a listing that can still receive an application as recruiting", () => {
     expect(RECRUITING_STATUSES.has("OPEN")).toBe(true);
-    expect(RECRUITING_STATUSES.has("IN_DISCUSSION")).toBe(true);
-    expect(RECRUITING_STATUSES.has("FULL")).toBe(true);
     expect(RECRUITING_STATUSES.has("FILLED")).toBe(false);
     expect(RECRUITING_STATUSES.has("CANCELLED")).toBe(false);
   });

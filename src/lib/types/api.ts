@@ -30,11 +30,8 @@ export type ApiStoredFile = Wire["StoredFileDto"];
 export const REPLACEMENT_LISTING_STATUSES = [
   "DRAFT",
   "OPEN",
-  "IN_DISCUSSION",
-  "FULL",
   "FILLED",
   "CLOSED",
-  "CLOSED_NO_CANDIDATE",
   "CANCELLED",
 ] as const;
 

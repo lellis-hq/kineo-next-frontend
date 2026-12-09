@@ -3,9 +3,7 @@ import {
   ActivityIcon,
   CheckIcon,
   ClockIcon,
-  FileTextIcon,
   LayersIcon,
-  UsersIcon,
 } from "@/components/atoms/icons";
 import type { LISTING_STATUS_META } from "@/lib/listings";
 
@@ -20,10 +18,7 @@ export const STATUS_MARKS: Record<
 > = {
   DRAFT: LayersIcon,
   OPEN: ActivityIcon,
-  IN_DISCUSSION: FileTextIcon,
-  FULL: UsersIcon,
   FILLED: CheckIcon,
   CLOSED: ClockIcon,
-  CLOSED_NO_CANDIDATE: ClockIcon,
   CANCELLED: ClockIcon,
 };

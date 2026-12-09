@@ -141,7 +141,7 @@ describe("fetchMyListings", () => {
     const seen: string[] = [];
 
     await fetchMyListings(
-      { statuses: ["OPEN", "IN_DISCUSSION", "FULL"], page: 1, limit: 20 },
+      { statuses: ["OPEN", "FILLED"], page: 1, limit: 20 },
       (path) => {
         seen.push(path);
         return Promise.reject(new Error("spec stops here"));
@@ -149,6 +149,6 @@ describe("fetchMyListings", () => {
     ).catch(() => {});
 
     const query = new URLSearchParams(seen[0]?.split("?")[1] ?? "");
-    expect(query.get("status")).toBe("OPEN,IN_DISCUSSION,FULL");
+    expect(query.get("status")).toBe("OPEN,FILLED");
   });
 });

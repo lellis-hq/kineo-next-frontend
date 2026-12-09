@@ -115,6 +115,6 @@ describe("API contract parity", () => {
     expect(APPLICATION_STATUSES.length).toBe(5);
     expect(APPLICATION_DECISION_SOURCES.length).toBe(4);
     expect(APPLICATION_REJECTION_BUCKETS.length).toBe(3);
-    expect(REPLACEMENT_LISTING_STATUSES.length).toBe(8);
+    expect(REPLACEMENT_LISTING_STATUSES.length).toBe(5);
   });
 });

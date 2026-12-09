@@ -171,11 +171,11 @@ describe("adaptMyListingsRail", () => {
   test("reads the recruiting total from the server counts, not the page", () => {
     const rail = adaptMyListingsRail(
       [listing()],
-      counts({ OPEN: 2, FULL: 1, total: 10 }),
+      counts({ OPEN: 2, FILLED: 1, total: 10 }),
     );
 
-    expect(rail.recruitingTotal).toBe(3);
-    expect(rail.filledPercent).toBe(0);
+    expect(rail.recruitingTotal).toBe(2);
+    expect(rail.filledPercent).toBe(10);
   });
 });
 

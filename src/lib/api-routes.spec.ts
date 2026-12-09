@@ -10,7 +10,9 @@ import type { ApiTransport } from "./api-client";
 import {
   APPLICATIONS_PAGE_SIZE,
   applyToListing,
+  cancelWithdrawal,
   fetchApplicationDetail,
+  fetchApplicationEvents,
   fetchApplicationsData,
   updateApplicationMessage,
   withdrawApplication,
@@ -34,12 +36,14 @@ import {
 import {
   acceptReceivedApplication,
   cancelListing,
+  cancelPlacementReceivedApplication,
   closeListing,
   fetchListingApplications,
   fetchMyListing,
   fetchMyListings,
   markApplicationViewed,
   rejectReceivedApplication,
+  reopenReceivedApplication,
   shortlistReceivedApplication,
 } from "./listings/service";
 import {
@@ -116,12 +120,16 @@ const DOCUMENTED_ROUTES = [
   "GET /applications/mine",
   "GET /applications/listing/{listingId}",
   "GET /applications/{id}",
+  "GET /applications/{id}/events",
   "PATCH /applications/{id}",
   "PATCH /applications/{id}/view",
   "PATCH /applications/{id}/shortlist",
   "PATCH /applications/{id}/accept",
   "PATCH /applications/{id}/reject",
+  "PATCH /applications/{id}/reopen",
   "PATCH /applications/{id}/withdraw",
+  "PATCH /applications/{id}/cancel-withdrawal",
+  "PATCH /applications/{id}/cancel-placement",
   "POST /applications/{id}/cv",
   "GET /applications/{id}/cv",
 
@@ -239,6 +247,22 @@ const AUDITED: readonly AuditCase[] = [
   {
     operation: "PATCH /applications/{id}/reject",
     call: (t) => rejectReceivedApplication("a0", undefined, t),
+  },
+  {
+    operation: "PATCH /applications/{id}/reopen",
+    call: (t) => reopenReceivedApplication("a0", t),
+  },
+  {
+    operation: "PATCH /applications/{id}/cancel-placement",
+    call: (t) => cancelPlacementReceivedApplication("a0", undefined, t),
+  },
+  {
+    operation: "PATCH /applications/{id}/cancel-withdrawal",
+    call: (t) => cancelWithdrawal("a0", t),
+  },
+  {
+    operation: "GET /applications/{id}/events",
+    call: (t) => fetchApplicationEvents("a0", t),
   },
 
   // Files and CV snapshots

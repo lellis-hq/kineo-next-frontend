@@ -40,18 +40,6 @@ export const LISTING_STATUS_META = {
     tone: "info",
     recruiting: true,
   },
-  IN_DISCUSSION: {
-    label: "Candidatures en cours",
-    shortLabel: "En discussion",
-    tone: "warning",
-    recruiting: true,
-  },
-  FULL: {
-    label: "Complet",
-    shortLabel: "Complet",
-    tone: "warning",
-    recruiting: true,
-  },
   FILLED: {
     label: "Pourvue",
     shortLabel: "Pourvue",
@@ -61,12 +49,6 @@ export const LISTING_STATUS_META = {
   CLOSED: {
     label: "Clôturée",
     shortLabel: "Clôturée",
-    tone: "neutral",
-    recruiting: false,
-  },
-  CLOSED_NO_CANDIDATE: {
-    label: "Clôturée sans remplaçant",
-    shortLabel: "Sans remp.",
     tone: "neutral",
     recruiting: false,
   },
@@ -145,11 +127,11 @@ export const RECRUITING_STATUSES: ReadonlySet<ReplacementListingStatus> =
 
 /** Statuses the backend lets an owner close; `FILLED` is closed, not cancelled. */
 export const CLOSABLE_LISTING_STATUSES: ReadonlySet<ReplacementListingStatus> =
-  new Set(["OPEN", "IN_DISCUSSION", "FULL", "FILLED"]);
+  new Set(["OPEN", "FILLED"]);
 
 /** Statuses the backend lets an owner cancel: anything not yet terminal. */
 export const CANCELABLE_LISTING_STATUSES: ReadonlySet<ReplacementListingStatus> =
-  new Set(["DRAFT", "OPEN", "IN_DISCUSSION", "FULL"]);
+  new Set(["DRAFT", "OPEN"]);
 
 /**
  * Filter buckets above the list: one chip per situation, each naming the
@@ -158,11 +140,7 @@ export const CANCELABLE_LISTING_STATUSES: ReadonlySet<ReplacementListingStatus> 
 export type ListingsFilter =
   | "ALL"
   | "RECRUITING"
-  | "OPEN"
-  | "IN_DISCUSSION"
-  | "FULL"
   | "FILLED"
-  | "NO_CANDIDATE"
   | "CLOSED"
   | "DRAFT";
 
@@ -180,23 +158,11 @@ export const LISTING_FILTERS: readonly ListingsFilterOption[] = [
     label: "En cours",
     statuses: [...RECRUITING_STATUSES],
   },
-  { id: "OPEN", label: "Ouvertes", statuses: ["OPEN"] },
-  { id: "IN_DISCUSSION", label: "En discussion", statuses: ["IN_DISCUSSION"] },
-  {
-    id: "FULL",
-    label: "Capacité atteinte",
-    statuses: ["FULL"],
-  },
   { id: "FILLED", label: "Pourvues", statuses: ["FILLED"] },
-  {
-    id: "NO_CANDIDATE",
-    label: "Sans remplaçant",
-    statuses: ["CLOSED_NO_CANDIDATE"],
-  },
   {
     id: "CLOSED",
     label: "Terminées",
-    statuses: ["CLOSED", "CLOSED_NO_CANDIDATE", "CANCELLED"],
+    statuses: ["CLOSED", "CANCELLED"],
   },
   { id: "DRAFT", label: "Brouillons", statuses: ["DRAFT"] },
 ] as const;
