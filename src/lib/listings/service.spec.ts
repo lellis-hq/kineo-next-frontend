@@ -4,7 +4,7 @@ import {
   LISTING_TRANSITION_CODES,
   listingActionErrorMessage,
 } from "./listing-errors";
-import type { ListingActionKind } from "./service";
+import { fetchMyListings, type ListingActionKind } from "./service";
 
 /** A refusal as the backend sends it: a 400 carrying a code and English prose. */
 function refusal(
@@ -133,5 +133,22 @@ describe("listingActionErrorMessage", () => {
     );
     expect(message.length).toBeGreaterThan(0);
     expect(message).not.toContain("fetch failed");
+  });
+});
+
+describe("fetchMyListings", () => {
+  test("asks for every status of a bucket in one request", async () => {
+    const seen: string[] = [];
+
+    await fetchMyListings(
+      { statuses: ["OPEN", "IN_DISCUSSION", "FULL"], page: 1, limit: 20 },
+      (path) => {
+        seen.push(path);
+        return Promise.reject(new Error("spec stops here"));
+      },
+    ).catch(() => {});
+
+    const query = new URLSearchParams(seen[0]?.split("?")[1] ?? "");
+    expect(query.get("status")).toBe("OPEN,IN_DISCUSSION,FULL");
   });
 });
