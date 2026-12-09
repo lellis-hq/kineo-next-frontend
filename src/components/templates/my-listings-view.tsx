@@ -1,27 +1,22 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  PlusIcon,
-  SearchIcon,
-  SearchXIcon,
-  ZapIcon,
-} from "@/components/atoms/icons";
+import { useCallback, useMemo, useState } from "react";
+import { PlusIcon, ZapIcon } from "@/components/atoms/icons";
 import { SelectPill } from "@/components/atoms/select-pill";
 import { Skeleton } from "@/components/atoms/skeleton";
-import { CompactPager } from "@/components/molecules/compact-pager";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { InlineAlert } from "@/components/molecules/inline-alert";
-import { OfferListRow } from "@/components/molecules/offer-list-row";
 import { CandidateDrawer } from "@/components/organisms/candidate-drawer";
 import type { ListingAction } from "@/components/organisms/listing-actions";
 import { ListingFormDrawer } from "@/components/organisms/listing-form-drawer";
 import { ListingInspector } from "@/components/organisms/listing-inspector";
+import { MyListingsRail } from "@/components/organisms/my-listings-rail";
 import { errorMessage } from "@/lib/api-errors";
 import { plural } from "@/lib/format";
 import { useCandidateDecisions } from "@/lib/hooks/use-candidate-decisions";
 import { useListingAction } from "@/lib/hooks/use-listing-action";
 import { useListingPhotos } from "@/lib/hooks/use-listing-photos";
+import { usePilotageView } from "@/lib/hooks/use-pilotage-view";
 import { SITE_SHELL } from "@/lib/layout";
 import {
   ACTION_SUCCESS,
@@ -34,8 +29,6 @@ import {
   type PilotageSortKey,
   publishListing,
   recruitingCount,
-  searchListings,
-  sortPilotageListings,
 } from "@/lib/listings";
 import type { MyListingsPageSize } from "@/lib/page-size";
 import { fetchMyPractices, type MyPractice } from "@/lib/practices";
@@ -89,55 +82,27 @@ export function MyListingsView({
 }: MyListingsViewProps) {
   const buckets = listingFilterBuckets(counts);
 
-  const [query, setQuery] = useState("");
-  const [sortKey, setSortKey] = useState<PilotageSortKey>("recent");
-  const [selectedId, setSelectedId] = useState<string | null>(
-    listings[0]?.id ?? null,
-  );
   const [asking, setAsking] = useState<ListingAction | null>(null);
-  const [formMode, setFormMode] = useState<FormMode>(null);
-  // Below `lg` the inspector sits under the whole list: follow the selection.
-  // The ref starts on the initial selection, so a page load never scrolls.
-  const inspectorRef = useRef<HTMLDivElement>(null);
-  const followedIdRef = useRef<string | null>(listings[0]?.id ?? null);
-
-  useEffect(() => {
-    if (!selectedId || followedIdRef.current === selectedId) return;
-    followedIdRef.current = selectedId;
-    if (window.matchMedia("(min-width: 1024px)").matches) return;
-    const reduce = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    inspectorRef.current?.scrollIntoView({
-      behavior: reduce ? "auto" : "smooth",
-      block: "start",
-    });
-  }, [selectedId]);
-
-  const [practices, setPractices] = useState<MyPractice[]>([]);
-  const [lifecyclePending, setLifecyclePending] = useState(false);
   const [lifecycleError, setLifecycleError] = useState<string | null>(null);
-
-  const visibleListings = useMemo(
-    () => sortPilotageListings(searchListings(listings, query), sortKey),
-    [listings, query, sortKey],
-  );
-
-  const selectListing = useCallback((id: string | null) => {
-    setSelectedId(id);
+  const resetSelectionPanels = useCallback(() => {
     setAsking(null);
     setLifecycleError(null);
   }, []);
 
-  useEffect(() => {
-    if (
-      selectedId !== null &&
-      visibleListings.some((listing) => listing.id === selectedId)
-    ) {
-      return;
-    }
-    selectListing(visibleListings[0]?.id ?? null);
-  }, [visibleListings, selectedId, selectListing]);
+  const {
+    query,
+    setQuery,
+    sortKey,
+    setSortKey,
+    selectedId,
+    selectListing,
+    visibleListings,
+    inspectorRef,
+  } = usePilotageView(listings, resetSelectionPanels);
+
+  const [formMode, setFormMode] = useState<FormMode>(null);
+  const [practices, setPractices] = useState<MyPractice[]>([]);
+  const [lifecyclePending, setLifecyclePending] = useState(false);
 
   const {
     photos,
@@ -313,66 +278,23 @@ export function MyListingsView({
       ) : (
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           <div className="flex flex-col gap-3 lg:col-span-4">
-            <div className="relative w-full">
-              <SearchIcon
-                aria-hidden="true"
-                className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted"
-              />
-              <input
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Rechercher une annonce..."
-                aria-label="Rechercher par titre"
-                className="field-input w-full rounded-full py-2 pl-10 pr-4"
-              />
-            </div>
-
-            <div className="flex flex-col gap-3">
-              {loading ? (
-                <div className="flex flex-col gap-3" aria-hidden="true">
-                  {[0, 1, 2].map((row) => (
-                    <Skeleton key={row} className="h-28 bg-surface-2/60" />
-                  ))}
-                </div>
-              ) : visibleListings.length === 0 ? (
-                <div className="flex flex-col items-center gap-3 p-8 text-center">
-                  <SearchXIcon
-                    aria-hidden="true"
-                    className="size-8 text-muted"
-                  />
-                  <p className="text-sm text-muted">Aucune annonce trouvée.</p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuery("");
-                      if (urgentOnly) onUrgentToggle();
-                      if (currentFilter !== "ALL") onFilterChange("ALL");
-                    }}
-                    className="rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
-                  >
-                    Réinitialiser
-                  </button>
-                </div>
-              ) : (
-                visibleListings.map((listing) => (
-                  <OfferListRow
-                    key={listing.id}
-                    listing={listing}
-                    selected={listing.id === selectedId}
-                    onSelect={() => selectListing(listing.id)}
-                  />
-                ))
-              )}
-            </div>
-
-            <CompactPager
+            <MyListingsRail
+              query={query}
+              onQueryChange={setQuery}
+              listings={visibleListings}
+              selectedId={selectedId}
+              onSelect={selectListing}
+              loading={loading}
               page={page}
-              totalPages={totalPages}
               total={total}
+              totalPages={totalPages}
               pageSize={pageSize}
-              disabled={loading}
               onPageChange={onPageChange}
+              onReset={() => {
+                setQuery("");
+                if (urgentOnly) onUrgentToggle();
+                if (currentFilter !== "ALL") onFilterChange("ALL");
+              }}
             />
           </div>
 
