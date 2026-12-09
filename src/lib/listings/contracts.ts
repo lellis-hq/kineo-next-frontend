@@ -196,8 +196,7 @@ export const LISTING_FILTERS: readonly ListingsFilterOption[] = [
   {
     id: "CLOSED",
     label: "Terminées",
-    // `CLOSED_NO_CANDIDATE` has its own chip: that practice needs to publish again.
-    statuses: ["CLOSED", "CANCELLED"],
+    statuses: ["CLOSED", "CLOSED_NO_CANDIDATE", "CANCELLED"],
   },
   { id: "DRAFT", label: "Brouillons", statuses: ["DRAFT"] },
 ] as const;

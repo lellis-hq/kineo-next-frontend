@@ -45,6 +45,14 @@ type FormMode =
   | { kind: "edit"; listing: MyListing }
   | null;
 
+const PRIMARY_FILTER_IDS: ListingsFilter[] = [
+  "ALL",
+  "RECRUITING",
+  "FILLED",
+  "CLOSED",
+  "DRAFT",
+];
+
 export interface MyListingsViewProps {
   listings: MyListing[];
   counts: ListingStatusCounts;
@@ -88,6 +96,9 @@ export function MyListingsView({
   onRefresh,
 }: MyListingsViewProps) {
   const buckets = listingFilterBuckets(counts);
+  const primaryBuckets = buckets.filter((bucket) =>
+    PRIMARY_FILTER_IDS.includes(bucket.id),
+  );
 
   const [query, setQuery] = useState("");
   const [sortKey, setSortKey] = useState<PilotageSortKey>("recent");
@@ -250,7 +261,7 @@ export function MyListingsView({
 
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-2">
-            {buckets.map((bucket) => {
+            {primaryBuckets.map((bucket) => {
               const active = currentFilter === bucket.id;
               return (
                 <button
