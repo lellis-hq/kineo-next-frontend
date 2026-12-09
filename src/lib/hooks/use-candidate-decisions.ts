@@ -11,6 +11,7 @@ import {
   type ReceivedApplication,
   type ReceivedApplicationCounts,
   rejectReceivedApplication,
+  reopenReceivedApplication,
   shortlistReceivedApplication,
 } from "@/lib/listings";
 
@@ -203,6 +204,14 @@ export function useCandidateDecisions({
     [decide],
   );
 
+  const reopen = useCallback(
+    (application: ReceivedApplication) =>
+      decide(application, "PENDING", () =>
+        reopenReceivedApplication(application.id),
+      ),
+    [decide],
+  );
+
   const closeDossier = useCallback(() => setDrawerId(null), []);
 
   const drawerApplication = useMemo(
@@ -225,5 +234,6 @@ export function useCandidateDecisions({
     shortlist,
     accept,
     reject,
+    reopen,
   };
 }

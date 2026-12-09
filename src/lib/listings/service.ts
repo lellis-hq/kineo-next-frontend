@@ -230,6 +230,18 @@ export async function rejectReceivedApplication(
   );
 }
 
+/** PATCH /applications/:id/reopen — rejected → pending again. */
+export async function reopenReceivedApplication(
+  id: string,
+  transport?: ApiTransport,
+): Promise<void> {
+  await apiFetch(
+    `/applications/${encodeURIComponent(id)}/reopen`,
+    { method: "PATCH" },
+    transport,
+  );
+}
+
 /**
  * One of the user's own listings, by id. The endpoint relaxes its status gate
  * for the owner, so drafts and cancelled postings resolve, and a 404 means the

@@ -32,7 +32,11 @@ import {
   adaptApplicationEntry,
   byNewestFirst,
 } from "./adapters";
-import type { ApplicationEntry, ApplicationsData } from "./contracts";
+import type {
+  ApplicationEntry,
+  ApplicationEvent,
+  ApplicationsData,
+} from "./contracts";
 
 /**
  * Rows per page on the applications screen. Shared by the server page and the
@@ -155,6 +159,18 @@ export async function fetchApplicationDetail(
     transport,
   );
   return adaptApplicationEntry(application);
+}
+
+/** GET /applications/:id/events — the status trail, oldest first. */
+export async function fetchApplicationEvents(
+  id: string,
+  transport?: ApiTransport,
+): Promise<ApplicationEvent[]> {
+  return apiFetch<ApplicationEvent[]>(
+    `/applications/${encodeURIComponent(id)}/events`,
+    undefined,
+    transport,
+  );
 }
 
 /**

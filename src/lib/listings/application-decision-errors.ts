@@ -10,6 +10,7 @@ export const APPLICATION_DECISION_CODES = {
   NOT_SHORTLISTABLE: "APPLICATION_NOT_SHORTLISTABLE",
   NOT_ACCEPTABLE: "APPLICATION_NOT_ACCEPTABLE",
   NOT_REJECTABLE: "APPLICATION_NOT_REJECTABLE",
+  NOT_REOPENABLE: "APPLICATION_NOT_REOPENABLE",
   LISTING_NOT_ACCEPTING: "APPLICATION_LISTING_NOT_ACCEPTING",
 } as const;
 
@@ -23,6 +24,8 @@ const DECISION_COPY: Record<
     "Cette candidature ne peut plus être acceptée.",
   [APPLICATION_DECISION_CODES.NOT_REJECTABLE]:
     "Cette candidature ne peut plus être refusée.",
+  [APPLICATION_DECISION_CODES.NOT_REOPENABLE]:
+    "Seule une candidature refusée peut être remise en attente.",
   [APPLICATION_DECISION_CODES.LISTING_NOT_ACCEPTING]:
     "Cette annonce n'est plus ouverte : elle ne peut plus être pourvue par une acceptation.",
 };

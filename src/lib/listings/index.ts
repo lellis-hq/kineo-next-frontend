@@ -85,6 +85,7 @@ export {
   markApplicationViewed,
   publishListing,
   rejectReceivedApplication,
+  reopenReceivedApplication,
   shortlistReceivedApplication,
   updateListing,
 } from "./service";

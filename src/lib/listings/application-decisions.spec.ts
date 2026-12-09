@@ -12,6 +12,7 @@ import {
   acceptReceivedApplication,
   markApplicationViewed,
   rejectReceivedApplication,
+  reopenReceivedApplication,
   shortlistReceivedApplication,
 } from "./service";
 
@@ -44,16 +45,22 @@ describe("received-application decisions", () => {
       return seen;
     };
 
-    const [viewed, shortlisted, accepted, rejected] = await Promise.all([
-      one((seen) => markApplicationViewed(APPLICATION_ID, recorder(seen))),
-      one((seen) =>
-        shortlistReceivedApplication(APPLICATION_ID, recorder(seen)),
-      ),
-      one((seen) => acceptReceivedApplication(APPLICATION_ID, recorder(seen))),
-      one((seen) =>
-        rejectReceivedApplication(APPLICATION_ID, undefined, recorder(seen)),
-      ),
-    ]);
+    const [viewed, shortlisted, accepted, rejected, reopened] =
+      await Promise.all([
+        one((seen) => markApplicationViewed(APPLICATION_ID, recorder(seen))),
+        one((seen) =>
+          shortlistReceivedApplication(APPLICATION_ID, recorder(seen)),
+        ),
+        one((seen) =>
+          acceptReceivedApplication(APPLICATION_ID, recorder(seen)),
+        ),
+        one((seen) =>
+          rejectReceivedApplication(APPLICATION_ID, undefined, recorder(seen)),
+        ),
+        one((seen) =>
+          reopenReceivedApplication(APPLICATION_ID, recorder(seen)),
+        ),
+      ]);
 
     expect(viewed).toEqual([`PATCH /applications/${APPLICATION_ID}/view`]);
     expect(shortlisted).toEqual([
@@ -64,6 +71,7 @@ describe("received-application decisions", () => {
       `PATCH /applications/${APPLICATION_ID}/reject`,
       // No reason, no object: an empty payload does not travel.
     ]);
+    expect(reopened).toEqual([`PATCH /applications/${APPLICATION_ID}/reopen`]);
   });
 
   test("sends the trimmed reason only when the practice wrote one", async () => {

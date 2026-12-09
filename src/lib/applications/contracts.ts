@@ -126,6 +126,22 @@ export const MESSAGE_MAX_LENGTH = 2000;
 /** Backend reason DTOs (withdraw / reject) — optional, 1-500 chars. */
 export const REASON_MAX_LENGTH = 500;
 
+export type ApplicationEventActor =
+  | "PRACTICE"
+  | "CANDIDATE"
+  | "PLATFORM"
+  | "SYSTEM";
+
+/** One status transition of an application, as the backend journalled it. */
+export interface ApplicationEvent {
+  id: string;
+  fromStatus: ApplicationStatus | null;
+  toStatus: ApplicationStatus;
+  actor: ApplicationEventActor;
+  reason: string | null;
+  createdAt: string;
+}
+
 /** The nudge shown above an optional message field. */
 export const MESSAGE_PLACEHOLDER =
   "Précisez vos disponibilités, votre expérience sur ce type de remplacement…";

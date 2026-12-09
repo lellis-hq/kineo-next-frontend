@@ -23,6 +23,8 @@ export {
 } from "./apply-errors";
 export type {
   ApplicationEntry,
+  ApplicationEvent,
+  ApplicationEventActor,
   ApplicationListingInfo,
   ApplicationsData,
   ApplicationsFilter,
@@ -36,6 +38,7 @@ export {
   REASON_MAX_LENGTH,
   REJECTION_SITUATIONS,
 } from "./contracts";
+export { applicationEventLabel } from "./history";
 export {
   applicationProgress,
   applicationStatus,
@@ -48,6 +51,7 @@ export {
   APPLICATIONS_PAGE_SIZE,
   applyToListing,
   fetchApplicationDetail,
+  fetchApplicationEvents,
   fetchApplicationsData,
   updateApplicationMessage,
   withdrawApplication,
