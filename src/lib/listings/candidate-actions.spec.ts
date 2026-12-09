@@ -41,4 +41,17 @@ describe("candidateActionFlags", () => {
   test("ignores a stale decision action while the row is settled", () => {
     expect(flags("REJECTED", ["REJECT"]).canReject).toBe(false);
   });
+
+  test("survives a row without actions", () => {
+    expect(
+      candidateActionFlags({
+        status: "PENDING",
+        availableActions: undefined,
+      } as never),
+    ).toMatchObject({
+      canShortlist: false,
+      canAccept: false,
+      canReopen: false,
+    });
+  });
 });

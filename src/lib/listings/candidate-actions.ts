@@ -15,8 +15,8 @@ export function candidateActionFlags(
   application: Pick<ReceivedApplication, "status" | "availableActions">,
 ): CandidateActionFlags {
   const deciding = isAwaitingDecision(application.status);
-  const has = (action: ApplicationAction) =>
-    application.availableActions.includes(action);
+  const actions = application.availableActions ?? [];
+  const has = (action: ApplicationAction) => actions.includes(action);
 
   return {
     deciding,

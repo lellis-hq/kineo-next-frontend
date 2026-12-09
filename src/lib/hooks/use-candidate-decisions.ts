@@ -96,6 +96,7 @@ export function useCandidateDecisions({
   );
 
   useEffect(() => {
+    idempotencyKeys.current.clear();
     void refresh();
   }, [refresh]);
 
