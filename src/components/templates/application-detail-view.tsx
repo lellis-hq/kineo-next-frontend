@@ -68,6 +68,7 @@ export function ApplicationDetailView({
   eventsError,
   onSaveMessage,
   onWithdraw,
+  onCancelWithdrawal,
 }: {
   application: ApplicationEntry;
   events: ApplicationEvent[];
@@ -75,10 +76,13 @@ export function ApplicationDetailView({
   eventsError: string | null;
   onSaveMessage: (message: string) => Promise<void>;
   onWithdraw: (reason: string) => Promise<void>;
+  onCancelWithdrawal: () => Promise<void>;
 }) {
   const { listing } = application;
   const status = applicationStatus(application);
   const canWithdraw = WITHDRAWABLE_STATUSES.has(application.status);
+  const canCancelWithdrawal =
+    application.availableActions?.includes("CANCEL_WITHDRAWAL") ?? false;
   const steps = applicationProgress(application);
   const doneCount = steps.filter((step) => step.state === "done").length;
   const stepLabel = `Étape ${Math.min(Math.max(doneCount, 1), steps.length)} sur ${steps.length}`;
@@ -196,6 +200,21 @@ export function ApplicationDetailView({
           </section>
 
           {canWithdraw && <ApplicationWithdraw onWithdraw={onWithdraw} />}
+
+          {canCancelWithdrawal && (
+            <section className="flex flex-col items-start gap-3 border-t border-border pt-6">
+              <p className="text-sm text-muted">
+                Vous avez retiré cette candidature. Vous pouvez revenir en
+                arrière tant que l'annonce est ouverte.
+              </p>
+              <Button
+                variant="secondary"
+                onClick={() => void onCancelWithdrawal()}
+              >
+                Annuler mon retrait
+              </Button>
+            </section>
+          )}
         </div>
 
         <aside className="lg:col-span-4">

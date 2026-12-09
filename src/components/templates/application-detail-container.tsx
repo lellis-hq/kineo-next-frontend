@@ -5,6 +5,7 @@ import { ErrorState } from "@/components/molecules/error-state";
 import { ApplicationDetailView } from "@/components/templates/application-detail-view";
 import {
   type ApplicationEntry,
+  cancelWithdrawal as cancelWithdrawalRequest,
   fetchApplicationDetail,
   updateApplicationMessage,
   withdrawApplication,
@@ -64,6 +65,10 @@ export function ApplicationDetailContainer({
     [id, handleEntryUpdated],
   );
 
+  const restoreWithdrawal = useCallback(async () => {
+    handleEntryUpdated(await cancelWithdrawalRequest(id));
+  }, [id, handleEntryUpdated]);
+
   if (error) {
     return <ErrorState error={error} onRetry={load} />;
   }
@@ -76,6 +81,7 @@ export function ApplicationDetailContainer({
       eventsError={eventsError}
       onSaveMessage={saveMessage}
       onWithdraw={withdraw}
+      onCancelWithdrawal={restoreWithdrawal}
     />
   );
 }
