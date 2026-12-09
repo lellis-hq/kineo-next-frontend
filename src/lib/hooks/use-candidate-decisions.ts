@@ -1,22 +1,40 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { errorMessage } from "@/lib/api-errors";
+import { isAwaitingDecision } from "@/lib/applications";
 import {
   acceptReceivedApplication,
+  applicationDecisionErrorMessage,
   fetchListingApplications,
   markApplicationViewed,
   type ReceivedApplication,
+  type ReceivedApplicationCounts,
   rejectReceivedApplication,
   shortlistReceivedApplication,
 } from "@/lib/listings";
 
 const CANDIDATES_LIMIT = 50;
 
+/** Moves one row's status in the server totals, for an optimistic decision. */
+function shiftStatus(
+  counts: ReceivedApplicationCounts,
+  from: ReceivedApplication["status"],
+  to: ReceivedApplication["status"],
+): ReceivedApplicationCounts {
+  return {
+    ...counts,
+    [from]: Math.max(0, counts[from] - 1),
+    [to]: counts[to] + 1,
+  };
+}
+
 /**
  * The candidates of the selected listing: their loading, the dossier drawer,
- * and the one-click decisions. Each decision refreshes the page's own data
- * when it lands, since accepting or rejecting one moves the counts everywhere.
+ * and the one-click decisions. A decision moves its row (and the counts) at
+ * once, then reconciles with a quiet refetch that never blanks the list; the
+ * page's own data refreshes alongside, since a decision moves counts
+ * everywhere.
  */
 export function useCandidateDecisions({
   listingId,
@@ -27,31 +45,50 @@ export function useCandidateDecisions({
   onRefresh: () => void;
 }) {
   const [candidates, setCandidates] = useState<ReceivedApplication[]>([]);
+  const [counts, setCounts] = useState<ReceivedApplicationCounts | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [drawerId, setDrawerId] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const refresh = useCallback(() => {
-    if (!listingId) return;
-    let cancelled = false;
-    setLoading(true);
-    setError(null);
-    fetchListingApplications(listingId, { limit: CANDIDATES_LIMIT })
-      .then((data) => {
-        if (!cancelled) setCandidates(data.applications);
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) setError(errorMessage(err));
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [listingId]);
+  // Overlapping decisions can each trigger a read: only the latest may write.
+  const latestRequest = useRef(0);
+
+  /**
+   * Re-reads the candidates. `quiet` keeps the current rows and counts on
+   * screen while the answer comes back, which is what a decision needs: the
+   * optimistic row is already the feedback.
+   */
+  const refresh = useCallback(
+    (options?: { quiet?: boolean }) => {
+      const quiet = options?.quiet ?? false;
+      const request = ++latestRequest.current;
+      if (!listingId) return;
+
+      if (!quiet) {
+        setLoading(true);
+        setError(null);
+      }
+
+      fetchListingApplications(listingId, { limit: CANDIDATES_LIMIT })
+        .then((data) => {
+          if (request !== latestRequest.current) return;
+          setCandidates(data.applications);
+          setCounts(data.counts);
+        })
+        .catch((err: unknown) => {
+          if (request !== latestRequest.current) return;
+          // A quiet refresh keeps the rows: the decision's own error is the
+          // one worth showing, not a failed reconciliation.
+          if (!quiet) setError(errorMessage(err));
+        })
+        .finally(() => {
+          if (request === latestRequest.current && !quiet) setLoading(false);
+        });
+    },
+    [listingId],
+  );
 
   useEffect(() => refresh(), [refresh]);
 
@@ -69,39 +106,101 @@ export function useCandidateDecisions({
       .catch(() => undefined);
   }, []);
 
-  const runDecision = useCallback(
-    async (action: () => Promise<void>): Promise<void> => {
-      setBusy(true);
+  const decide = useCallback(
+    async (
+      application: ReceivedApplication,
+      nextStatus: ReceivedApplication["status"],
+      action: () => Promise<void>,
+    ): Promise<void> => {
+      const previousStatus = application.status;
+      setBusyId(application.id);
       setActionError(null);
+
+      // Move the row and the totals first: the counts and the list are the
+      // feedback. The refetch below only reconciles what the server knows
+      // better (accepting also rejects the other active applications).
+      setCandidates((current) =>
+        current.map((entry) =>
+          entry.id === application.id
+            ? { ...entry, status: nextStatus }
+            : entry,
+        ),
+      );
+      setCounts((current) =>
+        current ? shiftStatus(current, previousStatus, nextStatus) : current,
+      );
+
       try {
         await action();
-        refresh();
+        // Accepting settles the whole listing: the backend rejects the other
+        // active applications, so mirror that before the refetch lands.
+        if (nextStatus === "ACCEPTED") {
+          const siblings = candidates.filter(
+            (entry) =>
+              entry.id !== application.id && isAwaitingDecision(entry.status),
+          );
+          if (siblings.length > 0) {
+            setCandidates((current) =>
+              current.map((entry) =>
+                entry.id !== application.id && isAwaitingDecision(entry.status)
+                  ? { ...entry, status: "REJECTED" }
+                  : entry,
+              ),
+            );
+            setCounts((current) =>
+              current
+                ? siblings.reduce(
+                    (counts, entry) =>
+                      shiftStatus(counts, entry.status, "REJECTED"),
+                    current,
+                  )
+                : current,
+            );
+          }
+        }
+        refresh({ quiet: true });
         onRefresh();
       } catch (error) {
-        setActionError(errorMessage(error));
+        setCandidates((current) =>
+          current.map((entry) =>
+            entry.id === application.id
+              ? { ...entry, status: previousStatus }
+              : entry,
+          ),
+        );
+        setCounts((current) =>
+          current ? shiftStatus(current, nextStatus, previousStatus) : current,
+        );
+        setActionError(applicationDecisionErrorMessage(error));
       } finally {
-        setBusy(false);
+        setBusyId(null);
       }
     },
-    [onRefresh, refresh],
+    [candidates, onRefresh, refresh],
   );
 
   const shortlist = useCallback(
     (application: ReceivedApplication) =>
-      runDecision(() => shortlistReceivedApplication(application.id)),
-    [runDecision],
+      decide(application, "SHORTLISTED", () =>
+        shortlistReceivedApplication(application.id),
+      ),
+    [decide],
   );
 
   const accept = useCallback(
     (application: ReceivedApplication) =>
-      runDecision(() => acceptReceivedApplication(application.id)),
-    [runDecision],
+      decide(application, "ACCEPTED", () =>
+        acceptReceivedApplication(application.id),
+      ),
+    [decide],
   );
 
   const reject = useCallback(
-    (application: ReceivedApplication) =>
-      runDecision(() => rejectReceivedApplication(application.id, undefined)),
-    [runDecision],
+    (application: ReceivedApplication, reason?: string) =>
+      decide(application, "REJECTED", () =>
+        rejectReceivedApplication(application.id, reason),
+      ),
+    [decide],
   );
 
   const closeDossier = useCallback(() => setDrawerId(null), []);
@@ -114,10 +213,11 @@ export function useCandidateDecisions({
 
   return {
     candidates,
+    counts,
     loading,
     error,
     refresh,
-    busy,
+    busyId,
     actionError,
     drawerApplication,
     openDossier,

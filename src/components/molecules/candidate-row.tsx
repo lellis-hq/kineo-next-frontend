@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Avatar } from "@/components/atoms/avatar";
 import { Badge } from "@/components/atoms/badge";
 import { isAwaitingDecision, STATUS_META } from "@/lib/applications";
@@ -17,19 +18,26 @@ export function CandidateRow({
   application,
   onOpenDossier,
   onShortlist,
+  onAccept,
   onReject,
   busy,
+  canAccept,
 }: {
   application: ReceivedApplication;
   onOpenDossier: () => void;
   onShortlist: () => void;
-  onReject: () => void;
+  onAccept: () => void;
+  onReject: (reason?: string) => void;
   busy: boolean;
+  /** False when the listing no longer accepts an acceptance. */
+  canAccept: boolean;
 }) {
   const { applicant } = application;
   const deciding = isAwaitingDecision(application.status);
   const status = STATUS_META[application.status];
   const isNew = isNewCandidate(application);
+  const [rejecting, setRejecting] = useState(false);
+  const [reason, setReason] = useState("");
 
   return (
     <article
@@ -94,29 +102,90 @@ export function CandidateRow({
       )}
 
       {deciding && (
-        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-3">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={(event) => {
-              event.stopPropagation();
-              onReject();
-            }}
-            className="rounded-full px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:text-foreground disabled:opacity-50"
-          >
-            Décliner
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={(event) => {
-              event.stopPropagation();
-              onShortlist();
-            }}
-            className="rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
-          >
-            {application.status === "PENDING" ? "Retenir" : "Accepter"}
-          </button>
+        <div className="border-t border-border pt-3">
+          {rejecting ? (
+            <div className="flex flex-col gap-2">
+              <span className="text-xs text-muted">
+                Motif du refus (facultatif, partagé avec le candidat)
+              </span>
+              <textarea
+                value={reason}
+                onChange={(event) => setReason(event.target.value)}
+                onClick={(event) => event.stopPropagation()}
+                rows={2}
+                maxLength={500}
+                aria-label="Motif du refus"
+                placeholder="Ex. : profil déjà pourvu sur cette période."
+                className="field-input resize-none text-sm"
+              />
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setRejecting(false);
+                    setReason("");
+                  }}
+                  className="rounded-full px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:text-foreground disabled:opacity-50"
+                >
+                  Annuler
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onReject(reason.trim() || undefined);
+                  }}
+                  className="rounded-full bg-danger px-4 py-1.5 text-xs font-medium text-danger-foreground transition-colors hover:bg-danger-hover disabled:opacity-50"
+                >
+                  Confirmer le refus
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setRejecting(true);
+                }}
+                className="rounded-full px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:text-foreground disabled:opacity-50"
+              >
+                Décliner
+              </button>
+              {application.status === "PENDING" && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onShortlist();
+                  }}
+                  className="rounded-full border border-border bg-surface px-4 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-3 disabled:opacity-50"
+                >
+                  Retenir
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={busy || !canAccept}
+                title={
+                  canAccept ? undefined : "Cette annonce n'est plus ouverte."
+                }
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onAccept();
+                }}
+                className="rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
+              >
+                Accepter
+              </button>
+            </div>
+          )}
         </div>
       )}
     </article>

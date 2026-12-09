@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   CalendarIcon,
   FileTextIcon,
@@ -24,6 +24,7 @@ import {
   type MyListing,
   RECRUITING_STATUSES,
   type ReceivedApplication,
+  type ReceivedApplicationCounts,
   specialtyLabel,
 } from "@/lib/listings";
 import type { ApiStoredFile } from "@/lib/types/api";
@@ -39,10 +40,11 @@ export function ListingInspector({
   candidates,
   candidatesLoading,
   candidatesError,
+  candidateCounts,
   onRetryCandidates,
   photos,
   photosLoading,
-  busy,
+  busyId,
   acting,
   asking,
   onAsk,
@@ -56,16 +58,19 @@ export function ListingInspector({
   lifecyclePending,
   onOpenDossier,
   onShortlist,
+  onAccept,
   onReject,
 }: {
   listing: MyListing;
   candidates: ReceivedApplication[];
   candidatesLoading: boolean;
   candidatesError: string | null;
+  /** Server totals for the listing's applications; null until the first read. */
+  candidateCounts: ReceivedApplicationCounts | null;
   onRetryCandidates: () => void;
   photos: ApiStoredFile[];
   photosLoading: boolean;
-  busy: boolean;
+  busyId: string | null;
   acting: boolean;
   /** The take-down action awaiting its confirmation. */
   asking: ListingAction | null;
@@ -81,7 +86,8 @@ export function ListingInspector({
   /** Opens the dossier drawer; null hides the open-dossier buttons. */
   onOpenDossier: (application: ReceivedApplication) => void;
   onShortlist: (application: ReceivedApplication) => void;
-  onReject: (application: ReceivedApplication) => void;
+  onAccept: (application: ReceivedApplication) => void;
+  onReject: (application: ReceivedApplication, reason?: string) => void;
 }) {
   const status = LISTING_STATUS_META[listing.status];
   const recruiting = RECRUITING_STATUSES.has(listing.status);
@@ -89,8 +95,14 @@ export function ListingInspector({
   const [candidateFilter, setCandidateFilter] =
     useState<CandidateFilter>("all");
 
-  const filterCounts = candidateFilterCounts(candidates);
-  const shownCandidates = filterCandidates(candidates, candidateFilter);
+  const filterCounts = useMemo(
+    () => candidateFilterCounts(candidates, candidateCounts ?? undefined),
+    [candidates, candidateCounts],
+  );
+  const shownCandidates = useMemo(
+    () => filterCandidates(candidates, candidateFilter),
+    [candidates, candidateFilter],
+  );
 
   return (
     <div className="row-enter scrollbar-quiet flex flex-col gap-8 rounded-xl border border-border bg-surface p-6 sm:p-8 lg:max-h-[calc(100dvh-7rem-env(safe-area-inset-top))] lg:overflow-y-auto">
@@ -285,19 +297,28 @@ export function ListingInspector({
             }
           />
         ) : shownCandidates.length === 0 ? (
-          <p className="py-4 text-sm text-muted">
-            Aucun candidat dans ce filtre.
-          </p>
+          <div className="flex flex-col items-start gap-2 py-4">
+            <p className="text-sm text-muted">Aucun candidat dans ce filtre.</p>
+            <button
+              type="button"
+              onClick={() => setCandidateFilter("all")}
+              className="text-sm font-medium text-primary hover:underline"
+            >
+              Voir tous les candidats
+            </button>
+          </div>
         ) : (
           <div className="flex flex-col gap-3">
             {shownCandidates.map((candidate) => (
               <CandidateRow
                 key={candidate.id}
                 application={candidate}
-                busy={busy}
+                busy={busyId === candidate.id}
                 onOpenDossier={() => onOpenDossier(candidate)}
                 onShortlist={() => onShortlist(candidate)}
-                onReject={() => onReject(candidate)}
+                onAccept={() => onAccept(candidate)}
+                onReject={(reason) => onReject(candidate, reason)}
+                canAccept={recruiting}
               />
             ))}
           </div>

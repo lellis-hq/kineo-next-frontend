@@ -20,6 +20,7 @@ import { type ReceivedApplication, specialtyLabel } from "@/lib/listings";
 export function CandidateDrawer({
   application,
   listing,
+  canAccept,
   onClose,
   onShortlist,
   onAccept,
@@ -27,10 +28,12 @@ export function CandidateDrawer({
 }: {
   application: ReceivedApplication;
   listing: { title: string; dateRange?: string };
+  /** False when the listing no longer accepts an acceptance. */
+  canAccept: boolean;
   onClose: () => void;
   onShortlist: () => Promise<void>;
   onAccept: () => Promise<void>;
-  onReject: () => Promise<void>;
+  onReject: (reason?: string) => Promise<void>;
 }) {
   const { applicant } = application;
   const status = STATUS_META[application.status];
@@ -38,6 +41,8 @@ export function CandidateDrawer({
   const [pendingAction, setPendingAction] = useState<
     "reject" | "shortlist" | "accept" | null
   >(null);
+  const [rejecting, setRejecting] = useState(false);
+  const [reason, setReason] = useState("");
 
   const run = async (
     key: typeof pendingAction,
@@ -142,30 +147,79 @@ export function CandidateDrawer({
       </div>
 
       {deciding && (
-        <footer className="flex items-center justify-between gap-3 border-t border-border pt-5">
-          <PendingButton
-            variant="ghost"
-            pending={pendingAction === "reject"}
-            idleLabel="Décliner"
-            pendingLabel="Refus…"
-            onClick={() => void run("reject", onReject)}
-          />
-          {application.status === "PENDING" ? (
-            <PendingButton
-              variant="primary"
-              pending={pendingAction === "shortlist"}
-              idleLabel="Retenir"
-              pendingLabel="Présélection…"
-              onClick={() => void run("shortlist", onShortlist)}
-            />
+        <footer className="flex flex-col gap-3 border-t border-border pt-5">
+          {rejecting ? (
+            <div className="flex flex-col gap-2">
+              <span className="text-xs text-muted">
+                Motif du refus (facultatif, partagé avec le candidat)
+              </span>
+              <textarea
+                value={reason}
+                onChange={(event) => setReason(event.target.value)}
+                rows={3}
+                maxLength={500}
+                aria-label="Motif du refus"
+                placeholder="Ex. : profil déjà pourvu sur cette période."
+                className="field-input resize-none text-sm"
+              />
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                <PendingButton
+                  variant="ghost"
+                  pending={false}
+                  idleLabel="Annuler"
+                  onClick={() => {
+                    setRejecting(false);
+                    setReason("");
+                  }}
+                />
+                <PendingButton
+                  variant="danger"
+                  pending={pendingAction === "reject"}
+                  idleLabel="Confirmer le refus"
+                  pendingLabel="Refus…"
+                  onClick={() =>
+                    void run("reject", () =>
+                      onReject(reason.trim() || undefined),
+                    )
+                  }
+                />
+              </div>
+            </div>
           ) : (
-            <PendingButton
-              variant="primary"
-              pending={pendingAction === "accept"}
-              idleLabel="Confirmer le remplaçant"
-              pendingLabel="Acceptation…"
-              onClick={() => void run("accept", onAccept)}
-            />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <PendingButton
+                variant="ghost"
+                pending={false}
+                idleLabel="Décliner"
+                onClick={() => setRejecting(true)}
+              />
+              <div className="flex flex-wrap items-center gap-2">
+                {application.status === "PENDING" && (
+                  <PendingButton
+                    variant="secondary"
+                    pending={pendingAction === "shortlist"}
+                    idleLabel="Retenir"
+                    pendingLabel="Présélection…"
+                    onClick={() => void run("shortlist", onShortlist)}
+                  />
+                )}
+                <PendingButton
+                  variant="primary"
+                  pending={pendingAction === "accept"}
+                  idleLabel={
+                    application.status === "PENDING"
+                      ? "Accepter"
+                      : "Confirmer le remplaçant"
+                  }
+                  pendingLabel="Acceptation…"
+                  disabled={!canAccept}
+                  title={
+                    canAccept ? undefined : "Cette annonce n'est plus ouverte."
+                  }
+                  onClick={() => void run("accept", onAccept)}
+                />
+              </div>
+            </div>
           )}
         </footer>
       )}

@@ -32,6 +32,7 @@ import {
   PILOTAGE_SORT_OPTIONS,
   type PilotageSortKey,
   publishListing,
+  RECRUITING_STATUSES,
   recruitingCount,
   searchListings,
   sortPilotageListings,
@@ -143,8 +144,9 @@ export function MyListingsView({
     candidates,
     loading: candidatesLoading,
     error: candidatesError,
+    counts: candidateCounts,
     refresh: refreshCandidates,
-    busy,
+    busyId,
     actionError,
     drawerApplication,
     openDossier,
@@ -372,10 +374,11 @@ export function MyListingsView({
                 candidates={candidates}
                 candidatesLoading={candidatesLoading}
                 candidatesError={candidatesError}
-                onRetryCandidates={refreshCandidates}
+                candidateCounts={candidateCounts}
+                onRetryCandidates={() => refreshCandidates()}
                 photos={photos}
                 photosLoading={photosLoading}
-                busy={busy}
+                busyId={busyId}
                 acting={listingAction.actingId === selectedListing.id}
                 asking={asking}
                 onAsk={setAsking}
@@ -414,6 +417,7 @@ export function MyListingsView({
                 lifecyclePending={lifecyclePending}
                 onOpenDossier={openDossier}
                 onShortlist={shortlist}
+                onAccept={accept}
                 onReject={reject}
               />
             ) : (
@@ -461,10 +465,11 @@ export function MyListingsView({
             title: selectedListing.title,
             dateRange: selectedListing.dateRange,
           }}
+          canAccept={RECRUITING_STATUSES.has(selectedListing.status)}
           onClose={closeDossier}
           onShortlist={() => shortlist(drawerApplication)}
           onAccept={() => accept(drawerApplication)}
-          onReject={() => reject(drawerApplication)}
+          onReject={(reason) => reject(drawerApplication, reason)}
         />
       )}
     </div>

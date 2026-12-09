@@ -52,6 +52,27 @@ describe("candidateFilterCounts", () => {
       withdrawn: 0,
     });
   });
+
+  it("prefers the server totals for statuses, keeping new local", () => {
+    const totals = {
+      PENDING: 5,
+      SHORTLISTED: 2,
+      ACCEPTED: 4,
+      REJECTED: 6,
+      WITHDRAWN: 1,
+      total: 18,
+    };
+
+    expect(candidateFilterCounts(rows, totals)).toEqual({
+      all: 18,
+      new: 1,
+      pending: 5,
+      shortlisted: 2,
+      accepted: 4,
+      rejected: 6,
+      withdrawn: 1,
+    });
+  });
 });
 
 describe("filterCandidates", () => {
