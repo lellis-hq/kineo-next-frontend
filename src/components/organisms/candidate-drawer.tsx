@@ -45,6 +45,11 @@ export function CandidateDrawer({
   const actions = application.availableActions;
   const canReopen = actions.includes("REOPEN");
   const canCancelPlacement = actions.includes("CANCEL_PLACEMENT");
+  const hasDecisionActions =
+    canReopen ||
+    actions.includes("REJECT") ||
+    actions.includes("SHORTLIST") ||
+    actions.includes("ACCEPT");
   const {
     events,
     loading: eventsLoading,
@@ -170,7 +175,7 @@ export function CandidateDrawer({
         />
       </section>
 
-      {deciding && (
+      {deciding && (rejecting || hasDecisionActions) && (
         <footer className="flex flex-col gap-3 border-t border-border pt-5">
           {rejecting ? (
             <div className="flex flex-col gap-2">
@@ -256,6 +261,11 @@ export function CandidateDrawer({
             </div>
           )}
         </footer>
+      )}
+      {deciding && !rejecting && !hasDecisionActions && (
+        <p className="border-t border-border pt-5 text-sm text-muted">
+          Cette annonce n'est plus ouverte : aucune action possible.
+        </p>
       )}
       {!deciding && (canReopen || canCancelPlacement) && (
         <footer className="flex flex-col gap-3 border-t border-border pt-5">

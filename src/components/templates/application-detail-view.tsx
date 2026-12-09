@@ -80,7 +80,9 @@ export function ApplicationDetailView({
 }) {
   const { listing } = application;
   const status = applicationStatus(application);
-  const canWithdraw = WITHDRAWABLE_STATUSES.has(application.status);
+  const canWithdraw = application.availableActions
+    ? application.availableActions.includes("WITHDRAW")
+    : WITHDRAWABLE_STATUSES.has(application.status);
   const canCancelWithdrawal =
     application.availableActions?.includes("CANCEL_WITHDRAWAL") ?? false;
   const steps = applicationProgress(application);

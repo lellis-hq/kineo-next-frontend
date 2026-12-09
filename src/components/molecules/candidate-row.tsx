@@ -46,6 +46,8 @@ export function CandidateRow({
   } = candidateActionFlags(application);
   const status = STATUS_META[application.status];
   const isNew = isNewCandidate(application);
+  const hasDecisionActions =
+    canShortlist || canAccept || canReject || canReopen;
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
   const [confirming, setConfirming] = useState<
@@ -114,7 +116,7 @@ export function CandidateRow({
         </p>
       )}
 
-      {deciding && (
+      {deciding && (rejecting || hasDecisionActions) && (
         <div className="border-t border-border pt-3">
           {rejecting ? (
             <div className="flex flex-col gap-2">
@@ -218,6 +220,12 @@ export function CandidateRow({
             </div>
           )}
         </div>
+      )}
+
+      {deciding && !rejecting && !hasDecisionActions && (
+        <p className="border-t border-border pt-3 text-xs text-muted">
+          Cette annonce n'est plus ouverte : aucune action possible.
+        </p>
       )}
 
       {!deciding &&

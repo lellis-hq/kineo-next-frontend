@@ -12,6 +12,7 @@ export const APPLICATION_DECISION_CODES = {
   NOT_REJECTABLE: "APPLICATION_NOT_REJECTABLE",
   NOT_REOPENABLE: "APPLICATION_NOT_REOPENABLE",
   LISTING_NOT_ACCEPTING: "APPLICATION_LISTING_NOT_ACCEPTING",
+  LISTING_ENDED: "APPLICATION_LISTING_ENDED",
 } as const;
 
 const DECISION_COPY: Record<
@@ -28,6 +29,8 @@ const DECISION_COPY: Record<
     "Seule une candidature refusée peut être remise en attente.",
   [APPLICATION_DECISION_CODES.LISTING_NOT_ACCEPTING]:
     "Cette annonce n'est plus ouverte : elle ne peut plus être pourvue par une acceptation.",
+  [APPLICATION_DECISION_CODES.LISTING_ENDED]:
+    "Cette annonce n'est plus ouverte : les candidatures ne peuvent plus être modifiées.",
 };
 
 /** The sentence for a refused or failed decision, shown beside its own row. */
