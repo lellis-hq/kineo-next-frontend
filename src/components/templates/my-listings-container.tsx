@@ -3,7 +3,11 @@
 import { useCallback, useMemo } from "react";
 import { InlineRetryBanner } from "@/components/molecules/inline-retry-banner";
 import { MyListingsView } from "@/components/templates/my-listings-view";
-import { readBrowseCache, writeBrowseCache } from "@/lib/browse-cache";
+import {
+  invalidateBrowseCache,
+  readBrowseCache,
+  writeBrowseCache,
+} from "@/lib/browse-cache";
 import { usePaginatedResource } from "@/lib/hooks/use-paginated-resource";
 import { useViewUrl } from "@/lib/hooks/use-view-url";
 import {
@@ -141,6 +145,11 @@ export function MyListingsContainer({
     [data.listings, view.urgentOnly],
   );
 
+  const refresh = useCallback(() => {
+    invalidateBrowseCache();
+    reload();
+  }, [reload]);
+
   return (
     <>
       {error !== null && (
@@ -156,6 +165,7 @@ export function MyListingsContainer({
           setView({ ...view, urgentOnly: !view.urgentOnly, page: 1 })
         }
         page={data.page}
+        total={data.total}
         totalPages={data.totalPages}
         onPageChange={(next) => setView({ ...view, page: next }, "push")}
         onPrefetchPage={prefetch}
@@ -165,7 +175,7 @@ export function MyListingsContainer({
           setView({ ...view, pageSize: next, page: 1 });
         }}
         loading={loading}
-        onRefresh={reload}
+        onRefresh={refresh}
       />
     </>
   );

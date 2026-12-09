@@ -8,6 +8,7 @@ import {
   ZapIcon,
 } from "@/components/atoms/icons";
 import { SelectPill } from "@/components/atoms/select-pill";
+import { Skeleton } from "@/components/atoms/skeleton";
 import { CompactPager } from "@/components/molecules/compact-pager";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { InlineAlert } from "@/components/molecules/inline-alert";
@@ -52,6 +53,7 @@ export interface MyListingsViewProps {
   urgentOnly: boolean;
   onUrgentToggle: () => void;
   page: number;
+  total: number;
   totalPages: number;
   onPageChange: (page: number) => void;
   onPrefetchPage?: (page: number) => void;
@@ -77,6 +79,7 @@ export function MyListingsView({
   urgentOnly,
   onUrgentToggle,
   page,
+  total,
   totalPages,
   onPageChange,
   pageSize,
@@ -323,7 +326,13 @@ export function MyListingsView({
             </div>
 
             <div className="flex flex-col gap-3">
-              {visibleListings.length === 0 ? (
+              {loading ? (
+                <div className="flex flex-col gap-3" aria-hidden="true">
+                  {[0, 1, 2].map((row) => (
+                    <Skeleton key={row} className="h-28 bg-surface-2/60" />
+                  ))}
+                </div>
+              ) : visibleListings.length === 0 ? (
                 <div className="flex flex-col items-center gap-3 p-8 text-center">
                   <SearchXIcon
                     aria-hidden="true"
@@ -357,7 +366,7 @@ export function MyListingsView({
             <CompactPager
               page={page}
               totalPages={totalPages}
-              total={counts.total}
+              total={total}
               pageSize={pageSize}
               disabled={loading}
               onPageChange={onPageChange}
