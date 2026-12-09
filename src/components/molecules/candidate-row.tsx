@@ -20,17 +20,19 @@ export function CandidateRow({
   onShortlist,
   onAccept,
   onReject,
+  onReopen,
   busy,
-  canAccept,
+  canDecide,
 }: {
   application: ReceivedApplication;
   onOpenDossier: () => void;
   onShortlist: () => void;
   onAccept: () => void;
   onReject: (reason?: string) => void;
+  onReopen: () => void;
   busy: boolean;
-  /** False when the listing no longer accepts an acceptance. */
-  canAccept: boolean;
+  /** False when the listing no longer accepts a decision. */
+  canDecide: boolean;
 }) {
   const { applicant } = application;
   const deciding = isAwaitingDecision(application.status);
@@ -172,9 +174,9 @@ export function CandidateRow({
               )}
               <button
                 type="button"
-                disabled={busy || !canAccept}
+                disabled={busy || !canDecide}
                 title={
-                  canAccept ? undefined : "Cette annonce n'est plus ouverte."
+                  canDecide ? undefined : "Cette annonce n'est plus ouverte."
                 }
                 onClick={(event) => {
                   event.stopPropagation();
@@ -186,6 +188,23 @@ export function CandidateRow({
               </button>
             </div>
           )}
+        </div>
+      )}
+
+      {!deciding && application.status === "REJECTED" && (
+        <div className="flex justify-end border-t border-border pt-3">
+          <button
+            type="button"
+            disabled={busy || !canDecide}
+            title={canDecide ? undefined : "Cette annonce n'est plus ouverte."}
+            onClick={(event) => {
+              event.stopPropagation();
+              onReopen();
+            }}
+            className="rounded-full border border-border bg-surface px-4 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-3 disabled:opacity-50"
+          >
+            Remettre en attente
+          </button>
         </div>
       )}
     </article>

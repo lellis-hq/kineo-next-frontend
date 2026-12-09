@@ -4,11 +4,13 @@ import { useState } from "react";
 import { Avatar } from "@/components/atoms/avatar";
 import { Badge } from "@/components/atoms/badge";
 import { CheckIcon, FileTextIcon } from "@/components/atoms/icons";
+import { ApplicationHistory } from "@/components/molecules/application-history";
 import { Drawer } from "@/components/molecules/drawer";
 import { PendingButton } from "@/components/molecules/pending-button";
 import { isAwaitingDecision, STATUS_META } from "@/lib/applications";
 import { applicationCvUrl } from "@/lib/files";
 import { formatDate } from "@/lib/format";
+import { useApplicationEvents } from "@/lib/hooks/use-application-events";
 import { type ReceivedApplication, specialtyLabel } from "@/lib/listings";
 
 /**
@@ -20,26 +22,33 @@ import { type ReceivedApplication, specialtyLabel } from "@/lib/listings";
 export function CandidateDrawer({
   application,
   listing,
-  canAccept,
+  canDecide,
   onClose,
   onShortlist,
   onAccept,
   onReject,
+  onReopen,
 }: {
   application: ReceivedApplication;
   listing: { title: string; dateRange?: string };
-  /** False when the listing no longer accepts an acceptance. */
-  canAccept: boolean;
+  /** False when the listing no longer accepts a decision. */
+  canDecide: boolean;
   onClose: () => void;
   onShortlist: () => Promise<void>;
   onAccept: () => Promise<void>;
   onReject: (reason?: string) => Promise<void>;
+  onReopen: () => Promise<void>;
 }) {
   const { applicant } = application;
   const status = STATUS_META[application.status];
   const deciding = isAwaitingDecision(application.status);
+  const {
+    events,
+    loading: eventsLoading,
+    error: eventsError,
+  } = useApplicationEvents(application.id, application.status);
   const [pendingAction, setPendingAction] = useState<
-    "reject" | "shortlist" | "accept" | null
+    "reject" | "shortlist" | "accept" | "reopen" | null
   >(null);
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
@@ -146,6 +155,15 @@ export function CandidateDrawer({
         </a>
       </div>
 
+      <section className="flex flex-col gap-3">
+        <h3 className="text-title-md">Historique</h3>
+        <ApplicationHistory
+          events={events}
+          loading={eventsLoading}
+          error={eventsError}
+        />
+      </section>
+
       {deciding && (
         <footer className="flex flex-col gap-3 border-t border-border pt-5">
           {rejecting ? (
@@ -212,9 +230,9 @@ export function CandidateDrawer({
                       : "Confirmer le remplaçant"
                   }
                   pendingLabel="Acceptation…"
-                  disabled={!canAccept}
+                  disabled={!canDecide}
                   title={
-                    canAccept ? undefined : "Cette annonce n'est plus ouverte."
+                    canDecide ? undefined : "Cette annonce n'est plus ouverte."
                   }
                   onClick={() => void run("accept", onAccept)}
                 />
@@ -224,8 +242,23 @@ export function CandidateDrawer({
         </footer>
       )}
       {!deciding && (
-        <footer className="border-t border-border pt-5 text-sm text-muted">
-          Dossier clos — la décision est enregistrée.
+        <footer className="flex flex-col gap-3 border-t border-border pt-5">
+          <p className="text-sm text-muted">
+            Dossier clos — la décision est enregistrée.
+          </p>
+          {application.status === "REJECTED" && (
+            <PendingButton
+              variant="secondary"
+              pending={pendingAction === "reopen"}
+              idleLabel="Remettre en attente"
+              pendingLabel="Réouverture…"
+              disabled={!canDecide}
+              title={
+                canDecide ? undefined : "Cette annonce n'est plus ouverte."
+              }
+              onClick={() => void run("reopen", onReopen)}
+            />
+          )}
         </footer>
       )}
     </Drawer>

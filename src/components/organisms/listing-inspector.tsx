@@ -60,6 +60,7 @@ export function ListingInspector({
   onShortlist,
   onAccept,
   onReject,
+  onReopen,
 }: {
   listing: MyListing;
   candidates: ReceivedApplication[];
@@ -88,6 +89,7 @@ export function ListingInspector({
   onShortlist: (application: ReceivedApplication) => void;
   onAccept: (application: ReceivedApplication) => void;
   onReject: (application: ReceivedApplication, reason?: string) => void;
+  onReopen: (application: ReceivedApplication) => void;
 }) {
   const status = LISTING_STATUS_META[listing.status];
   const recruiting = RECRUITING_STATUSES.has(listing.status);
@@ -318,7 +320,8 @@ export function ListingInspector({
                 onShortlist={() => onShortlist(candidate)}
                 onAccept={() => onAccept(candidate)}
                 onReject={(reason) => onReject(candidate, reason)}
-                canAccept={recruiting}
+                onReopen={() => onReopen(candidate)}
+                canDecide={recruiting}
               />
             ))}
           </div>

@@ -1,5 +1,6 @@
 import { Badge } from "@/components/atoms/badge";
 import { Button } from "@/components/atoms/button";
+import { ApplicationHistory } from "@/components/molecules/application-history";
 import { ApplicationJourney } from "@/components/molecules/application-journey";
 import { ApplicationMessage } from "@/components/molecules/application-message";
 import { ApplicationStatusBanner } from "@/components/molecules/application-status-banner";
@@ -7,6 +8,7 @@ import { ApplicationWithdraw } from "@/components/molecules/application-withdraw
 import { BackLink } from "@/components/molecules/back-link";
 import {
   type ApplicationEntry,
+  type ApplicationEvent,
   applicationProgress,
   applicationStatus,
   WITHDRAWABLE_STATUSES,
@@ -61,10 +63,16 @@ function TraceRow({
  */
 export function ApplicationDetailView({
   application,
+  events,
+  eventsLoading,
+  eventsError,
   onSaveMessage,
   onWithdraw,
 }: {
   application: ApplicationEntry;
+  events: ApplicationEvent[];
+  eventsLoading: boolean;
+  eventsError: string | null;
   onSaveMessage: (message: string) => Promise<void>;
   onWithdraw: (reason: string) => Promise<void>;
 }) {
@@ -176,6 +184,15 @@ export function ApplicationDetailView({
                 {formatDateTime(application.updatedAt)}
               </TraceRow>
             </dl>
+
+            <div className="flex flex-col gap-3">
+              <h3 className="text-title-md">Historique des changements</h3>
+              <ApplicationHistory
+                events={events}
+                loading={eventsLoading}
+                error={eventsError}
+              />
+            </div>
           </section>
 
           {canWithdraw && <ApplicationWithdraw onWithdraw={onWithdraw} />}

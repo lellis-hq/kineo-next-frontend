@@ -9,6 +9,7 @@ import {
   updateApplicationMessage,
   withdrawApplication,
 } from "@/lib/applications";
+import { useApplicationEvents } from "@/lib/hooks/use-application-events";
 
 /**
  * Orchestrator for /applications/[id]. Refetches after a write when the
@@ -24,6 +25,11 @@ export function ApplicationDetailContainer({
   const [application, setApplication] =
     useState<ApplicationEntry>(initialApplication);
   const [error, setError] = useState<unknown>(null);
+  const {
+    events,
+    loading: eventsLoading,
+    error: eventsError,
+  } = useApplicationEvents(application.id, application.status);
 
   const load = useCallback(() => {
     setError(null);
@@ -65,6 +71,9 @@ export function ApplicationDetailContainer({
   return (
     <ApplicationDetailView
       application={application}
+      events={events}
+      eventsLoading={eventsLoading}
+      eventsError={eventsError}
       onSaveMessage={saveMessage}
       onWithdraw={withdraw}
     />

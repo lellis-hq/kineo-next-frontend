@@ -154,6 +154,7 @@ export function MyListingsView({
     shortlist,
     accept,
     reject,
+    reopen,
   } = useCandidateDecisions({ listingId: selectedId, onRefresh });
 
   const refreshAfterAction = useCallback(async () => {
@@ -419,6 +420,7 @@ export function MyListingsView({
                 onShortlist={shortlist}
                 onAccept={accept}
                 onReject={reject}
+                onReopen={reopen}
               />
             ) : (
               <EmptyState
@@ -465,11 +467,12 @@ export function MyListingsView({
             title: selectedListing.title,
             dateRange: selectedListing.dateRange,
           }}
-          canAccept={RECRUITING_STATUSES.has(selectedListing.status)}
+          canDecide={RECRUITING_STATUSES.has(selectedListing.status)}
           onClose={closeDossier}
           onShortlist={() => shortlist(drawerApplication)}
           onAccept={() => accept(drawerApplication)}
           onReject={(reason) => reject(drawerApplication, reason)}
+          onReopen={() => reopen(drawerApplication)}
         />
       )}
     </div>
