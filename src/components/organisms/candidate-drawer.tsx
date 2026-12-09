@@ -286,6 +286,7 @@ export function CandidateDrawer({
               <PendingButton
                 variant="ghost"
                 pending={false}
+                disabled={pendingAction !== null}
                 idleLabel="Annuler l'acceptation"
                 onClick={() => setConfirming("cancelPlacement")}
               />
