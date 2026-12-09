@@ -395,56 +395,55 @@ export function MyListingsView({
               <ListingInspector
                 key={selectedListing.id}
                 listing={selectedListing}
-                candidates={candidates}
-                candidatesLoading={candidatesLoading}
-                candidatesError={candidatesError}
-                candidateCounts={candidateCounts}
-                onRetryCandidates={() => refreshCandidates()}
                 photos={photos}
                 photosLoading={photosLoading}
-                busyId={busyId}
-                acting={listingAction.actingId === selectedListing.id}
-                asking={asking}
-                onAsk={setAsking}
-                onCloseListing={() =>
-                  listingAction.run(
-                    selectedListing.id,
-                    "close",
-                    ACTION_SUCCESS.close,
-                  )
-                }
-                onCancelListing={() =>
-                  listingAction.run(
-                    selectedListing.id,
-                    "cancel",
-                    ACTION_SUCCESS.cancel,
-                  )
-                }
-                listingFeedback={
-                  listingAction.feedback?.listingId === selectedListing.id
-                    ? listingAction.feedback.message
-                    : undefined
-                }
-                listingActionError={
-                  listingAction.error?.listingId === selectedListing.id
-                    ? listingAction.error.message
-                    : undefined
-                }
-                onEdit={() =>
-                  void openForm({
-                    kind: "edit",
-                    listing: selectedListing,
-                  })
-                }
-                onPublish={() => void handlePublish()}
-                onDelete={() => void handleDelete()}
-                lifecyclePending={lifecyclePending}
-                onOpenDossier={openDossier}
-                onShortlist={shortlist}
-                onAccept={accept}
-                onReject={reject}
-                onReopen={reopen}
-                onCancelPlacement={cancelPlacement}
+                lifecycle={{
+                  feedback:
+                    listingAction.feedback?.listingId === selectedListing.id
+                      ? listingAction.feedback.message
+                      : undefined,
+                  error:
+                    listingAction.error?.listingId === selectedListing.id
+                      ? listingAction.error.message
+                      : undefined,
+                  acting: listingAction.actingId === selectedListing.id,
+                  asking,
+                  onAsk: setAsking,
+                  onEdit: () =>
+                    void openForm({
+                      kind: "edit",
+                      listing: selectedListing,
+                    }),
+                  onPublish: () => void handlePublish(),
+                  onDelete: () => void handleDelete(),
+                  onCloseListing: () =>
+                    listingAction.run(
+                      selectedListing.id,
+                      "close",
+                      ACTION_SUCCESS.close,
+                    ),
+                  onCancelListing: () =>
+                    listingAction.run(
+                      selectedListing.id,
+                      "cancel",
+                      ACTION_SUCCESS.cancel,
+                    ),
+                  lifecyclePending,
+                }}
+                candidates={{
+                  candidates,
+                  loading: candidatesLoading,
+                  error: candidatesError,
+                  counts: candidateCounts,
+                  busyId,
+                  onRetry: () => refreshCandidates(),
+                  onOpenDossier: openDossier,
+                  onShortlist: shortlist,
+                  onAccept: accept,
+                  onReject: reject,
+                  onReopen: reopen,
+                  onCancelPlacement: cancelPlacement,
+                }}
               />
             ) : (
               <EmptyState
