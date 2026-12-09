@@ -130,11 +130,14 @@ export function MyListingsView({
   }, []);
 
   useEffect(() => {
-    if (selectedId !== null && listings.some((l) => l.id === selectedId)) {
+    if (
+      selectedId !== null &&
+      visibleListings.some((listing) => listing.id === selectedId)
+    ) {
       return;
     }
-    selectListing(visibleListings[0]?.id ?? listings[0]?.id ?? null);
-  }, [listings, visibleListings, selectedId, selectListing]);
+    selectListing(visibleListings[0]?.id ?? null);
+  }, [visibleListings, selectedId, selectListing]);
 
   const {
     photos,
@@ -377,7 +380,18 @@ export function MyListingsView({
             ref={inspectorRef}
             className="min-w-0 scroll-mt-24 lg:col-span-8"
           >
-            {selectedListing ? (
+            {loading ? (
+              <div
+                aria-hidden="true"
+                className="flex flex-col gap-6 rounded-xl border border-border bg-surface p-6 sm:p-8"
+              >
+                <Skeleton className="h-6 w-1/3" />
+                <Skeleton className="h-10 w-2/3" />
+                <Skeleton className="h-24 w-full" />
+                <Skeleton className="h-24 w-full" />
+                <Skeleton className="h-16 w-full" />
+              </div>
+            ) : selectedListing ? (
               <ListingInspector
                 key={selectedListing.id}
                 listing={selectedListing}

@@ -34,6 +34,7 @@ export function ConfirmDialog({
   }, []);
 
   useEffect(() => {
+    if (!container) return;
     const dialog = ref.current;
     if (!dialog) return;
     if (open && !dialog.open) {
