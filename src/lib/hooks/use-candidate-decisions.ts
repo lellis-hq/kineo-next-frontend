@@ -66,14 +66,14 @@ export function useCandidateDecisions({
     (options?: { quiet?: boolean }) => {
       const quiet = options?.quiet ?? false;
       const request = ++latestRequest.current;
-      if (!listingId) return;
+      if (!listingId) return Promise.resolve();
 
       if (!quiet) {
         setLoading(true);
         setError(null);
       }
 
-      fetchListingApplications(listingId, { limit: CANDIDATES_LIMIT })
+      return fetchListingApplications(listingId, { limit: CANDIDATES_LIMIT })
         .then((data) => {
           if (request !== latestRequest.current) return;
           setCandidates(data.applications);
@@ -92,7 +92,9 @@ export function useCandidateDecisions({
     [listingId],
   );
 
-  useEffect(() => refresh(), [refresh]);
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
 
   const openDossier = useCallback((application: ReceivedApplication) => {
     setDrawerId(application.id);
@@ -160,7 +162,7 @@ export function useCandidateDecisions({
             );
           }
         }
-        refresh({ quiet: true });
+        await refresh({ quiet: true });
         onRefresh();
       } catch (error) {
         setCandidates((current) =>
