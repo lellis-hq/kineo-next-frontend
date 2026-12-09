@@ -32,15 +32,6 @@ function buildOpenSummary(application: ApplicationEntry): string {
 }
 
 /**
- * What happened, once something did. The decision source comes first: it
- * separates "refused" from "closed with nobody chosen". The practice's own
- * words are appended only when it decided itself.
- */
-function buildDecidedSummary(application: ApplicationEntry): string {
-  return decisionSummary(application);
-}
-
-/**
  * The status as one editorial line under the journey: a coloured headline,
  * an em dash, then the explanation. No box — the tracking card already
  * carries the surface.
@@ -62,7 +53,7 @@ export function ApplicationStatusBanner({
 
   const summary = stillOpen
     ? buildOpenSummary(application)
-    : buildDecidedSummary(application);
+    : decisionSummary(application);
 
   const meta = STATUS_META[application.status];
 

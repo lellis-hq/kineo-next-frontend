@@ -10,12 +10,7 @@ import {
 import { CloseIcon } from "@/components/atoms/icons";
 import { cn } from "@/lib/cn";
 
-/**
- * The closing animation's run time, plus a frame of margin: the JS unmount
- * waits for it so the panel is seen sliding out. `animationend` is the
- * primary signal; the timeout only covers the zero-duration case (reduced
- * motion), where the event does not fire.
- */
+/** Closing animation time plus a frame; the timeout covers reduced motion, where `animationend` never fires. */
 const CLOSE_MS = 180;
 
 /**
