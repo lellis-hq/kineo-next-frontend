@@ -279,8 +279,7 @@ export async function fetchMyListing(
 
 /**
  * PATCH /replacement-listings/:id/close — the posting leaves circulation. The
- * backend records `CLOSED_NO_CANDIDATE` when nobody was retained, `CLOSED`
- * from a filled listing.
+ * backend records `CLOSED`; a retained placement tells whether somebody was.
  */
 export async function closeListing(
   id: string,

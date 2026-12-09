@@ -41,7 +41,7 @@ export function ConfirmDialog({
     } else if (!open && dialog.open) {
       dialog.close();
     }
-  }, [open]);
+  }, [open, container]);
 
   if (!container) {
     return null;
