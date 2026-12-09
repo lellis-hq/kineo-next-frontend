@@ -5,6 +5,7 @@ import { Avatar } from "@/components/atoms/avatar";
 import { Badge } from "@/components/atoms/badge";
 import { CheckIcon, FileTextIcon } from "@/components/atoms/icons";
 import { ApplicationHistory } from "@/components/molecules/application-history";
+import { ConfirmDialog } from "@/components/molecules/confirm-dialog";
 import { Drawer } from "@/components/molecules/drawer";
 import { PendingButton } from "@/components/molecules/pending-button";
 import { isAwaitingDecision, STATUS_META } from "@/lib/applications";
@@ -54,6 +55,9 @@ export function CandidateDrawer({
   >(null);
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
+  const [confirming, setConfirming] = useState<
+    "accept" | "cancelPlacement" | null
+  >(null);
 
   const run = async (
     key: typeof pendingAction,
@@ -239,14 +243,13 @@ export function CandidateDrawer({
                 {actions.includes("ACCEPT") && (
                   <PendingButton
                     variant="primary"
-                    pending={pendingAction === "accept"}
+                    pending={false}
                     idleLabel={
                       application.status === "PENDING"
                         ? "Accepter"
                         : "Confirmer le remplaçant"
                     }
-                    pendingLabel="Acceptation…"
-                    onClick={() => void run("accept", onAccept)}
+                    onClick={() => setConfirming("accept")}
                   />
                 )}
               </div>
@@ -272,15 +275,43 @@ export function CandidateDrawer({
             {canCancelPlacement && (
               <PendingButton
                 variant="ghost"
-                pending={pendingAction === "cancelPlacement"}
+                pending={false}
                 idleLabel="Annuler l'acceptation"
-                pendingLabel="Annulation…"
-                onClick={() => void run("cancelPlacement", onCancelPlacement)}
+                onClick={() => setConfirming("cancelPlacement")}
               />
             )}
           </div>
         </footer>
       )}
+
+      <ConfirmDialog
+        open={confirming === "accept"}
+        title="Accepter ce candidat ?"
+        description="L'annonce sera marquée comme pourvue et les autres candidatures en cours seront automatiquement refusées. Vous pourrez annuler cette acceptation depuis le dossier tant que l'annonce le permet."
+        confirmLabel="Accepter le candidat"
+        pendingLabel="Acceptation…"
+        pending={pendingAction === "accept"}
+        onConfirm={() => {
+          setConfirming(null);
+          void run("accept", onAccept);
+        }}
+        onCancel={() => setConfirming(null)}
+      />
+
+      <ConfirmDialog
+        open={confirming === "cancelPlacement"}
+        title="Annuler l'acceptation ?"
+        description="Le candidat ne sera plus considéré comme retenu. L'annonce repassera en cours et les candidatures refusées automatiquement pourront être réactivées."
+        confirmLabel="Annuler l'acceptation"
+        pendingLabel="Annulation…"
+        pending={pendingAction === "cancelPlacement"}
+        tone="danger"
+        onConfirm={() => {
+          setConfirming(null);
+          void run("cancelPlacement", onCancelPlacement);
+        }}
+        onCancel={() => setConfirming(null)}
+      />
     </Drawer>
   );
 }

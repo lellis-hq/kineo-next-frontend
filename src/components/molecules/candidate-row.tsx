@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Avatar } from "@/components/atoms/avatar";
 import { Badge } from "@/components/atoms/badge";
+import { ConfirmDialog } from "@/components/molecules/confirm-dialog";
 import { STATUS_META } from "@/lib/applications";
 import {
   candidateActionFlags,
@@ -47,6 +48,9 @@ export function CandidateRow({
   const isNew = isNewCandidate(application);
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
+  const [confirming, setConfirming] = useState<
+    "accept" | "cancelPlacement" | null
+  >(null);
 
   return (
     <article
@@ -203,7 +207,7 @@ export function CandidateRow({
                     disabled={busy}
                     onClick={(event) => {
                       event.stopPropagation();
-                      onAccept();
+                      setConfirming("accept");
                     }}
                     className="rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
                   >
@@ -237,7 +241,7 @@ export function CandidateRow({
               disabled={busy}
               onClick={(event) => {
                 event.stopPropagation();
-                onCancelPlacement();
+                setConfirming("cancelPlacement");
               }}
               className="rounded-full px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:text-foreground disabled:opacity-50"
             >
@@ -246,6 +250,35 @@ export function CandidateRow({
           )}
         </div>
       )}
+
+      <ConfirmDialog
+        open={confirming === "accept"}
+        title="Accepter ce candidat ?"
+        description="L'annonce sera marquée comme pourvue et les autres candidatures en cours seront automatiquement refusées. Vous pourrez annuler cette acceptation depuis le dossier tant que l'annonce le permet."
+        confirmLabel="Accepter le candidat"
+        pendingLabel="Acceptation…"
+        pending={busy}
+        onConfirm={() => {
+          setConfirming(null);
+          onAccept();
+        }}
+        onCancel={() => setConfirming(null)}
+      />
+
+      <ConfirmDialog
+        open={confirming === "cancelPlacement"}
+        title="Annuler l'acceptation ?"
+        description="Le candidat ne sera plus considéré comme retenu. L'annonce repassera en cours et les candidatures refusées automatiquement pourront être réactivées."
+        confirmLabel="Annuler l'acceptation"
+        pendingLabel="Annulation…"
+        pending={busy}
+        tone="danger"
+        onConfirm={() => {
+          setConfirming(null);
+          onCancelPlacement();
+        }}
+        onCancel={() => setConfirming(null)}
+      />
     </article>
   );
 }
