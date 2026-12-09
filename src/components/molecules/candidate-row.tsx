@@ -1,10 +1,8 @@
-import { useState } from "react";
 import { Avatar } from "@/components/atoms/avatar";
 import { Badge } from "@/components/atoms/badge";
-import { ConfirmDialog } from "@/components/molecules/confirm-dialog";
-import { STATUS_META } from "@/lib/applications";
+import { CandidateDecisionPanel } from "@/components/molecules/candidate-decision-panel";
+import { isAwaitingDecision, STATUS_META } from "@/lib/applications";
 import {
-  candidateActionFlags,
   isNewCandidate,
   type ReceivedApplication,
   receivedDecisionLabel,
@@ -12,9 +10,9 @@ import {
 } from "@/lib/listings";
 
 /**
- * One candidate of the inspector, above their quick decisions. The whole card
- * opens the dossier; the name and the footer link are the keyboard-reachable
- * ways in, and the decision buttons stop the propagation.
+ * One candidate of the inspector. The whole card opens the dossier; the name
+ * is the keyboard-reachable way in, and the decision panel stops the
+ * propagation.
  */
 export function CandidateRow({
   application,
@@ -36,23 +34,9 @@ export function CandidateRow({
   busy: boolean;
 }) {
   const { applicant } = application;
-  const {
-    deciding,
-    canShortlist,
-    canAccept,
-    canReject,
-    canReopen,
-    canCancelPlacement,
-  } = candidateActionFlags(application);
+  const deciding = isAwaitingDecision(application.status);
   const status = STATUS_META[application.status];
   const isNew = isNewCandidate(application);
-  const hasDecisionActions =
-    canShortlist || canAccept || canReject || canReopen;
-  const [rejecting, setRejecting] = useState(false);
-  const [reason, setReason] = useState("");
-  const [confirming, setConfirming] = useState<
-    "accept" | "cancelPlacement" | null
-  >(null);
 
   return (
     <article
@@ -116,176 +100,14 @@ export function CandidateRow({
         </p>
       )}
 
-      {deciding && (rejecting || hasDecisionActions) && (
-        <div className="border-t border-border pt-3">
-          {rejecting ? (
-            <div className="flex flex-col gap-2">
-              <span className="text-xs text-muted">
-                Motif du refus (facultatif, partagé avec le candidat)
-              </span>
-              <textarea
-                value={reason}
-                onChange={(event) => setReason(event.target.value)}
-                onClick={(event) => event.stopPropagation()}
-                rows={2}
-                maxLength={500}
-                aria-label="Motif du refus"
-                placeholder="Ex. : profil déjà pourvu sur cette période."
-                className="field-input resize-none text-sm"
-              />
-              <div className="flex flex-wrap items-center justify-end gap-2">
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    setRejecting(false);
-                    setReason("");
-                  }}
-                  className="rounded-full px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:text-foreground disabled:opacity-50"
-                >
-                  Annuler
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onReject(reason.trim() || undefined);
-                  }}
-                  className="rounded-full bg-danger px-4 py-1.5 text-xs font-medium text-danger-foreground transition-colors hover:bg-danger-hover disabled:opacity-50"
-                >
-                  Confirmer le refus
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2">
-                {canReopen && (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onReopen();
-                    }}
-                    className="rounded-full px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:text-foreground disabled:opacity-50"
-                  >
-                    Remettre en attente
-                  </button>
-                )}
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {canReject && (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      setRejecting(true);
-                    }}
-                    className="rounded-full px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:text-foreground disabled:opacity-50"
-                  >
-                    Décliner
-                  </button>
-                )}
-                {canShortlist && (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onShortlist();
-                    }}
-                    className="rounded-full border border-border bg-surface px-4 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-3 disabled:opacity-50"
-                  >
-                    Retenir
-                  </button>
-                )}
-                {canAccept && (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      setConfirming("accept");
-                    }}
-                    className="rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
-                  >
-                    Accepter
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {deciding && !rejecting && !hasDecisionActions && (
-        <p className="border-t border-border pt-3 text-xs text-muted">
-          Cette annonce n'est plus ouverte : aucune action possible.
-        </p>
-      )}
-
-      {!deciding && (canReopen || canCancelPlacement) && (
-        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-3">
-          {canReopen && (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={(event) => {
-                event.stopPropagation();
-                onReopen();
-              }}
-              className="rounded-full border border-border bg-surface px-4 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-3 disabled:opacity-50"
-            >
-              Remettre en attente
-            </button>
-          )}
-          {canCancelPlacement && (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={(event) => {
-                event.stopPropagation();
-                setConfirming("cancelPlacement");
-              }}
-              className="rounded-full px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:text-foreground disabled:opacity-50"
-            >
-              Annuler l'acceptation
-            </button>
-          )}
-        </div>
-      )}
-
-      <ConfirmDialog
-        open={confirming === "accept"}
-        title="Accepter ce candidat ?"
-        description="L'annonce sera marquée comme pourvue et les autres candidatures en cours seront automatiquement refusées. Vous pourrez annuler cette acceptation depuis le dossier tant que l'annonce le permet."
-        confirmLabel="Accepter le candidat"
-        pendingLabel="Acceptation…"
-        pending={busy}
-        onConfirm={() => {
-          setConfirming(null);
-          onAccept();
-        }}
-        onCancel={() => setConfirming(null)}
-      />
-
-      <ConfirmDialog
-        open={confirming === "cancelPlacement"}
-        title="Annuler l'acceptation ?"
-        description="Le candidat ne sera plus considéré comme retenu. L'annonce repassera en cours et les candidatures refusées automatiquement pourront être réactivées."
-        confirmLabel="Annuler l'acceptation"
-        pendingLabel="Annulation…"
-        pending={busy}
-        tone="danger"
-        onConfirm={() => {
-          setConfirming(null);
-          onCancelPlacement();
-        }}
-        onCancel={() => setConfirming(null)}
+      <CandidateDecisionPanel
+        application={application}
+        busy={busy}
+        onShortlist={onShortlist}
+        onAccept={onAccept}
+        onReject={onReject}
+        onReopen={onReopen}
+        onCancelPlacement={onCancelPlacement}
       />
     </article>
   );

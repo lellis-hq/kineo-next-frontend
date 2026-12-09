@@ -5,10 +5,12 @@ import { Avatar } from "@/components/atoms/avatar";
 import { Badge } from "@/components/atoms/badge";
 import { CheckIcon, FileTextIcon } from "@/components/atoms/icons";
 import { ApplicationHistory } from "@/components/molecules/application-history";
-import { ConfirmDialog } from "@/components/molecules/confirm-dialog";
+import {
+  CandidateDecisionPanel,
+  type CandidatePendingAction,
+} from "@/components/molecules/candidate-decision-panel";
 import { Drawer } from "@/components/molecules/drawer";
-import { PendingButton } from "@/components/molecules/pending-button";
-import { isAwaitingDecision, STATUS_META } from "@/lib/applications";
+import { STATUS_META } from "@/lib/applications";
 import { applicationCvUrl } from "@/lib/files";
 import { formatDate } from "@/lib/format";
 import { useApplicationEvents } from "@/lib/hooks/use-application-events";
@@ -41,28 +43,13 @@ export function CandidateDrawer({
 }) {
   const { applicant } = application;
   const status = STATUS_META[application.status];
-  const deciding = isAwaitingDecision(application.status);
-  const actions = application.availableActions;
-  const canReopen = actions.includes("REOPEN");
-  const canCancelPlacement = actions.includes("CANCEL_PLACEMENT");
-  const hasDecisionActions =
-    canReopen ||
-    actions.includes("REJECT") ||
-    actions.includes("SHORTLIST") ||
-    actions.includes("ACCEPT");
   const {
     events,
     loading: eventsLoading,
     error: eventsError,
   } = useApplicationEvents(application.id, application.status);
-  const [pendingAction, setPendingAction] = useState<
-    "reject" | "shortlist" | "accept" | "reopen" | "cancelPlacement" | null
-  >(null);
-  const [rejecting, setRejecting] = useState(false);
-  const [reason, setReason] = useState("");
-  const [confirming, setConfirming] = useState<
-    "accept" | "cancelPlacement" | null
-  >(null);
+  const [pendingAction, setPendingAction] =
+    useState<CandidatePendingAction>(null);
 
   const run = async (
     key: typeof pendingAction,
@@ -175,153 +162,15 @@ export function CandidateDrawer({
         />
       </section>
 
-      {deciding && (rejecting || hasDecisionActions) && (
-        <footer className="flex flex-col gap-3 border-t border-border pt-5">
-          {rejecting ? (
-            <div className="flex flex-col gap-2">
-              <span className="text-xs text-muted">
-                Motif du refus (facultatif, partagé avec le candidat)
-              </span>
-              <textarea
-                value={reason}
-                onChange={(event) => setReason(event.target.value)}
-                rows={3}
-                maxLength={500}
-                aria-label="Motif du refus"
-                placeholder="Ex. : profil déjà pourvu sur cette période."
-                className="field-input resize-none text-sm"
-              />
-              <div className="flex flex-wrap items-center justify-end gap-2">
-                <PendingButton
-                  variant="ghost"
-                  pending={false}
-                  idleLabel="Annuler"
-                  onClick={() => {
-                    setRejecting(false);
-                    setReason("");
-                  }}
-                />
-                <PendingButton
-                  variant="danger"
-                  pending={pendingAction === "reject"}
-                  idleLabel="Confirmer le refus"
-                  pendingLabel="Refus…"
-                  onClick={() =>
-                    void run("reject", () =>
-                      onReject(reason.trim() || undefined),
-                    )
-                  }
-                />
-              </div>
-            </div>
-          ) : (
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2">
-                {canReopen && (
-                  <PendingButton
-                    variant="ghost"
-                    pending={pendingAction === "reopen"}
-                    idleLabel="Remettre en attente"
-                    pendingLabel="Réouverture…"
-                    onClick={() => void run("reopen", onReopen)}
-                  />
-                )}
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {actions.includes("REJECT") && (
-                  <PendingButton
-                    variant="ghost"
-                    pending={false}
-                    idleLabel="Décliner"
-                    onClick={() => setRejecting(true)}
-                  />
-                )}
-                {actions.includes("SHORTLIST") && (
-                  <PendingButton
-                    variant="secondary"
-                    pending={pendingAction === "shortlist"}
-                    idleLabel="Retenir"
-                    pendingLabel="Présélection…"
-                    onClick={() => void run("shortlist", onShortlist)}
-                  />
-                )}
-                {actions.includes("ACCEPT") && (
-                  <PendingButton
-                    variant="primary"
-                    pending={false}
-                    idleLabel={
-                      application.status === "PENDING"
-                        ? "Accepter"
-                        : "Confirmer le remplaçant"
-                    }
-                    onClick={() => setConfirming("accept")}
-                  />
-                )}
-              </div>
-            </div>
-          )}
-        </footer>
-      )}
-      {deciding && !rejecting && !hasDecisionActions && (
-        <p className="border-t border-border pt-5 text-sm text-muted">
-          Cette annonce n'est plus ouverte : aucune action possible.
-        </p>
-      )}
-      {!deciding && (canReopen || canCancelPlacement) && (
-        <footer className="flex flex-col gap-3 border-t border-border pt-5">
-          <p className="text-sm text-muted">
-            Dossier clos — la décision est enregistrée.
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            {canReopen && (
-              <PendingButton
-                variant="secondary"
-                pending={pendingAction === "reopen"}
-                idleLabel="Remettre en attente"
-                pendingLabel="Réouverture…"
-                onClick={() => void run("reopen", onReopen)}
-              />
-            )}
-            {canCancelPlacement && (
-              <PendingButton
-                variant="ghost"
-                pending={false}
-                disabled={pendingAction !== null}
-                idleLabel="Annuler l'acceptation"
-                onClick={() => setConfirming("cancelPlacement")}
-              />
-            )}
-          </div>
-        </footer>
-      )}
-
-      <ConfirmDialog
-        open={confirming === "accept"}
-        title="Accepter ce candidat ?"
-        description="L'annonce sera marquée comme pourvue et les autres candidatures en cours seront automatiquement refusées. Vous pourrez annuler cette acceptation depuis le dossier tant que l'annonce le permet."
-        confirmLabel="Accepter le candidat"
-        pendingLabel="Acceptation…"
-        pending={pendingAction === "accept"}
-        onConfirm={() => {
-          setConfirming(null);
-          void run("accept", onAccept);
-        }}
-        onCancel={() => setConfirming(null)}
-      />
-
-      <ConfirmDialog
-        open={confirming === "cancelPlacement"}
-        title="Annuler l'acceptation ?"
-        description="Le candidat ne sera plus considéré comme retenu. L'annonce repassera en cours et les candidatures refusées automatiquement pourront être réactivées."
-        confirmLabel="Annuler l'acceptation"
-        pendingLabel="Annulation…"
-        pending={pendingAction === "cancelPlacement"}
-        tone="danger"
-        onConfirm={() => {
-          setConfirming(null);
-          void run("cancelPlacement", onCancelPlacement);
-        }}
-        onCancel={() => setConfirming(null)}
+      <CandidateDecisionPanel
+        application={application}
+        busy={pendingAction !== null}
+        pendingAction={pendingAction}
+        onShortlist={() => void run("shortlist", onShortlist)}
+        onAccept={() => void run("accept", onAccept)}
+        onReject={(reason) => void run("reject", () => onReject(reason))}
+        onReopen={() => void run("reopen", onReopen)}
+        onCancelPlacement={() => void run("cancelPlacement", onCancelPlacement)}
       />
     </Drawer>
   );
