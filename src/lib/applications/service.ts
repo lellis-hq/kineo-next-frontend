@@ -253,10 +253,16 @@ function echoedApplicationEntry(raw: unknown): ApplicationEntry | null {
 export async function cancelWithdrawal(
   id: string,
   transport?: ApiTransport,
+  idempotencyKey?: string,
 ): Promise<ApplicationEntry | null> {
   const raw = await apiFetch<unknown>(
     `/applications/${encodeURIComponent(id)}/cancel-withdrawal`,
-    { method: "PATCH" },
+    {
+      method: "PATCH",
+      ...(idempotencyKey
+        ? { headers: { "Idempotency-Key": idempotencyKey } }
+        : {}),
+    },
     transport,
   );
 
@@ -272,6 +278,7 @@ export async function withdrawApplication(
   id: string,
   withdrawnReason?: string,
   transport?: ApiTransport,
+  idempotencyKey?: string,
 ): Promise<ApplicationEntry | null> {
   const trimmed = withdrawnReason?.trim();
   const raw = await apiFetch<unknown>(
@@ -279,6 +286,9 @@ export async function withdrawApplication(
     {
       method: "PATCH",
       body: JSON.stringify(trimmed ? { withdrawnReason: trimmed } : {}),
+      ...(idempotencyKey
+        ? { headers: { "Idempotency-Key": idempotencyKey } }
+        : {}),
     },
     transport,
   );

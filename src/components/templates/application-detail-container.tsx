@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { ErrorState } from "@/components/molecules/error-state";
 import { ApplicationDetailView } from "@/components/templates/application-detail-view";
 import {
@@ -26,6 +26,15 @@ export function ApplicationDetailContainer({
   const [application, setApplication] =
     useState<ApplicationEntry>(initialApplication);
   const [error, setError] = useState<unknown>(null);
+  // One idempotency key per intent, reused until the request succeeds.
+  const idempotencyKeys = useRef(new Map<string, string>());
+  const keyFor = useCallback((intent: string) => {
+    const existing = idempotencyKeys.current.get(intent);
+    if (existing) return existing;
+    const key = crypto.randomUUID();
+    idempotencyKeys.current.set(intent, key);
+    return key;
+  }, []);
   const {
     events,
     loading: eventsLoading,
@@ -60,14 +69,18 @@ export function ApplicationDetailContainer({
 
   const withdraw = useCallback(
     async (reason: string) => {
-      handleEntryUpdated(await withdrawApplication(id, reason));
+      const key = keyFor("withdraw");
+      handleEntryUpdated(await withdrawApplication(id, reason, undefined, key));
+      idempotencyKeys.current.delete("withdraw");
     },
-    [id, handleEntryUpdated],
+    [id, handleEntryUpdated, keyFor],
   );
 
   const restoreWithdrawal = useCallback(async () => {
-    handleEntryUpdated(await cancelWithdrawalRequest(id));
-  }, [id, handleEntryUpdated]);
+    const key = keyFor("cancel-withdrawal");
+    handleEntryUpdated(await cancelWithdrawalRequest(id, undefined, key));
+    idempotencyKeys.current.delete("cancel-withdrawal");
+  }, [id, handleEntryUpdated, keyFor]);
 
   if (error) {
     return <ErrorState error={error} onRetry={load} />;

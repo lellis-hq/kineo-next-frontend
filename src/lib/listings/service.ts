@@ -186,14 +186,19 @@ export async function markApplicationViewed(
   );
 }
 
+function idempotencyInit(key?: string): RequestInit {
+  return key ? { headers: { "Idempotency-Key": key } } : {};
+}
+
 /** PATCH /applications/:id/shortlist — pending → shortlisted. */
 export async function shortlistReceivedApplication(
   id: string,
   transport?: ApiTransport,
+  idempotencyKey?: string,
 ): Promise<void> {
   await apiFetch(
     `/applications/${encodeURIComponent(id)}/shortlist`,
-    { method: "PATCH" },
+    { method: "PATCH", ...idempotencyInit(idempotencyKey) },
     transport,
   );
 }
@@ -205,10 +210,11 @@ export async function shortlistReceivedApplication(
 export async function acceptReceivedApplication(
   id: string,
   transport?: ApiTransport,
+  idempotencyKey?: string,
 ): Promise<void> {
   await apiFetch(
     `/applications/${encodeURIComponent(id)}/accept`,
-    { method: "PATCH" },
+    { method: "PATCH", ...idempotencyInit(idempotencyKey) },
     transport,
   );
 }
@@ -218,6 +224,7 @@ export async function rejectReceivedApplication(
   id: string,
   reason: string | undefined,
   transport?: ApiTransport,
+  idempotencyKey?: string,
 ): Promise<void> {
   const trimmed = reason?.trim();
   await apiFetch(
@@ -225,6 +232,7 @@ export async function rejectReceivedApplication(
     {
       method: "PATCH",
       body: JSON.stringify(trimmed ? { rejectionReason: trimmed } : {}),
+      ...idempotencyInit(idempotencyKey),
     },
     transport,
   );
@@ -234,10 +242,11 @@ export async function rejectReceivedApplication(
 export async function reopenReceivedApplication(
   id: string,
   transport?: ApiTransport,
+  idempotencyKey?: string,
 ): Promise<void> {
   await apiFetch(
     `/applications/${encodeURIComponent(id)}/reopen`,
-    { method: "PATCH" },
+    { method: "PATCH", ...idempotencyInit(idempotencyKey) },
     transport,
   );
 }
@@ -247,6 +256,7 @@ export async function cancelPlacementReceivedApplication(
   id: string,
   reason: string | undefined,
   transport?: ApiTransport,
+  idempotencyKey?: string,
 ): Promise<void> {
   const trimmed = reason?.trim();
   await apiFetch(
@@ -254,6 +264,7 @@ export async function cancelPlacementReceivedApplication(
     {
       method: "PATCH",
       body: JSON.stringify(trimmed ? { reason: trimmed } : {}),
+      ...idempotencyInit(idempotencyKey),
     },
     transport,
   );

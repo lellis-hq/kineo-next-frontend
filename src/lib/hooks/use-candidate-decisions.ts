@@ -54,6 +54,9 @@ export function useCandidateDecisions({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
+  // One idempotency key per intent, reused until it succeeds.
+  const idempotencyKeys = useRef(new Map<string, string>());
+
   // Overlapping decisions can each trigger a read: only the latest may write.
   const latestRequest = useRef(0);
 
@@ -114,9 +117,13 @@ export function useCandidateDecisions({
     async (
       application: ReceivedApplication,
       nextStatus: ReceivedApplication["status"],
-      action: () => Promise<void>,
+      action: (idempotencyKey: string) => Promise<void>,
     ): Promise<void> => {
       const previousStatus = application.status;
+      const key = `${application.id}:${nextStatus}`;
+      const idempotencyKey =
+        idempotencyKeys.current.get(key) ?? crypto.randomUUID();
+      idempotencyKeys.current.set(key, idempotencyKey);
       setBusyId(application.id);
       setActionError(null);
 
@@ -135,7 +142,8 @@ export function useCandidateDecisions({
       );
 
       try {
-        await action();
+        await action(idempotencyKey);
+        idempotencyKeys.current.delete(key);
         // Accepting settles the whole listing: the backend rejects the other
         // active applications, so mirror that before the refetch lands.
         if (nextStatus === "ACCEPTED") {
@@ -185,40 +193,45 @@ export function useCandidateDecisions({
 
   const shortlist = useCallback(
     (application: ReceivedApplication) =>
-      decide(application, "SHORTLISTED", () =>
-        shortlistReceivedApplication(application.id),
+      decide(application, "SHORTLISTED", (key) =>
+        shortlistReceivedApplication(application.id, undefined, key),
       ),
     [decide],
   );
 
   const accept = useCallback(
     (application: ReceivedApplication) =>
-      decide(application, "ACCEPTED", () =>
-        acceptReceivedApplication(application.id),
+      decide(application, "ACCEPTED", (key) =>
+        acceptReceivedApplication(application.id, undefined, key),
       ),
     [decide],
   );
 
   const reject = useCallback(
     (application: ReceivedApplication, reason?: string) =>
-      decide(application, "REJECTED", () =>
-        rejectReceivedApplication(application.id, reason),
+      decide(application, "REJECTED", (key) =>
+        rejectReceivedApplication(application.id, reason, undefined, key),
       ),
     [decide],
   );
 
   const reopen = useCallback(
     (application: ReceivedApplication) =>
-      decide(application, "PENDING", () =>
-        reopenReceivedApplication(application.id),
+      decide(application, "PENDING", (key) =>
+        reopenReceivedApplication(application.id, undefined, key),
       ),
     [decide],
   );
 
   const cancelPlacement = useCallback(
     (application: ReceivedApplication) =>
-      decide(application, "PENDING", () =>
-        cancelPlacementReceivedApplication(application.id, undefined),
+      decide(application, "PENDING", (key) =>
+        cancelPlacementReceivedApplication(
+          application.id,
+          undefined,
+          undefined,
+          key,
+        ),
       ),
     [decide],
   );
