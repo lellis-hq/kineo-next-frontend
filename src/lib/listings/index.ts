@@ -30,6 +30,8 @@ export {
   applicationDecisionErrorMessage,
 } from "./application-decision-errors";
 export { DEFAULT_BROWSE_LIMIT } from "./browse-contracts";
+export type { CandidateActionFlags } from "./candidate-actions";
+export { candidateActionFlags } from "./candidate-actions";
 export type { CandidateFilter } from "./candidate-filters";
 export {
   CANDIDATE_FILTERS,

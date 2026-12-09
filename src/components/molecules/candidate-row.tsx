@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Avatar } from "@/components/atoms/avatar";
 import { Badge } from "@/components/atoms/badge";
-import { isAwaitingDecision, STATUS_META } from "@/lib/applications";
+import { STATUS_META } from "@/lib/applications";
 import {
+  candidateActionFlags,
   isNewCandidate,
   type ReceivedApplication,
   receivedDecisionLabel,
@@ -34,12 +35,16 @@ export function CandidateRow({
   busy: boolean;
 }) {
   const { applicant } = application;
-  const deciding = isAwaitingDecision(application.status);
+  const {
+    deciding,
+    canShortlist,
+    canAccept,
+    canReject,
+    canReopen,
+    canCancelPlacement,
+  } = candidateActionFlags(application);
   const status = STATUS_META[application.status];
   const isNew = isNewCandidate(application);
-  const actions = application.availableActions;
-  const canReopen = actions.includes("REOPEN");
-  const canCancelPlacement = actions.includes("CANCEL_PLACEMENT");
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
 
@@ -166,7 +171,7 @@ export function CandidateRow({
                 )}
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                {actions.includes("REJECT") && (
+                {canReject && (
                   <button
                     type="button"
                     disabled={busy}
@@ -179,7 +184,7 @@ export function CandidateRow({
                     Décliner
                   </button>
                 )}
-                {actions.includes("SHORTLIST") && (
+                {canShortlist && (
                   <button
                     type="button"
                     disabled={busy}
@@ -192,7 +197,7 @@ export function CandidateRow({
                     Retenir
                   </button>
                 )}
-                {actions.includes("ACCEPT") && (
+                {canAccept && (
                   <button
                     type="button"
                     disabled={busy}
