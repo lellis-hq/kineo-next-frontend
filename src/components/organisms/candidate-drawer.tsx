@@ -22,33 +22,35 @@ import { type ReceivedApplication, specialtyLabel } from "@/lib/listings";
 export function CandidateDrawer({
   application,
   listing,
-  canDecide,
   onClose,
   onShortlist,
   onAccept,
   onReject,
   onReopen,
+  onCancelPlacement,
 }: {
   application: ReceivedApplication;
   listing: { title: string; dateRange?: string };
-  /** False when the listing no longer accepts a decision. */
-  canDecide: boolean;
   onClose: () => void;
   onShortlist: () => Promise<void>;
   onAccept: () => Promise<void>;
   onReject: (reason?: string) => Promise<void>;
   onReopen: () => Promise<void>;
+  onCancelPlacement: () => Promise<void>;
 }) {
   const { applicant } = application;
   const status = STATUS_META[application.status];
   const deciding = isAwaitingDecision(application.status);
+  const actions = application.availableActions;
+  const canReopen = actions.includes("REOPEN");
+  const canCancelPlacement = actions.includes("CANCEL_PLACEMENT");
   const {
     events,
     loading: eventsLoading,
     error: eventsError,
   } = useApplicationEvents(application.id, application.status);
   const [pendingAction, setPendingAction] = useState<
-    "reject" | "shortlist" | "accept" | "reopen" | null
+    "reject" | "shortlist" | "accept" | "reopen" | "cancelPlacement" | null
   >(null);
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
@@ -205,14 +207,27 @@ export function CandidateDrawer({
             </div>
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <PendingButton
-                variant="ghost"
-                pending={false}
-                idleLabel="Décliner"
-                onClick={() => setRejecting(true)}
-              />
               <div className="flex flex-wrap items-center gap-2">
-                {application.status === "PENDING" && (
+                {canReopen && (
+                  <PendingButton
+                    variant="ghost"
+                    pending={pendingAction === "reopen"}
+                    idleLabel="Remettre en attente"
+                    pendingLabel="Réouverture…"
+                    onClick={() => void run("reopen", onReopen)}
+                  />
+                )}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {actions.includes("REJECT") && (
+                  <PendingButton
+                    variant="ghost"
+                    pending={false}
+                    idleLabel="Décliner"
+                    onClick={() => setRejecting(true)}
+                  />
+                )}
+                {actions.includes("SHORTLIST") && (
                   <PendingButton
                     variant="secondary"
                     pending={pendingAction === "shortlist"}
@@ -221,44 +236,49 @@ export function CandidateDrawer({
                     onClick={() => void run("shortlist", onShortlist)}
                   />
                 )}
-                <PendingButton
-                  variant="primary"
-                  pending={pendingAction === "accept"}
-                  idleLabel={
-                    application.status === "PENDING"
-                      ? "Accepter"
-                      : "Confirmer le remplaçant"
-                  }
-                  pendingLabel="Acceptation…"
-                  disabled={!canDecide}
-                  title={
-                    canDecide ? undefined : "Cette annonce n'est plus ouverte."
-                  }
-                  onClick={() => void run("accept", onAccept)}
-                />
+                {actions.includes("ACCEPT") && (
+                  <PendingButton
+                    variant="primary"
+                    pending={pendingAction === "accept"}
+                    idleLabel={
+                      application.status === "PENDING"
+                        ? "Accepter"
+                        : "Confirmer le remplaçant"
+                    }
+                    pendingLabel="Acceptation…"
+                    onClick={() => void run("accept", onAccept)}
+                  />
+                )}
               </div>
             </div>
           )}
         </footer>
       )}
-      {!deciding && (
+      {!deciding && (canReopen || canCancelPlacement) && (
         <footer className="flex flex-col gap-3 border-t border-border pt-5">
           <p className="text-sm text-muted">
             Dossier clos — la décision est enregistrée.
           </p>
-          {application.status === "REJECTED" && (
-            <PendingButton
-              variant="secondary"
-              pending={pendingAction === "reopen"}
-              idleLabel="Remettre en attente"
-              pendingLabel="Réouverture…"
-              disabled={!canDecide}
-              title={
-                canDecide ? undefined : "Cette annonce n'est plus ouverte."
-              }
-              onClick={() => void run("reopen", onReopen)}
-            />
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {canReopen && (
+              <PendingButton
+                variant="secondary"
+                pending={pendingAction === "reopen"}
+                idleLabel="Remettre en attente"
+                pendingLabel="Réouverture…"
+                onClick={() => void run("reopen", onReopen)}
+              />
+            )}
+            {canCancelPlacement && (
+              <PendingButton
+                variant="ghost"
+                pending={pendingAction === "cancelPlacement"}
+                idleLabel="Annuler l'acceptation"
+                pendingLabel="Annulation…"
+                onClick={() => void run("cancelPlacement", onCancelPlacement)}
+              />
+            )}
+          </div>
         </footer>
       )}
     </Drawer>

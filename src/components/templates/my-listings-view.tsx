@@ -32,7 +32,6 @@ import {
   PILOTAGE_SORT_OPTIONS,
   type PilotageSortKey,
   publishListing,
-  RECRUITING_STATUSES,
   recruitingCount,
   searchListings,
   sortPilotageListings,
@@ -155,6 +154,7 @@ export function MyListingsView({
     accept,
     reject,
     reopen,
+    cancelPlacement,
   } = useCandidateDecisions({ listingId: selectedId, onRefresh });
 
   const refreshAfterAction = useCallback(async () => {
@@ -421,6 +421,7 @@ export function MyListingsView({
                 onAccept={accept}
                 onReject={reject}
                 onReopen={reopen}
+                onCancelPlacement={cancelPlacement}
               />
             ) : (
               <EmptyState
@@ -467,12 +468,12 @@ export function MyListingsView({
             title: selectedListing.title,
             dateRange: selectedListing.dateRange,
           }}
-          canDecide={RECRUITING_STATUSES.has(selectedListing.status)}
           onClose={closeDossier}
           onShortlist={() => shortlist(drawerApplication)}
           onAccept={() => accept(drawerApplication)}
           onReject={(reason) => reject(drawerApplication, reason)}
           onReopen={() => reopen(drawerApplication)}
+          onCancelPlacement={() => cancelPlacement(drawerApplication)}
         />
       )}
     </div>
