@@ -8,7 +8,8 @@ The platform is evolving beyond the core user journey. The phases below are a ro
 
 - [x] **Live listings.** Publish and browse openings under `/listings`, with filters and a map. Per-specialty counts come from `GET /replacement-listings/facets`. `/listings/mine` covers the practice's own listings.
   - The feed's sort control is a server parameter: `GET /replacement-listings` accepts `sort=recent|urgent|startDate` and orders the whole collection before paging, with `id` as the tiebreak so a re-sort never reorders a page twice. The frontend sends it from `browse-service.ts`, puts it in the URL, and keeps a sorted feed shareable.
-- [ ] **Apply to a listing.** `/applications` tracks applications already sent, but there is no browse-and-apply flow and no public listing detail page for a row to open.
+- [x] **Apply to a listing.** The public listing detail opens from the feed and carries the apply flow; `/applications` tracks the applications sent.
+- [x] **Application history and reopening.** Both sides read the append-only status history, and the practice can reopen a candidate or cancel an acceptance.
 - [ ] **Pricing page.** Fills the last placeholder link in the product navigation.
 - [ ] **Practices page.** There is no `/practices` page and nothing links to one; the practice side is `/listings/mine` for now.
 

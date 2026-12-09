@@ -9,15 +9,19 @@ Kineo connects established practitioners with locum doctors. The interface follo
 - Publish a locum opening in about two minutes: dates, retrocession, and expectations.
 - Receive applications from RPPS-verified locums and choose the right match.
 - Review their own published listings and received candidates under `/listings/mine`.
+- Reopen a rejected or shortlisted candidate, cancel an acceptance, and read the full status history of each application.
 
 ## Locum doctors
 
 - Browse open openings near them and review dates and retrocession at a glance.
 - Apply in one click with a personalized message.
+- Follow each application's history and cancel a withdrawal while the opening is still live.
 
 ## Shared
 
-- Real-time status tracking on every application: sent, viewed, accepted, refused.
+- Real-time status tracking on every application: sent, viewed, shortlisted, accepted, refused, withdrawn, reopened.
+- An append-only history of every decision, visible to both the candidate and the practice.
+- Actions come from the backend's `availableActions`, so a button is only shown when the transition is really allowed.
 - Verified identities checked before activation.
 - Free during beta, with no commitment.
 
@@ -33,4 +37,4 @@ Kineo connects established practitioners with locum doctors. The interface follo
 
 ## Current boundaries
 
-The browse feed exists, but there is no public listing detail page and no browse-and-apply flow yet, so `/applications` only tracks applications already sent. There is no `/practices` page. See the [Roadmap](roadmap.md) for what comes next.
+The browse feed, the public listing detail and the apply flow exist. There is no `/practices` page. See the [Roadmap](roadmap.md) for what comes next.
