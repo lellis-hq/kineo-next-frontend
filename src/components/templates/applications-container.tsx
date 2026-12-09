@@ -160,25 +160,28 @@ export function ApplicationsContainer({
       )}
       <ApplicationsView
         data={data}
-        onPageChange={(next) => setView({ ...view, page: next }, "push")}
-        onPrefetchPage={prefetch}
-        onFilterChange={(next) =>
-          setView({
-            ...view,
-            filter: next,
-            situation: next !== "REFUSED" ? DEFAULT_SITUATION : view.situation,
-            page: 1,
-          })
-        }
-        currentFilter={view.filter}
-        currentSituation={view.situation}
-        onSituationChange={(next) =>
-          setView({ ...view, situation: next, page: 1 })
-        }
-        pageSize={view.pageSize}
-        onPageSizeChange={(next) => {
-          rememberPageSize(next);
-          setView({ ...view, pageSize: next, page: 1 });
+        filters={{
+          current: view.filter,
+          situation: view.situation,
+          onStatusChange: (next) =>
+            setView({
+              ...view,
+              filter: next,
+              situation:
+                next !== "REFUSED" ? DEFAULT_SITUATION : view.situation,
+              page: 1,
+            }),
+          onSituationChange: (next) =>
+            setView({ ...view, situation: next, page: 1 }),
+        }}
+        pagination={{
+          pageSize: view.pageSize,
+          onPageChange: (next) => setView({ ...view, page: next }, "push"),
+          onPrefetchPage: prefetch,
+          onPageSizeChange: (next) => {
+            rememberPageSize(next);
+            setView({ ...view, pageSize: next, page: 1 });
+          },
         }}
         loading={loading}
       />

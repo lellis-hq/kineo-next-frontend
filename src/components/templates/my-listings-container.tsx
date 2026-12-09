@@ -158,21 +158,24 @@ export function MyListingsContainer({
       <MyListingsView
         listings={visibleListings}
         counts={data.counts}
-        currentFilter={view.filter}
-        onFilterChange={(next) => setView({ ...view, filter: next, page: 1 })}
-        urgentOnly={view.urgentOnly}
-        onUrgentToggle={() =>
-          setView({ ...view, urgentOnly: !view.urgentOnly, page: 1 })
-        }
-        page={data.page}
-        total={data.total}
-        totalPages={data.totalPages}
-        onPageChange={(next) => setView({ ...view, page: next }, "push")}
-        onPrefetchPage={prefetch}
-        pageSize={view.pageSize}
-        onPageSizeChange={(next) => {
-          rememberPageSize(next);
-          setView({ ...view, pageSize: next, page: 1 });
+        filters={{
+          current: view.filter,
+          urgentOnly: view.urgentOnly,
+          onChange: (next) => setView({ ...view, filter: next, page: 1 }),
+          onUrgentToggle: () =>
+            setView({ ...view, urgentOnly: !view.urgentOnly, page: 1 }),
+        }}
+        pagination={{
+          page: data.page,
+          total: data.total,
+          totalPages: data.totalPages,
+          pageSize: view.pageSize,
+          onPageChange: (next) => setView({ ...view, page: next }, "push"),
+          onPrefetchPage: prefetch,
+          onPageSizeChange: (next) => {
+            rememberPageSize(next);
+            setView({ ...view, pageSize: next, page: 1 });
+          },
         }}
         loading={loading}
         onRefresh={refresh}

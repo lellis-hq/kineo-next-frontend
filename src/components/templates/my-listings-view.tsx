@@ -41,17 +41,21 @@ type FormMode =
 export interface MyListingsViewProps {
   listings: MyListing[];
   counts: ListingStatusCounts;
-  currentFilter: ListingsFilter;
-  onFilterChange: (filter: ListingsFilter) => void;
-  urgentOnly: boolean;
-  onUrgentToggle: () => void;
-  page: number;
-  total: number;
-  totalPages: number;
-  onPageChange: (page: number) => void;
-  onPrefetchPage?: (page: number) => void;
-  pageSize: MyListingsPageSize;
-  onPageSizeChange: (size: MyListingsPageSize) => void;
+  filters: {
+    current: ListingsFilter;
+    urgentOnly: boolean;
+    onChange: (filter: ListingsFilter) => void;
+    onUrgentToggle: () => void;
+  };
+  pagination: {
+    page: number;
+    total: number;
+    totalPages: number;
+    pageSize: MyListingsPageSize;
+    onPageChange: (page: number) => void;
+    onPrefetchPage?: (page: number) => void;
+    onPageSizeChange: (size: MyListingsPageSize) => void;
+  };
   loading: boolean;
   /** Refetches the listing page after any write touched it. */
   onRefresh: () => void;
@@ -67,16 +71,8 @@ export interface MyListingsViewProps {
 export function MyListingsView({
   listings,
   counts,
-  currentFilter,
-  onFilterChange,
-  urgentOnly,
-  onUrgentToggle,
-  page,
-  total,
-  totalPages,
-  onPageChange,
-  pageSize,
-  onPageSizeChange: _onPageSizeChange,
+  filters,
+  pagination,
   loading,
   onRefresh,
 }: MyListingsViewProps) {
@@ -219,13 +215,13 @@ export function MyListingsView({
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-2">
             {buckets.map((bucket) => {
-              const active = currentFilter === bucket.id;
+              const active = filters.current === bucket.id;
               return (
                 <button
                   key={bucket.id}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => onFilterChange(bucket.id)}
+                  onClick={() => filters.onChange(bucket.id)}
                   className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
                     active
                       ? "bg-primary text-primary-foreground"
@@ -239,17 +235,17 @@ export function MyListingsView({
 
             <button
               type="button"
-              aria-pressed={urgentOnly}
-              onClick={onUrgentToggle}
+              aria-pressed={filters.urgentOnly}
+              onClick={filters.onUrgentToggle}
               className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                urgentOnly
+                filters.urgentOnly
                   ? "bg-primary text-primary-foreground"
                   : "border border-border bg-surface-2 text-muted hover:text-foreground"
               }`}
             >
               <ZapIcon
                 aria-hidden="true"
-                className={`size-3.5 ${urgentOnly ? "" : "text-warning"}`}
+                className={`size-3.5 ${filters.urgentOnly ? "" : "text-warning"}`}
               />
               Urgentes
             </button>
@@ -285,15 +281,15 @@ export function MyListingsView({
               selectedId={selectedId}
               onSelect={selectListing}
               loading={loading}
-              page={page}
-              total={total}
-              totalPages={totalPages}
-              pageSize={pageSize}
-              onPageChange={onPageChange}
+              page={pagination.page}
+              total={pagination.total}
+              totalPages={pagination.totalPages}
+              pageSize={pagination.pageSize}
+              onPageChange={pagination.onPageChange}
               onReset={() => {
                 setQuery("");
-                if (urgentOnly) onUrgentToggle();
-                if (currentFilter !== "ALL") onFilterChange("ALL");
+                if (filters.urgentOnly) filters.onUrgentToggle();
+                if (filters.current !== "ALL") filters.onChange("ALL");
               }}
             />
           </div>
