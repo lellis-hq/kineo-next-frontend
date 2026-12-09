@@ -16,8 +16,10 @@ import { ListingActionsMenu } from "@/components/organisms/listing-actions-menu"
 import { PhotoUpload } from "@/components/organisms/photo-upload";
 import { formatRelativeTime } from "@/lib/format";
 import {
+  CANCELABLE_LISTING_STATUSES,
   CANDIDATE_FILTERS,
   type CandidateFilter,
+  CLOSABLE_LISTING_STATUSES,
   candidateFilterCounts,
   filterCandidates,
   LISTING_STATUS_META,
@@ -95,6 +97,8 @@ export function ListingInspector({
 }) {
   const status = LISTING_STATUS_META[listing.status];
   const recruiting = RECRUITING_STATUSES.has(listing.status);
+  const canClose = CLOSABLE_LISTING_STATUSES.has(listing.status);
+  const canCancel = CANCELABLE_LISTING_STATUSES.has(listing.status);
   const isDraft = listing.status === "DRAFT";
   const [candidateFilter, setCandidateFilter] =
     useState<CandidateFilter>("all");
@@ -168,7 +172,8 @@ export function ListingInspector({
             </button>
             <ListingActionsMenu
               listingId={listing.id}
-              recruiting={recruiting}
+              canClose={canClose}
+              canCancel={canCancel}
               acting={acting}
               onAsk={onAsk}
             />
@@ -218,7 +223,7 @@ export function ListingInspector({
           </div>
         )}
 
-        {recruiting && asking && (
+        {asking && (
           <ListingActionConfirm
             action={asking}
             activeCount={listing.applicationsCount}

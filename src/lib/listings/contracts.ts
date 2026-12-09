@@ -143,6 +143,14 @@ export const RECRUITING_STATUSES: ReadonlySet<ReplacementListingStatus> =
     LISTING_STATUS_ORDER.filter((s) => LISTING_STATUS_META[s].recruiting),
   );
 
+/** Statuses the backend lets an owner close; `FILLED` is closed, not cancelled. */
+export const CLOSABLE_LISTING_STATUSES: ReadonlySet<ReplacementListingStatus> =
+  new Set(["OPEN", "IN_DISCUSSION", "FULL", "FILLED"]);
+
+/** Statuses the backend lets an owner cancel: anything not yet terminal. */
+export const CANCELABLE_LISTING_STATUSES: ReadonlySet<ReplacementListingStatus> =
+  new Set(["DRAFT", "OPEN", "IN_DISCUSSION", "FULL"]);
+
 /**
  * Filter buckets above the list: one chip per situation, each naming the
  * statuses behind it. Filtering stays server-side so pagination stays right.

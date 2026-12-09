@@ -11,12 +11,14 @@ import type { ListingAction } from "@/components/organisms/listing-actions";
  */
 export function ListingActionsMenu({
   listingId,
-  recruiting,
+  canClose,
+  canCancel,
   acting,
   onAsk,
 }: {
   listingId: string;
-  recruiting: boolean;
+  canClose: boolean;
+  canCancel: boolean;
   acting: boolean;
   /** Opens the take-down confirmation for close or cancel. */
   onAsk: (action: ListingAction) => void;
@@ -67,7 +69,7 @@ export function ListingActionsMenu({
             <button
               type="button"
               role="menuitem"
-              disabled={!recruiting || acting}
+              disabled={!canClose || acting}
               onClick={() => {
                 setOpen(false);
                 onAsk("close");
@@ -79,7 +81,7 @@ export function ListingActionsMenu({
             <button
               type="button"
               role="menuitem"
-              disabled={!recruiting || acting}
+              disabled={!canCancel || acting}
               onClick={() => {
                 setOpen(false);
                 onAsk("cancel");
