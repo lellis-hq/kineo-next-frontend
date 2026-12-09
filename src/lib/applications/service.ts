@@ -233,10 +233,34 @@ export async function fetchApplicationsData(
  * body's shape: anything else is treated as "no echo" and the caller refetches.
  */
 function echoedApplicationEntry(raw: unknown): ApplicationEntry | null {
-  if (raw && typeof raw === "object" && "id" in raw && "status" in raw) {
-    return adaptApplicationEntry(raw as ApiApplication);
+  if (
+    raw &&
+    typeof raw === "object" &&
+    "id" in raw &&
+    "status" in raw &&
+    "availableActions" in raw
+  ) {
+    return adaptApplicationEntry(raw as unknown as ApiApplication);
   }
   return null;
+}
+
+/**
+ * PATCH /applications/{id}/cancel-withdrawal — undoes the candidate's own
+ * withdrawal. Returns the updated entry when echoed with its actions, else
+ * null (caller refetches).
+ */
+export async function cancelWithdrawal(
+  id: string,
+  transport?: ApiTransport,
+): Promise<ApplicationEntry | null> {
+  const raw = await apiFetch<unknown>(
+    `/applications/${encodeURIComponent(id)}/cancel-withdrawal`,
+    { method: "PATCH" },
+    transport,
+  );
+
+  return echoedApplicationEntry(raw);
 }
 
 /**

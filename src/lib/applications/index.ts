@@ -50,6 +50,7 @@ export type { PaginationParams } from "./service";
 export {
   APPLICATIONS_PAGE_SIZE,
   applyToListing,
+  cancelWithdrawal,
   fetchApplicationDetail,
   fetchApplicationEvents,
   fetchApplicationsData,

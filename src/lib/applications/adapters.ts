@@ -7,6 +7,7 @@ import { formatDateRange, formatRelativeTime } from "../format";
 import type {
   ApiApplicationRow,
   ApiApplicationStatusCounts,
+  ApplicationAction,
   ApplicationDecisionSource,
   ApplicationStatus,
 } from "../types/api";
@@ -255,6 +256,12 @@ export function adaptApplicationEntry(
     viewedAt: application.viewedAt ?? undefined,
     respondedAt: application.respondedAt ?? undefined,
     updatedAt: application.updatedAt,
+    availableActions:
+      (
+        application as ApiApplicationRow & {
+          availableActions?: ApplicationAction[];
+        }
+      ).availableActions ?? [],
     listing: adaptListingInfo(application),
   };
 }

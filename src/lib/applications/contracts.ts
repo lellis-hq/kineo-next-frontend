@@ -6,6 +6,7 @@
 import type {
   ApiApplicationBucketCounts,
   ApiApplicationStatusCounts,
+  ApplicationAction,
   ApplicationDecisionSource,
   ApplicationRejectionBucket,
   ApplicationStatus,
@@ -98,6 +99,8 @@ export interface ApplicationEntry {
   respondedAt?: string;
   /** Last write on the row — the dossier's « Dernière mise à jour ». */
   updatedAt: string;
+  /** Commands the backend still allows for this caller. */
+  availableActions?: ApplicationAction[];
   listing: ApplicationListingInfo;
 }
 
