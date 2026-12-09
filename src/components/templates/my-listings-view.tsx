@@ -319,7 +319,7 @@ export function MyListingsView({
               />
             </div>
 
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-3">
               {visibleListings.length === 0 ? (
                 <div className="flex flex-col items-center gap-3 p-8 text-center">
                   <SearchXIcon

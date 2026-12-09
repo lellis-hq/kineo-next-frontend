@@ -22,8 +22,10 @@ export function OfferListRow({
       type="button"
       aria-pressed={selected}
       onClick={onSelect}
-      className={`flex w-full flex-col gap-1 rounded-xl p-5 text-left transition-colors ${
-        selected ? "bg-surface" : "hover:bg-surface/50"
+      className={`flex w-full flex-col gap-1 rounded-xl border p-5 text-left transition-colors ${
+        selected
+          ? "border-primary/40 bg-surface ring-1 ring-primary/15"
+          : "border-border bg-surface-2/60 hover:border-border-strong hover:bg-surface-2"
       }`}
     >
       <div className="flex items-center justify-between gap-2">
