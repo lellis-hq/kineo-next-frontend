@@ -44,5 +44,8 @@ export function applicationDecisionErrorMessage(error: unknown): string {
       return DECISION_COPY[error.code as keyof typeof DECISION_COPY];
     }
   }
-  return errorMessage(error);
+  return errorMessage(error, {
+    conflict:
+      "La décision n'a pas pu être enregistrée : la candidature a changé entre-temps. Rechargez la page et réessayez.",
+  });
 }

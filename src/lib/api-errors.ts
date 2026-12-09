@@ -124,16 +124,17 @@ export function neverReached(error: unknown): boolean {
 
 const DEFAULT_COPY: Record<ErrorKind, string> = {
   session: "Votre session a expiré. Veuillez vous reconnecter.",
-  "not-found": "Cette information n'est pas disponible. Veuillez réessayer.",
-  forbidden:
-    "Action non autorisée. Vérifiez que votre adresse e-mail est validée.",
-  conflict: "L'opération n'est pas possible dans l'état actuel des données.",
-  validation: "Certains champs sont invalides. Vérifiez le formulaire.",
+  "not-found": "Cet élément n'existe plus ou ne vous est plus accessible.",
+  forbidden: "Vous n'avez pas les droits pour effectuer cette action.",
+  conflict:
+    "Cette action n'est plus possible : les données ont changé entre-temps. Rechargez la page et réessayez.",
+  validation: "Certains champs sont invalides. Corrigez-les puis réessayez.",
   unavailable:
     "Le service a rencontré un problème. Veuillez réessayer dans un instant.",
   "service-down":
     "Le service est momentanément hors service. Vos données sont intactes, mais rien ne peut être enregistré pour le moment : réessayez dans quelques minutes.",
-  unknown: "Une erreur inattendue est survenue. Veuillez réessayer.",
+  unknown:
+    "Une erreur inattendue est survenue. Réessayez, ou contactez-nous si le problème persiste.",
 };
 
 /** Extra copy for a specific `ErrorKind`, from a domain that knows more. */
