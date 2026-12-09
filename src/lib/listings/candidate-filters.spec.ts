@@ -45,7 +45,11 @@ describe("candidateFilterCounts", () => {
     expect(candidateFilterCounts(rows)).toEqual({
       all: 4,
       new: 1,
+      pending: 2,
       shortlisted: 1,
+      accepted: 1,
+      rejected: 0,
+      withdrawn: 0,
     });
   });
 });
@@ -60,5 +64,16 @@ describe("filterCandidates", () => {
     expect(filterCandidates(rows, "shortlisted").map((c) => c.id)).toEqual([
       "short",
     ]);
+  });
+
+  it("keeps every status reachable", () => {
+    expect(filterCandidates(rows, "pending").map((c) => c.id)).toEqual([
+      "new1",
+      "seen",
+    ]);
+    expect(filterCandidates(rows, "accepted").map((c) => c.id)).toEqual([
+      "accepted",
+    ]);
+    expect(filterCandidates(rows, "rejected")).toEqual([]);
   });
 });
