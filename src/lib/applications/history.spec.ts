@@ -35,5 +35,18 @@ describe("applicationEventLabel", () => {
         event({ fromStatus: "REJECTED", toStatus: "PENDING" }),
       ),
     ).toBe("Remise en attente");
+    expect(
+      applicationEventLabel(
+        event({ fromStatus: "SHORTLISTED", toStatus: "PENDING" }),
+      ),
+    ).toBe("Remise en attente");
+    expect(
+      applicationEventLabel(
+        event({ fromStatus: "ACCEPTED", toStatus: "PENDING" }),
+      ),
+    ).toBe("Remise en attente");
+    expect(applicationEventLabel(event({ fromStatus: null }))).toBe(
+      "Candidature reçue",
+    );
   });
 });

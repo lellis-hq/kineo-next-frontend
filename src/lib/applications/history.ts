@@ -9,7 +9,7 @@ const STATUS_LABELS = {
 } as const;
 
 export function applicationEventLabel(event: ApplicationEvent): string {
-  if (event.fromStatus === "REJECTED" && event.toStatus === "PENDING") {
+  if (event.toStatus === "PENDING" && event.fromStatus !== null) {
     return "Remise en attente";
   }
   return STATUS_LABELS[event.toStatus];
