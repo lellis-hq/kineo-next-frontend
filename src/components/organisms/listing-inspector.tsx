@@ -29,8 +29,17 @@ export function ListingInspector({
   candidates: ListingCandidatesProps;
 }) {
   return (
-    <div className="row-enter scrollbar-quiet flex flex-col gap-8 rounded-xl border border-border bg-surface p-6 sm:p-8 lg:max-h-[calc(100dvh-7rem-env(safe-area-inset-top))] lg:overflow-y-auto">
-      <ListingInspectorHeader listing={listing} {...lifecycle} />
+    <div className="row-enter flex flex-col gap-6">
+      <ListingInspectorHeader
+        listing={listing}
+        photoCount={photos.length}
+        onManagePhotos={() =>
+          document
+            .getElementById("listing-photos")
+            ?.scrollIntoView({ behavior: "smooth", block: "start" })
+        }
+        {...lifecycle}
+      />
       <ListingPhotosSection
         listingId={listing.id}
         photos={photos}

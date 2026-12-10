@@ -1,3 +1,4 @@
+import { Button } from "@/components/atoms/button";
 import {
   CalendarIcon,
   StethoscopeIcon,
@@ -37,6 +38,8 @@ export interface ListingInspectorLifecycleProps {
 /** The selected listing's draft banner, facts and lifecycle actions. */
 export function ListingInspectorHeader({
   listing,
+  photoCount,
+  onManagePhotos,
   feedback,
   error,
   acting,
@@ -48,7 +51,11 @@ export function ListingInspectorHeader({
   onCloseListing,
   onCancelListing,
   lifecyclePending,
-}: { listing: MyListing } & ListingInspectorLifecycleProps) {
+}: {
+  listing: MyListing;
+  photoCount?: number;
+  onManagePhotos?: () => void;
+} & ListingInspectorLifecycleProps) {
   const status = LISTING_STATUS_META[listing.status];
   const recruiting = RECRUITING_STATUSES.has(listing.status);
   const canClose = CLOSABLE_LISTING_STATUSES.has(listing.status);
@@ -58,45 +65,44 @@ export function ListingInspectorHeader({
   return (
     <>
       {isDraft && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/40 bg-primary-container px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/40 bg-primary-container px-5 py-4">
           <span className="text-sm font-medium text-on-primary-container">
             Brouillon — non visible publiquement
           </span>
           <div className="flex items-center gap-2">
-            <button
-              type="button"
+            <Button
+              variant="outline"
               disabled={lifecyclePending}
               onClick={onDelete}
-              className="rounded-full border border-border bg-background px-3.5 py-2 text-xs font-medium text-danger transition-colors hover:bg-surface-2/60 disabled:opacity-50"
+              className="rounded-full border-border bg-background px-3.5 py-2 text-label-sm text-danger hover:bg-surface-2 hover:text-danger"
             >
               Supprimer
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
               disabled={lifecyclePending}
               onClick={onPublish}
-              className="rounded-full bg-primary px-4 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
+              className="rounded-full px-4 py-2 text-label-sm"
             >
               Publier
-            </button>
+            </Button>
           </div>
         </div>
       )}
 
-      <header className="flex flex-col gap-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
+      <header className="flex flex-col gap-5 rounded-xl border border-border bg-surface p-7">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2">
             <span
               className={
                 recruiting
-                  ? "rounded-md bg-success/15 px-2.5 py-1 text-xs font-medium text-success"
-                  : "rounded-md bg-surface-3 px-2.5 py-1 text-xs font-medium text-muted"
+                  ? "rounded-md bg-success/15 px-2.5 py-1 text-label-sm text-success"
+                  : "rounded-md bg-surface-3 px-2.5 py-1 text-label-sm text-muted"
               }
             >
               {status.label}
             </span>
             {listing.urgent && (
-              <span className="rounded-md bg-warning/15 px-2.5 py-1 text-xs font-medium text-warning">
+              <span className="rounded-md bg-warning/15 px-2.5 py-1 text-label-sm text-warning">
                 Urgente
               </span>
             )}
@@ -106,15 +112,17 @@ export function ListingInspectorHeader({
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
+            <Button
+              variant="secondary"
               onClick={onEdit}
-              className="rounded-full border border-border bg-surface-2 px-4 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-3"
+              className="rounded-full px-4 py-1.5 text-label-sm hover:border-primary"
             >
               Modifier
-            </button>
+            </Button>
             <ListingActionsMenu
               listingId={listing.id}
+              photoCount={photoCount}
+              onManagePhotos={onManagePhotos}
               canClose={canClose}
               canCancel={canCancel}
               acting={acting}
@@ -123,33 +131,33 @@ export function ListingInspectorHeader({
           </div>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-3">
+        <div className="flex min-w-0 flex-col gap-1">
           <h2 className="text-balance text-headline-md">{listing.title}</h2>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5">
-            <div className="flex items-center gap-2">
-              <CalendarIcon aria-hidden="true" className="size-4 text-muted" />
-              <span className="text-sm text-foreground tabular-nums">
-                {listing.dateRange ?? "À définir"}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <UsersIcon aria-hidden="true" className="size-4 text-muted" />
-              <span className="text-sm text-foreground tabular-nums">
-                {listing.maxApplications
-                  ? `${listing.applicationsCount} sur ${listing.maxApplications} poste${listing.maxApplications > 1 ? "s" : ""}`
-                  : `${listing.applicationsCount} candidature${listing.applicationsCount > 1 ? "s" : ""}`}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <StethoscopeIcon
-                aria-hidden="true"
-                className="size-4 text-muted"
-              />
-              <span className="text-sm text-foreground">
-                {specialtyLabel(listing.specialty)}
-              </span>
-            </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="flex items-center gap-2.5 rounded-lg bg-surface-2 px-4 py-3">
+            <CalendarIcon aria-hidden="true" className="size-4 text-primary" />
+            <span className="text-xs text-foreground tabular-nums">
+              {listing.dateRange ?? "À définir"}
+            </span>
+          </div>
+          <div className="flex items-center gap-2.5 rounded-lg bg-surface-2 px-4 py-3">
+            <UsersIcon aria-hidden="true" className="size-4 text-primary" />
+            <span className="text-xs text-foreground tabular-nums">
+              {listing.maxApplications
+                ? `${listing.applicationsCount} sur ${listing.maxApplications} poste${listing.maxApplications > 1 ? "s" : ""}`
+                : `${listing.applicationsCount} candidature${listing.applicationsCount > 1 ? "s" : ""}`}
+            </span>
+          </div>
+          <div className="flex items-center gap-2.5 rounded-lg bg-surface-2 px-4 py-3">
+            <StethoscopeIcon
+              aria-hidden="true"
+              className="size-4 text-primary"
+            />
+            <span className="text-xs text-foreground">
+              {specialtyLabel(listing.specialty)}
+            </span>
           </div>
         </div>
 

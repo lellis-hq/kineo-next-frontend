@@ -186,7 +186,7 @@ export function MyListingsView({
   const subtitle = subtitleParts.join(" · ");
 
   return (
-    <div className={`${SITE_SHELL} flex flex-col gap-6 py-4 lg:py-6`}>
+    <div className={`${SITE_SHELL} flex flex-col gap-8 py-4 lg:py-6`}>
       <MyListingsHeader
         subtitle={subtitle}
         buckets={buckets}
@@ -206,7 +206,7 @@ export function MyListingsView({
         />
       ) : (
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-          <div className="flex flex-col gap-3 lg:col-span-4">
+          <div className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-5 lg:sticky lg:top-8 lg:col-span-4">
             <MyListingsRail
               query={query}
               onQueryChange={setQuery}
