@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { IconButton } from "@/components/atoms/icon-button";
 import { MoreIcon } from "@/components/atoms/icons";
 import type { ListingAction } from "@/components/organisms/listing-actions";
 
@@ -36,15 +37,14 @@ export function ListingActionsMenu({
 
   return (
     <div className="relative">
-      <button
-        type="button"
+      <IconButton
         aria-label="Plus d'actions sur l'annonce"
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
-        className="inline-flex size-8 items-center justify-center rounded-full border border-border bg-surface-2 text-muted transition-colors hover:text-foreground"
+        className="border border-border bg-surface-2"
       >
         <MoreIcon className="size-4" />
-      </button>
+      </IconButton>
 
       {open && (
         <>

@@ -1,3 +1,4 @@
+import { IconButton } from "@/components/atoms/icon-button";
 import { ArrowLeftIcon, ArrowRightIcon } from "@/components/atoms/icons";
 
 /** The offer list's compact pager: range readout and two round arrows. */
@@ -26,27 +27,23 @@ export function CompactPager({
         {start} – {end} sur {total}
       </span>
       <div className="flex items-center gap-1">
-        <button
-          type="button"
+        <IconButton
           aria-label="Page précédente"
           disabled={page <= 1 || disabled}
           onClick={() => onPageChange(page - 1)}
-          className="inline-flex size-8 items-center justify-center rounded-full text-muted transition-colors hover:text-foreground disabled:opacity-40"
         >
           <ArrowLeftIcon className="size-4" />
-        </button>
+        </IconButton>
         <span className="px-2 font-data text-xs tabular-nums">
           {page} / {totalPages}
         </span>
-        <button
-          type="button"
+        <IconButton
           aria-label="Page suivante"
           disabled={page >= totalPages || disabled}
           onClick={() => onPageChange(page + 1)}
-          className="inline-flex size-8 items-center justify-center rounded-full text-muted transition-colors hover:text-foreground disabled:opacity-40"
         >
           <ArrowRightIcon className="size-4" />
-        </button>
+        </IconButton>
       </div>
     </div>
   );
