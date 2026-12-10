@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef } from "react";
+import { useCallback, useMemo, useRef } from "react";
 
 /**
  * Guards a sequence of async requests so only the latest may write: a request
@@ -42,5 +42,9 @@ export function useRaceGuard() {
     requestId.current += 1;
   }, [cancel]);
 
-  return { cancel, start, isStale, settled, revoke };
+  // Stable identity: callers put the guard in effect dependencies.
+  return useMemo(
+    () => ({ cancel, start, isStale, settled, revoke }),
+    [cancel, start, isStale, settled, revoke],
+  );
 }
