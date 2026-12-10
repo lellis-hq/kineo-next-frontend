@@ -44,10 +44,7 @@ function ApplyBand({
   children: ReactNode;
 }) {
   return (
-    <section
-      aria-label="Candidature"
-      className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-6"
-    >
+    <section aria-label="Candidature" className="flex flex-col gap-3">
       <span className="text-title-lg">{capacity}</span>
       {children}
     </section>

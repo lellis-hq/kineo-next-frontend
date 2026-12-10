@@ -47,10 +47,10 @@ export function ApplyToListing({
   return (
     <section
       aria-label="Postuler à cette annonce"
-      className="flex flex-col gap-5 rounded-xl border border-border bg-surface p-6"
+      className="flex flex-col gap-4"
     >
       {state === "sent" ? (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 rounded-lg bg-surface-2 p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="flex items-center gap-2 text-sm font-medium text-success">
               <CheckIcon className="size-4" />
@@ -74,20 +74,17 @@ export function ApplyToListing({
           )}
         </div>
       ) : state === "closed" ? (
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-col gap-1">
-            <span className="text-title-lg">{capacity}</span>
-            <p className="text-xs text-muted">
-              Un court message et votre CV suffisent — le message est
-              facultatif.
-            </p>
-          </div>
+        <div className="flex flex-col gap-3">
           <Button
             onClick={open}
-            className="shrink-0 rounded-full px-6 py-2.5 text-label-lg"
+            className="w-full rounded-full px-6 py-3 text-label-lg"
           >
-            Postuler
+            Postuler à cette offre
           </Button>
+          <p className="text-center text-xs text-muted">
+            {capacity} · un court message suffit, votre CV est joint
+            automatiquement.
+          </p>
         </div>
       ) : (
         <form
