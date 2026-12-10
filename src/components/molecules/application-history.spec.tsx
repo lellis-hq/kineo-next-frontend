@@ -66,3 +66,25 @@ describe("ApplicationHistory", () => {
     expect(screen.getByText("Session expirée")).toBeDefined();
   });
 });
+
+describe("ApplicationHistory reasons", () => {
+  test("hides the platform's internal reason", () => {
+    render(
+      <ApplicationHistory
+        events={[
+          event({
+            actor: "PLATFORM",
+            fromStatus: "PENDING",
+            toStatus: "REJECTED",
+            reason: "This listing is no longer online",
+          }),
+        ]}
+        loading={false}
+        error={null}
+      />,
+    );
+
+    expect(screen.queryByText(/This listing/)).toBeNull();
+    expect(screen.getByText("Refusée")).toBeDefined();
+  });
+});

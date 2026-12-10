@@ -38,9 +38,10 @@ export function ApplicationHistory({
           <span className="text-xs text-muted tabular-nums">
             {formatDateTime(event.createdAt)}
           </span>
-          {event.reason && (
-            <span className="text-xs text-muted">« {event.reason} »</span>
-          )}
+          {event.reason &&
+            (event.actor === "PRACTICE" || event.actor === "CANDIDATE") && (
+              <span className="text-xs text-muted">« {event.reason} »</span>
+            )}
         </li>
       ))}
     </ol>
