@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { Pagination } from "@/components/molecules/pagination";
 import { ApplicationList } from "@/components/organisms/application-list";
@@ -56,16 +56,10 @@ export function ApplicationsView({
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<ApplicationsSortKey>("recent");
 
-  const rows = useMemo(
-    () => sortRows(data.applications, sort),
-    [data.applications, sort],
-  );
+  const rows = sortRows(data.applications, sort);
 
   const searching = query.trim().length > 0;
-  const matches = useMemo(
-    () => (searching ? matchRows(rows, query) : rows),
-    [rows, searching, query],
-  );
+  const matches = searching ? matchRows(rows, query) : rows;
 
   const positive = rows.filter((row) => SECTION_OF[row.status] === "positive");
 

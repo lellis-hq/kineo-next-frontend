@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { FileTextIcon } from "@/components/atoms/icons";
 import { CandidateRow } from "@/components/molecules/candidate-row";
 import { EmptyState } from "@/components/molecules/empty-state";
@@ -49,14 +49,8 @@ export function ListingCandidatesSection({
   const [candidateFilter, setCandidateFilter] =
     useState<CandidateFilter>("all");
 
-  const filterCounts = useMemo(
-    () => candidateFilterCounts(candidates, counts ?? undefined),
-    [candidates, counts],
-  );
-  const shownCandidates = useMemo(
-    () => filterCandidates(candidates, candidateFilter),
-    [candidates, candidateFilter],
-  );
+  const filterCounts = candidateFilterCounts(candidates, counts ?? undefined);
+  const shownCandidates = filterCandidates(candidates, candidateFilter);
 
   return (
     <section

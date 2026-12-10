@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 import { Skeleton } from "@/components/atoms/skeleton";
 import { ConfirmDialog } from "@/components/molecules/confirm-dialog";
 import { EmptyState } from "@/components/molecules/empty-state";
@@ -132,10 +132,8 @@ export function MyListingsView({
     onSettled: () => undefined,
   });
 
-  const selectedListing = useMemo(
-    () => listings.find((l) => l.id === selectedId) ?? null,
-    [listings, selectedId],
-  );
+  const selectedListing =
+    listings.find((listing) => listing.id === selectedId) ?? null;
 
   const openForm = useCallback(
     async (mode: FormMode) => {

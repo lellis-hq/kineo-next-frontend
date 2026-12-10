@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useCallback } from "react";
 import { InlineRetryBanner } from "@/components/molecules/inline-retry-banner";
 import { MyListingsView } from "@/components/templates/my-listings-view";
 import {
@@ -137,13 +137,9 @@ export function MyListingsContainer({
    * Safety net: the backend already applies `urgent=true`. If it ever bites,
    * the pager's totals and the rows will disagree.
    */
-  const visibleListings = useMemo(
-    () =>
-      view.urgentOnly
-        ? data.listings.filter((listing) => listing.urgent)
-        : data.listings,
-    [data.listings, view.urgentOnly],
-  );
+  const visibleListings = view.urgentOnly
+    ? data.listings.filter((listing) => listing.urgent)
+    : data.listings;
 
   const refresh = useCallback(() => {
     invalidateBrowseCache();
