@@ -20,6 +20,7 @@ const candidate = (
     verified: true,
     anonymized: false,
   },
+  rejectionBucket: null,
   raw: {} as ReceivedApplication["raw"],
   ...overrides,
 });

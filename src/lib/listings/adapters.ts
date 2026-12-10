@@ -10,6 +10,7 @@ import type {
   ApiReplacementListing,
   ApplicationAction,
   ApplicationDecisionSource,
+  ApplicationRejectionBucket,
   ReplacementListingStatus,
 } from "../types/api";
 import type {
@@ -112,6 +113,7 @@ export function adaptReceivedApplication(
     submittedLabel: `Candidature ${formatRelativeTime(application.createdAt)}`,
     message: application.message?.trim() || undefined,
     rejectionReason: application.rejectionReason?.trim() || undefined,
+    rejectionBucket: application.rejectionBucket ?? null,
     withdrawnReason: application.withdrawnReason?.trim() || undefined,
     viewed: Boolean(application.viewedAt),
     viewedAt: application.viewedAt ?? undefined,
@@ -209,6 +211,20 @@ export function receivedDecisionLabel(
   return application.decisionSource
     ? RECEIVED_DECISION_LABELS[application.decisionSource]
     : undefined;
+}
+
+/**
+ * What a rejection reason reads as: the platform's situations in French, the
+ * practice's own words otherwise. The platform's stored reasons are internal
+ * English sentences and never reach a reader.
+ */
+export function rejectionReasonLabel(
+  bucket: ApplicationRejectionBucket | null | undefined,
+  reason: string | null | undefined,
+): string | null {
+  if (bucket === "POSTING_ENDED") return "L'annonce a été clôturée ou annulée.";
+  if (bucket === "PASSED_OVER") return "Un autre candidat a été retenu.";
+  return reason?.trim() || null;
 }
 
 /** How many specialty rows the browse rail shows before folding the rest. */

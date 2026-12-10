@@ -7,6 +7,7 @@ import type {
   ApiApplicationRow,
   ApplicationAction,
   ApplicationDecisionSource,
+  ApplicationRejectionBucket,
   ApplicationStatus,
   ProfileType,
   ReplacementListingStatus,
@@ -109,6 +110,8 @@ export interface ReceivedApplication {
   submittedLabel: string;
   message?: string;
   rejectionReason?: string;
+  /** Which situation a rejection is, as the backend classified it. */
+  rejectionBucket: ApplicationRejectionBucket | null;
   withdrawnReason?: string;
   /** True once the practice has opened the application (viewedAt set). */
   viewed: boolean;

@@ -14,7 +14,11 @@ import { STATUS_META } from "@/lib/applications";
 import { applicationCvUrl } from "@/lib/files";
 import { formatDate } from "@/lib/format";
 import { useApplicationEvents } from "@/lib/hooks/use-application-events";
-import { type ReceivedApplication, specialtyLabel } from "@/lib/listings";
+import {
+  type ReceivedApplication,
+  rejectionReasonLabel,
+  specialtyLabel,
+} from "@/lib/listings";
 
 /**
  * The candidate's dossier, as a floating drawer over the pilotage view: the
@@ -130,11 +134,17 @@ export function CandidateDrawer({
             </dd>
           </div>
         )}
-        {application.rejectionReason && (
+        {rejectionReasonLabel(
+          application.rejectionBucket,
+          application.rejectionReason,
+        ) && (
           <div className="col-span-2 flex flex-col gap-1">
             <dt className="text-xs text-muted">Motif indiqué</dt>
             <dd className="text-sm text-foreground">
-              {application.rejectionReason}
+              {rejectionReasonLabel(
+                application.rejectionBucket,
+                application.rejectionReason,
+              )}
             </dd>
           </div>
         )}

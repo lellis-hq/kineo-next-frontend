@@ -21,6 +21,7 @@ const application = (
     verified: true,
     anonymized: false,
   },
+  rejectionBucket: null,
   raw: {} as ReceivedApplication["raw"],
   ...overrides,
 });

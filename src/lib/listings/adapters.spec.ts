@@ -6,6 +6,7 @@ import {
   adaptFacetsRail,
   adaptMyListingsRail,
   listingStatusRows,
+  rejectionReasonLabel,
   SPECIALTY_RAIL_ROWS,
 } from "./adapters";
 import type { ListingStatusCounts, MyListing } from "./contracts";
@@ -192,5 +193,29 @@ describe("listingStatusRows", () => {
       ["OPEN", 3, 75],
       ["FILLED", 1, 25],
     ]);
+  });
+});
+
+describe("rejectionReasonLabel", () => {
+  test("turns the platform's situations into French", () => {
+    expect(
+      rejectionReasonLabel("POSTING_ENDED", "This listing is no longer online"),
+    ).toBe("L'annonce a été clôturée ou annulée.");
+    expect(
+      rejectionReasonLabel(
+        "PASSED_OVER",
+        "Another candidate was selected for this listing",
+      ),
+    ).toBe("Un autre candidat a été retenu.");
+  });
+
+  test("keeps the practice's own words on a refusal", () => {
+    expect(rejectionReasonLabel("REFUSED", "  Pas la bonne période  ")).toBe(
+      "Pas la bonne période",
+    );
+  });
+
+  test("reads nothing when there is neither bucket nor reason", () => {
+    expect(rejectionReasonLabel(null, null)).toBeNull();
   });
 });

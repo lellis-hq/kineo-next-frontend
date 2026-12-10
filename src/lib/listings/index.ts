@@ -22,6 +22,7 @@ export {
   RECEIVED_DECISION_LABELS,
   receivedDecisionLabel,
   recruitingCount,
+  rejectionReasonLabel,
   SPECIALTY_RAIL_ROWS,
   specialtyLabel,
 } from "./adapters";

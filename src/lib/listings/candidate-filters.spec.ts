@@ -21,6 +21,7 @@ const candidate = (
     verified: false,
     anonymized: false,
   },
+  rejectionBucket: null,
   raw: {} as ReceivedApplication["raw"],
   availableActions: [],
   ...overrides,
