@@ -1,31 +1,25 @@
 "use client";
 
-/**
- * The owner's photo panel of one listing: a titled header row with the count
- * and the add control, a thumbnail grid with a delete control per photo, and
- * a drop-in area while the grid is empty. Writes go through the file service;
- * the backend keeps the authority on type, size and count.
- */
-
-import { type DragEvent, useRef, useState } from "react";
 import { Button } from "@/components/atoms/button";
 import { ImageIcon, PlusIcon } from "@/components/atoms/icons";
 import { InlineAlert } from "@/components/molecules/inline-alert";
 import { PendingButton } from "@/components/molecules/pending-button";
 import { PhotoStrip } from "@/components/molecules/photo-strip";
 import {
-  fileErrorMessage,
   fileUrl,
   formatSize,
   IMAGE_ACCEPT,
   IMAGE_MAX_BYTES,
   LISTING_IMAGES_MAX,
-  removeFile,
-  uploadListingImages,
 } from "@/lib/files";
-import { useAsyncSubmit } from "@/lib/hooks/use-async-submit";
+import { usePhotoUpload } from "@/lib/hooks/use-photo-upload";
 import type { ApiStoredFile } from "@/lib/types/api";
 
+/**
+ * The owner's photo panel of one listing: a titled header row with the count
+ * and the add control, a thumbnail grid with a delete control per photo, and
+ * a drop-in area while the grid is empty. The writes live in `usePhotoUpload`.
+ */
 export function PhotoUpload({
   listingId,
   initialPhotos,
@@ -35,74 +29,22 @@ export function PhotoUpload({
   initialPhotos: ApiStoredFile[];
   heading: string;
 }) {
-  const input = useRef<HTMLInputElement>(null);
-  const [photos, setPhotos] = useState(initialPhotos);
-  const [selected, setSelected] = useState<File[]>([]);
-  const [pickError, setPickError] = useState("");
-  const [dragging, setDragging] = useState(false);
-  const dragDepth = useRef(0);
-  const { pending, error, run } = useAsyncSubmit(fileErrorMessage);
-
-  const remaining = LISTING_IMAGES_MAX - photos.length;
-
-  function onDragEnter(event: DragEvent) {
-    event.preventDefault();
-    dragDepth.current += 1;
-    setDragging(true);
-  }
-
-  function onDragLeave() {
-    dragDepth.current -= 1;
-    if (dragDepth.current <= 0) {
-      dragDepth.current = 0;
-      setDragging(false);
-    }
-  }
-
-  function onDrop(event: DragEvent) {
-    event.preventDefault();
-    dragDepth.current = 0;
-    setDragging(false);
-    pick(event.dataTransfer.files);
-  }
-
-  function pick(files: FileList | null) {
-    setPickError("");
-    if (!files || files.length === 0) return;
-    const chosen = Array.from(files);
-    const tooMany = chosen.length > remaining;
-    const tooLarge = chosen.some((file) => file.size > IMAGE_MAX_BYTES);
-    const wrongType = chosen.some((file) => !file.type.startsWith("image/"));
-    if (tooMany || tooLarge || wrongType) {
-      setPickError(
-        tooMany
-          ? `Vous pouvez ajouter au plus ${remaining} photo${remaining > 1 ? "s" : ""} à cette annonce.`
-          : tooLarge
-            ? `Chaque photo doit faire moins de ${formatSize(IMAGE_MAX_BYTES)}.`
-            : "Seuls les fichiers JPEG, PNG et WebP sont acceptés.",
-      );
-      return;
-    }
-    setSelected(chosen);
-  }
-
-  async function add() {
-    const saved = await run(async () => {
-      setPickError("");
-      const created = await uploadListingImages(listingId, selected);
-      setPhotos((current) => [...current, ...created]);
-      setSelected([]);
-      if (input.current) input.current.value = "";
-    });
-    return saved;
-  }
-
-  async function remove(id: string) {
-    await run(async () => {
-      await removeFile(id);
-      setPhotos((current) => current.filter((photo) => photo.id !== id));
-    });
-  }
+  const {
+    input,
+    photos,
+    selected,
+    pickError,
+    dragging,
+    pending,
+    error,
+    remaining,
+    onDragEnter,
+    onDragLeave,
+    onDrop,
+    pick,
+    add,
+    remove,
+  } = usePhotoUpload({ listingId, initialPhotos });
 
   return (
     <div className="flex flex-col gap-4">
