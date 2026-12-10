@@ -62,7 +62,7 @@ export function MapPaper({
         <span
           key={`${pin.x}-${pin.y}`}
           className={cn(
-            "absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full shadow-[0_2px_6px_rgb(22_21_15/0.35)]",
+            "absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full shadow-map-mark",
             pin.active
               ? "size-6 bg-map-ink ring-4 ring-map-ink/15"
               : "size-4 bg-map-ink",

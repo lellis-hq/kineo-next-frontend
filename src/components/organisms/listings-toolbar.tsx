@@ -146,9 +146,7 @@ export function ListingsToolbar({
         className={cn(
           "shrink-0 whitespace-nowrap",
           onMap && !filters.urgentOnly && MAP_PILL,
-          onMap &&
-            filters.urgentOnly &&
-            "xl:shadow-[0_2px_10px_rgb(22_21_15/0.18)]",
+          onMap && filters.urgentOnly && "xl:shadow-map",
         )}
         onClick={() => onFiltersChange({ urgentOnly: !filters.urgentOnly })}
       >

@@ -134,7 +134,7 @@ export const ListingsMap = forwardRef<ListingsMapHandle, ListingsMapProps>(
             // A page with no geocoded practice has nothing to frame.
             disabled={pagePoints.length === 0}
             onClick={() => map.framePlaces(pagePoints)}
-            className="grid size-9 cursor-pointer place-items-center rounded-full bg-map-card text-map-ink shadow-[0_2px_10px_rgb(22_21_15/0.2)] transition-colors hover:bg-map-card disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
+            className="grid size-9 cursor-pointer place-items-center rounded-full bg-map-card text-map-ink shadow-map-control transition-colors hover:bg-map-card disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
           >
             <CrosshairIcon className="size-4" />
           </button>
@@ -148,7 +148,7 @@ export const ListingsMap = forwardRef<ListingsMapHandle, ListingsMapProps>(
           className="pointer-events-none absolute bottom-3 left-3 flex flex-col items-start gap-1.5"
         >
           {unlocated > 0 && (
-            <p className="rounded-full bg-map-card px-3 py-1.5 text-2xs text-map-ink shadow-[0_2px_10px_rgb(22_21_15/0.12)]">
+            <p className="rounded-full bg-map-card px-3 py-1.5 text-2xs text-map-ink shadow-map-soft">
               {unlocated} annonce{plural(unlocated)} sans coordonnées, visible
               {plural(unlocated)} dans la liste seulement
             </p>
@@ -156,7 +156,7 @@ export const ListingsMap = forwardRef<ListingsMapHandle, ListingsMapProps>(
 
           {/* `/places` keeps the practices with the most open listings. */}
           {truncated && (
-            <p className="rounded-full bg-map-card px-3 py-1.5 text-2xs text-map-ink shadow-[0_2px_10px_rgb(22_21_15/0.12)]">
+            <p className="rounded-full bg-map-card px-3 py-1.5 text-2xs text-map-ink shadow-map-soft">
               {places.length} cabinets sur {totalPlaces} représentés — les plus
               actives
             </p>
@@ -191,7 +191,7 @@ function FullscreenToggle({
       type="button"
       aria-label="Plein écran"
       aria-pressed={fullscreen}
-      className="grid size-9 cursor-pointer place-items-center rounded-full bg-map-card text-map-ink shadow-[0_2px_10px_rgb(22_21_15/0.2)] transition-colors hover:bg-map-card"
+      className="grid size-9 cursor-pointer place-items-center rounded-full bg-map-card text-map-ink shadow-map-control transition-colors hover:bg-map-card"
       onClick={() => {
         const node = containerRef.current?.parentElement;
         if (!node) return;

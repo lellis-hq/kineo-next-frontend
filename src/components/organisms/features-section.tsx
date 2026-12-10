@@ -153,7 +153,7 @@ function MapPreview() {
   const { search, radius, results } = featurePreviews.map;
   return (
     <MapPaper pins={MAP_PINS} className="h-42">
-      <span className="absolute top-3 left-3 flex items-center gap-2 rounded-full bg-map-card px-3 py-1.5 text-2xs font-medium text-map-ink shadow-[0_2px_10px_rgb(22_21_15/0.18)]">
+      <span className="absolute top-3 left-3 flex items-center gap-2 rounded-full bg-map-card px-3 py-1.5 text-2xs font-medium text-map-ink shadow-map">
         <SearchIcon className="size-3.5" />
         {search}
         <span className="text-map-faint">· {radius}</span>

@@ -101,16 +101,16 @@ export function ConsolePreview() {
 
         <div className="flex min-w-0 flex-col gap-2 sm:gap-2.5">
           <MapPaper pins={PINS} className="h-40 sm:h-44">
-            <span className="absolute top-3 left-3 flex items-center gap-2 rounded-full bg-map-card px-3 py-1.5 text-2xs font-medium text-map-ink shadow-[0_2px_10px_rgb(22_21_15/0.18)]">
+            <span className="absolute top-3 left-3 flex items-center gap-2 rounded-full bg-map-card px-3 py-1.5 text-2xs font-medium text-map-ink shadow-map">
               <SearchIcon className="size-3.5" />
               {preview.map.search}
             </span>
-            <span className="absolute top-3 right-3 hidden items-center gap-1.5 rounded-full bg-map-card px-3 py-1.5 text-2xs text-map-muted shadow-[0_2px_10px_rgb(22_21_15/0.18)] sm:flex">
+            <span className="absolute top-3 right-3 hidden items-center gap-1.5 rounded-full bg-map-card px-3 py-1.5 text-2xs text-map-muted shadow-map sm:flex">
               Trier par
               <span className="font-medium text-map-ink">Date</span>
               <ChevronDownIcon className="size-3 text-map-ink" />
             </span>
-            <span className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-control sm:top-[58%] sm:bottom-auto sm:left-[62%] sm:ml-5 sm:translate-x-0 sm:-translate-y-1/2 bg-map-card px-3 py-2 shadow-[0_4px_16px_rgb(22_21_15/0.2)]">
+            <span className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-control sm:top-[58%] sm:bottom-auto sm:left-[62%] sm:ml-5 sm:translate-x-0 sm:-translate-y-1/2 bg-map-card px-3 py-2 shadow-map-float">
               <span className="block text-2xs font-medium whitespace-nowrap text-map-ink">
                 {preview.map.popup.title}
               </span>

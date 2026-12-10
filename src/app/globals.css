@@ -75,6 +75,13 @@
   --shadow-card: inset 0 1px 0 rgb(255 255 255 / 3%);
   --shadow-pop: 0 16px 40px rgb(0 0 0 / 45%);
 
+  /* The map's paper surfaces, lifted off the tiles. */
+  --shadow-map: 0 2px 10px rgb(22 21 15 / 18%);
+  --shadow-map-soft: 0 2px 10px rgb(22 21 15 / 12%);
+  --shadow-map-control: 0 2px 10px rgb(22 21 15 / 20%);
+  --shadow-map-float: 0 4px 16px rgb(22 21 15 / 20%);
+  --shadow-map-mark: 0 2px 6px rgb(22 21 15 / 35%);
+
   /* The design system's radius scale, plus the two names the app uses. */
   --radius-sm: 0.375rem;
   --radius-md: 1rem;
