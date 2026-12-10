@@ -21,10 +21,11 @@ export function ProfilePracticeFields({
   const [bioValue, setBioValue] = useState(initialValues.bio);
 
   return (
-    <div className="flex min-w-0 flex-col gap-8 lg:col-span-8">
+    <div className="flex min-w-0 flex-col gap-6 lg:col-span-8">
       <section
         aria-labelledby="bio-heading"
-        className="flex min-w-0 flex-col gap-4"
+        id="section-presentation"
+        className="flex scroll-mt-24 min-w-0 flex-col gap-4 rounded-xl border border-border bg-surface p-7"
       >
         <div className="flex items-baseline justify-between gap-3">
           <h2 id="bio-heading" className="text-headline-md">
@@ -49,11 +50,10 @@ export function ProfilePracticeFields({
         />
       </section>
 
-      <div className="h-px bg-border" aria-hidden="true" />
-
       <section
         aria-labelledby="acts-heading"
-        className="flex min-w-0 flex-col gap-2"
+        id="section-pratique"
+        className="flex scroll-mt-24 min-w-0 flex-col gap-4 rounded-xl border border-border bg-surface p-7"
       >
         <h2 id="acts-heading" className="text-headline-md">
           Pratique clinique
@@ -67,11 +67,10 @@ export function ProfilePracticeFields({
         />
       </section>
 
-      <div className="h-px bg-border" aria-hidden="true" />
-
       <section
         aria-labelledby="tools-heading"
-        className="flex min-w-0 flex-col gap-4"
+        id="section-environnement"
+        className="flex scroll-mt-24 min-w-0 flex-col gap-4 rounded-xl border border-border bg-surface p-7"
       >
         <h2 id="tools-heading" className="text-headline-md">
           Environnement technique
@@ -112,21 +111,24 @@ export function ProfilePracticeFields({
         </div>
       </section>
 
-      <div className="h-px bg-border" aria-hidden="true" />
-
-      <FormGroup label="Visibilité">
-        <label className="flex items-start gap-3 text-sm">
-          <input
-            type="checkbox"
-            name="isPublic"
-            defaultChecked={initialValues.isPublic}
-            className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-primary"
-          />
-          <span className="text-foreground/85">
-            Rendre mon profil visible dans l&rsquo;annuaire public
-          </span>
-        </label>
-      </FormGroup>
+      <div
+        id="section-visibilite"
+        className="scroll-mt-24 rounded-xl border border-border bg-surface p-7"
+      >
+        <FormGroup label="Visibilité">
+          <label className="flex items-start gap-3 text-sm">
+            <input
+              type="checkbox"
+              name="isPublic"
+              defaultChecked={initialValues.isPublic}
+              className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-primary"
+            />
+            <span className="text-foreground/85">
+              Rendre mon profil visible dans l&rsquo;annuaire public
+            </span>
+          </label>
+        </FormGroup>
+      </div>
 
       {error && (
         // whitespace-pre-wrap: Zod field errors are joined with newlines.

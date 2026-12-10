@@ -1,13 +1,7 @@
 import { Avatar } from "@/components/atoms/avatar";
 import { Button } from "@/components/atoms/button";
 import { CheckIcon, PencilIcon } from "@/components/atoms/icons";
-import {
-  completenessSentence,
-  formatMemberSince,
-  PROFILE_TYPE_LABELS,
-  profileCompleteness,
-  SPECIALTY_LABELS,
-} from "@/lib/profile";
+import { PROFILE_TYPE_LABELS, SPECIALTY_LABELS } from "@/lib/profile";
 import type { ApiProfile, ApiUser } from "@/lib/types/api";
 
 /**
@@ -26,12 +20,8 @@ export function ProfileIdentity({
   avatarUrl?: string | null;
   onEditProfile: () => void;
 }) {
-  const missing = completenessSentence(
-    profileCompleteness(user, profile).items,
-  );
-
   return (
-    <header className="flex flex-col gap-6 border-b border-border pb-8 sm:flex-row sm:items-center sm:justify-between">
+    <header className="flex flex-col gap-6 pb-2 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-center gap-4 sm:gap-5">
         <Avatar
           name={user.name ?? user.email}
@@ -63,10 +53,6 @@ export function ProfileIdentity({
                 </span>
               </>
             )}
-          </p>
-          <p className="mt-1 text-xs text-faint">
-            Membre depuis {formatMemberSince(user.createdAt)}
-            {missing && <> · {missing}</>}
           </p>
         </div>
       </div>

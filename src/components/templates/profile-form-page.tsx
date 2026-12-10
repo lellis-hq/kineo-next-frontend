@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { BackLink } from "@/components/molecules/back-link";
+import { SITE_SHELL } from "@/lib/layout";
 
 export interface ProfileFormPageProps {
   backLabel: string;
@@ -12,8 +13,8 @@ export interface ProfileFormPageProps {
   children: ReactNode;
 }
 
-/** Wider than the prose shell: the form runs on a two-column editorial grid. */
-const FORM_CONTAINER = "mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14";
+/** The console geometry, shared with the header and the footer. */
+const FORM_CONTAINER = `${SITE_SHELL} py-10 sm:py-14`;
 
 /**
  * The create/edit profile screen: a contextual header — back link, title,
@@ -33,7 +34,7 @@ export function ProfileFormPage({
         {backLabel}
       </BackLink>
 
-      <header className="mt-6 border-b border-border pb-6 sm:mt-8">
+      <header className="mt-6 sm:mt-8">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
             <h1 className="text-headline sm:text-display">{title}</h1>
@@ -47,7 +48,7 @@ export function ProfileFormPage({
         </div>
       </header>
 
-      <div className="mt-8">{children}</div>
+      <div className="mt-10">{children}</div>
     </div>
   );
 }

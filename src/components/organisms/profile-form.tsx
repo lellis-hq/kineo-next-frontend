@@ -2,6 +2,7 @@
 
 import Form from "next/form";
 import { useState } from "react";
+import { ProfileFormSummary } from "@/components/molecules/profile-form-summary";
 import { ProfileIdentityFields } from "@/components/organisms/profile-identity-fields";
 import { ProfilePracticeFields } from "@/components/organisms/profile-practice-fields";
 import {
@@ -79,10 +80,21 @@ export function ProfileForm({
       id="profile-edit-form"
       className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start"
     >
-      <ProfileIdentityFields
-        initialValues={initialValues}
-        rppsLocked={rppsLocked}
-      />
+      <aside className="flex flex-col gap-6 lg:sticky lg:top-8 lg:col-span-4">
+        <ProfileIdentityFields
+          initialValues={initialValues}
+          rppsLocked={rppsLocked}
+        />
+        <section
+          aria-label="Navigation et enregistrement"
+          className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-6"
+        >
+          <span className="text-label-sm tracking-wider text-muted uppercase">
+            Sections du profil
+          </span>
+          <ProfileFormSummary />
+        </section>
+      </aside>
       <ProfilePracticeFields initialValues={initialValues} error={error} />
     </Form>
   );
