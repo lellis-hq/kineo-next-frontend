@@ -23,6 +23,7 @@ const entry = (id: string, over: Partial<ApplicationEntry> = {}) =>
     submittedLabel: "Postulé hier",
     viewed: true,
     rejectionBucket: null,
+    availableActions: [],
     listing: { id: `l-${id}`, title: `Annonce ${id}` },
     ...over,
   }) satisfies ApplicationEntry;

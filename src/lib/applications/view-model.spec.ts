@@ -34,6 +34,7 @@ const entry = (overrides: Partial<ApplicationEntry>): ApplicationEntry => ({
   submittedLabel: "Postulé hier",
   viewed: false,
   rejectionBucket: null,
+  availableActions: [],
   updatedAt: "2025-01-01T00:00:00Z",
   listing: { id: "l1", title: "Remplacement" },
   ...overrides,

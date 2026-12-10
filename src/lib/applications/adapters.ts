@@ -133,12 +133,6 @@ export const STATUS_HEADLINES: Record<ApplicationStatus, string> = {
   WITHDRAWN: "Candidature retirée",
 };
 
-/** Statuses open to withdrawal — the backend 400s on decided/withdrawn ones. */
-export const WITHDRAWABLE_STATUSES: ReadonlySet<ApplicationStatus> = new Set([
-  "PENDING",
-  "SHORTLISTED",
-]);
-
 /**
  * Statuses where the candidate is still waiting on the practice's answer.
  * `SHORTLISTED` counts: the practice has not chosen anyone yet.

@@ -100,7 +100,7 @@ export interface ApplicationEntry {
   /** Last write on the row — the dossier's « Dernière mise à jour ». */
   updatedAt: string;
   /** Commands the backend still allows for this caller. */
-  availableActions?: ApplicationAction[];
+  availableActions: ApplicationAction[];
   listing: ApplicationListingInfo;
 }
 
