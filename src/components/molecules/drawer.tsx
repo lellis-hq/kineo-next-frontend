@@ -3,6 +3,7 @@
 import {
   type AnimationEvent,
   type ReactNode,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -47,6 +48,13 @@ export function Drawer({
     };
   }, []);
 
+  const requestClose = useCallback(() => {
+    if (closingRef.current) return;
+    closingRef.current = true;
+    setClosing(true);
+    closeTimer.current = window.setTimeout(onClose, CLOSE_MS);
+  }, [onClose]);
+
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape" && !closeDisabled) requestClose();
@@ -54,16 +62,14 @@ export function Drawer({
     window.addEventListener("keydown", onKeyDown);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [closeDisabled, requestClose]);
+
+  useEffect(() => {
+    return () => {
       if (closeTimer.current !== null) window.clearTimeout(closeTimer.current);
     };
-  });
-
-  function requestClose() {
-    if (closingRef.current) return;
-    closingRef.current = true;
-    setClosing(true);
-    closeTimer.current = window.setTimeout(onClose, CLOSE_MS);
-  }
+  }, []);
 
   function handleAnimationEnd(event: AnimationEvent<HTMLDivElement>) {
     if (
