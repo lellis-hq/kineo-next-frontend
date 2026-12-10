@@ -23,3 +23,12 @@ export type ButtonVariant =
 
 /** Button sizes: md for section actions, lg for primary auth actions. */
 export type ButtonSize = "md" | "lg";
+
+/** Ink for a headline, per outcome tone. */
+export const TONE_INK: Record<BadgeTone, string> = {
+  neutral: "text-foreground",
+  success: "text-success",
+  warning: "text-warning",
+  danger: "text-danger",
+  info: "text-info",
+};

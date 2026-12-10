@@ -8,16 +8,7 @@ import {
 } from "@/lib/applications";
 import { cn } from "@/lib/cn";
 import { formatDateTime } from "@/lib/format";
-import type { BadgeTone } from "@/lib/ui-tokens";
-
-/** Ink of the headline, per outcome: colour when decided, plain while open. */
-const TONE_INK: Record<BadgeTone, string> = {
-  neutral: "text-foreground",
-  success: "text-success",
-  warning: "text-warning",
-  danger: "text-danger",
-  info: "text-info",
-};
+import { TONE_INK } from "@/lib/ui-tokens";
 
 function buildOpenSummary(application: ApplicationEntry): string {
   if (application.status === "SHORTLISTED") {
