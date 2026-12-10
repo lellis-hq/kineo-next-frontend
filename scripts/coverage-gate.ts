@@ -1,18 +1,22 @@
 /**
- * A coverage floor, so coverage can only go up.
+ * A coverage floor for the domain layer, so coverage can only go up.
  *
  * Bun has no threshold flag: the suite's coverage table is read here and
- * compared with the floors. Floors sit a little under the figure of the day
- * and are overridable from the environment, so raising one is a one-line
- * change reviewed like any other.
+ * compared with the floors. Only `src/lib` is measured: component and
+ * integration specs import whole UI trees, which would move the denominator
+ * without saying anything about the domain. Floors sit a little under the
+ * figure of the day and are overridable from the environment.
  */
-const MIN_LINES = Number(process.env.COVERAGE_MIN_LINES ?? 85);
-const MIN_FUNCS = Number(process.env.COVERAGE_MIN_FUNCS ?? 83);
+const MIN_LINES = Number(process.env.COVERAGE_MIN_LINES ?? 87);
+const MIN_FUNCS = Number(process.env.COVERAGE_MIN_FUNCS ?? 86);
 
-const run = Bun.spawnSync(["bun", "test", "src", "--isolate", "--coverage"], {
-  stdout: "pipe",
-  stderr: "pipe",
-});
+const run = Bun.spawnSync(
+  ["bun", "test", "src/lib", "--isolate", "--coverage"],
+  {
+    stdout: "pipe",
+    stderr: "pipe",
+  },
+);
 const output = `${run.stdout.toString()}\n${run.stderr.toString()}`;
 process.stdout.write(output);
 
