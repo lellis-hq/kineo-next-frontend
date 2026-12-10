@@ -11,7 +11,6 @@ import {
   type ApplicationEvent,
   applicationProgress,
   applicationStatus,
-  WITHDRAWABLE_STATUSES,
 } from "@/lib/applications";
 import { formatDateTime, formatDurationDays } from "@/lib/format";
 import { specialtyLabel } from "@/lib/listings";
@@ -80,9 +79,7 @@ export function ApplicationDetailView({
 }) {
   const { listing } = application;
   const status = applicationStatus(application);
-  const canWithdraw = application.availableActions
-    ? application.availableActions.includes("WITHDRAW")
-    : WITHDRAWABLE_STATUSES.has(application.status);
+  const canWithdraw = application.availableActions.includes("WITHDRAW");
   const canCancelWithdrawal =
     application.availableActions?.includes("CANCEL_WITHDRAWAL") ?? false;
   const steps = applicationProgress(application);

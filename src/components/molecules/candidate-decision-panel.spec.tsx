@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { ReceivedApplication } from "@/lib/listings";
 import { CandidateDecisionPanel } from "./candidate-decision-panel";
 
@@ -62,26 +63,31 @@ describe("CandidateDecisionPanel", () => {
     let accepted = 0;
     renderPanel({ handlers: { onAccept: () => (accepted += 1) } });
 
-    fireEvent.click(screen.getByRole("button", { name: "Accepter" }));
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Accepter" }));
     const dialog = await screen.findByRole("dialog");
     expect(dialog).toBeDefined();
     expect(accepted).toBe(0);
 
-    fireEvent.click(
+    await user.click(
       screen.getByRole("button", { name: "Accepter le candidat" }),
     );
     expect(accepted).toBe(1);
   });
 
-  test("sends the rejection reason when one is written", () => {
+  test("sends the rejection reason when one is written", async () => {
     const reasons: Array<string | undefined> = [];
     renderPanel({ handlers: { onReject: (reason) => reasons.push(reason) } });
 
-    fireEvent.click(screen.getByRole("button", { name: "Décliner" }));
-    fireEvent.change(screen.getByLabelText("Motif du refus"), {
-      target: { value: "  Disponibilités non compatibles  " },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Confirmer le refus" }));
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Décliner" }));
+    await user.type(
+      screen.getByLabelText("Motif du refus"),
+      "  Disponibilités non compatibles  ",
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Confirmer le refus" }),
+    );
 
     expect(reasons).toEqual(["Disponibilités non compatibles"]);
   });

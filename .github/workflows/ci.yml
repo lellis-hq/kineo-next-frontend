@@ -34,4 +34,35 @@ jobs:
       # committed types honest against themselves.
       - run: bun run knip
       - run: bun run test
+      # The coverage floor: Bun has no threshold flag, so the table is read by
+      # scripts/coverage-gate.ts and compared with the floors.
+      - run: bun run test:coverage
       - run: bun run build
+
+  e2e:
+    # Needs the API and its database. Point E2E_BASE_URL at a running pair to
+    # enable it; the credentials are the seeded account unless overridden.
+    if: vars.E2E_BASE_URL != ''
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.0
+      - run: bun install --frozen-lockfile
+      - run: bunx playwright install chromium --with-deps
+      - run: bunx playwright test
+        env:
+          E2E_BASE_URL: ${{ vars.E2E_BASE_URL }}
+          E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
+          E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+          E2E_CANDIDATE_EMAIL: ${{ secrets.E2E_CANDIDATE_EMAIL }}
+          E2E_CANDIDATE_PASSWORD: ${{ secrets.E2E_CANDIDATE_PASSWORD }}
+          E2E_APPLICATION_ID: ${{ vars.E2E_APPLICATION_ID }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7

@@ -14,7 +14,6 @@ export {
   practiceLabel,
   STATUS_HEADLINES,
   STATUS_META,
-  WITHDRAWABLE_STATUSES,
 } from "./adapters";
 export {
   APPLICATION_CREATE_CODES,

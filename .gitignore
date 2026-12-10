@@ -46,3 +46,8 @@ next-env.d.ts
 
 # Design assets / mockups (root folder only — NOT src/components/templates)
 /templates
+# Playwright
+/e2e/.auth/
+/e2e-report.xml
+/playwright-report/
+/test-results/

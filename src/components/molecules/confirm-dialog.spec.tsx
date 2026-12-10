@@ -1,7 +1,8 @@
 /// <reference lib="dom" />
 
 import { describe, expect, test } from "bun:test";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { ConfirmDialog } from "./confirm-dialog";
 
 function renderDialog(
@@ -32,6 +33,7 @@ describe("ConfirmDialog", () => {
   });
 
   test("runs the confirmation and the cancellation", async () => {
+    const user = userEvent.setup();
     let confirmed = 0;
     let cancelled = 0;
     renderDialog({
@@ -43,10 +45,12 @@ describe("ConfirmDialog", () => {
       },
     });
 
-    fireEvent.click(
+    await user.click(
       await screen.findByRole("button", { name: "Accepter le candidat" }),
     );
-    fireEvent.click(screen.getByRole("button", { name: "Revenir en arrière" }));
+    await user.click(
+      screen.getByRole("button", { name: "Revenir en arrière" }),
+    );
 
     expect(confirmed).toBe(1);
     expect(cancelled).toBe(1);

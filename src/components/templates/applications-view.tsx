@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { ApplicationList } from "@/components/molecules/application-list";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { Pagination } from "@/components/molecules/pagination";
-import { ApplicationList } from "@/components/organisms/application-list";
 import { ApplicationListRow } from "@/components/organisms/application-list-row";
 import { ApplicationsGroups } from "@/components/organisms/applications-groups";
 import { ApplicationsToolbar } from "@/components/organisms/applications-toolbar";

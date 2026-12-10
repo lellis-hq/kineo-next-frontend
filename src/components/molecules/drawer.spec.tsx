@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { Drawer } from "./drawer";
 
 const waitForClose = () => new Promise((resolve) => setTimeout(resolve, 220));
@@ -28,9 +29,10 @@ describe("Drawer", () => {
       </Drawer>,
     );
 
+    const user = userEvent.setup();
     const close = screen.getAllByRole("button", { name: "Fermer Dossier" })[1];
     if (!close) throw new Error("close button missing");
-    fireEvent.click(close);
+    await user.click(close);
     await waitForClose();
 
     expect(closed).toBe(1);
@@ -44,7 +46,8 @@ describe("Drawer", () => {
       </Drawer>,
     );
 
-    fireEvent.keyDown(window, { key: "Escape" });
+    const user = userEvent.setup();
+    await user.keyboard("{Escape}");
     await waitForClose();
 
     expect(closed).toBe(0);
