@@ -2,7 +2,7 @@
  * The fluid gutters: 16px on a phone, growing with the viewport, capped at
  * 96px on very wide screens. Shared so every band breathes in step.
  */
-export const SITE_GUTTERS = "px-[clamp(1rem,4.5vw,6rem)]";
+export const SITE_GUTTERS = "px-[clamp(1.5rem,4.5vw,6rem)]";
 
 /**
  * The shell's ceiling, tuned so common screens never see it: at 1440px the
