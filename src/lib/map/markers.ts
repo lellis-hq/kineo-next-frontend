@@ -23,7 +23,7 @@ const MARKER_DOT_CLASS =
 
 /** A place with more than one posting: bigger, and it carries the count. */
 const MARKER_CLUSTER_CLASS = "!size-6";
-const MARKER_DOT_CLUSTER_CLASS = "!text-[0.625rem] !font-bold";
+const MARKER_DOT_CLUSTER_CLASS = "!text-[0.625rem] !font-bold is-cluster";
 
 /**
  * Swaps the markers on the map for a new set of clusters. Module-level, so the

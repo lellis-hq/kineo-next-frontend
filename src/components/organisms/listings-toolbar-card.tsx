@@ -68,7 +68,7 @@ export function ListingsToolbarCard({
         // Map popups open below this strip — see `freeArea`.
         {...{ [MAP_TOP_OVERLAY_ATTRIBUTE]: hideMap ? undefined : "" }}
         className={cn(
-          "order-1 z-10 mb-3 rounded-card border border-border bg-surface p-2 shadow-[var(--shadow-card)]",
+          "order-1 z-10 mb-3 rounded-card border border-border bg-surface p-3 shadow-[var(--shadow-card)]",
           !hideMap &&
             "xl:pointer-events-none xl:absolute xl:top-3 xl:right-16 xl:left-3 xl:mb-0 xl:rounded-none xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none",
         )}

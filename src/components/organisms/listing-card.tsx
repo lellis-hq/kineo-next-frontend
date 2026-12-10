@@ -38,8 +38,8 @@ export function ListingCard({
   return (
     <Card
       className={cn(
-        "card-lift row-enter cursor-pointer p-4",
-        selected && "bg-surface-2 ring-1 ring-primary/30",
+        "card-lift row-enter cursor-pointer p-5",
+        selected && "border-primary/45 bg-surface-2",
         spotlightClass(spotlight, listing.id),
       )}
       style={rowEnterStyle(index ?? 0)}

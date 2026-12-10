@@ -13,6 +13,7 @@ import {
   applicationStatus,
 } from "@/lib/applications";
 import { formatDateTime, formatDurationDays } from "@/lib/format";
+import { SITE_SHELL } from "@/lib/layout";
 import { specialtyLabel } from "@/lib/listings";
 
 /** One unboxed fact of the two-column band: an uppercase label, the value. */
@@ -87,10 +88,10 @@ export function ApplicationDetailView({
   const stepLabel = `Étape ${Math.min(Math.max(doneCount, 1), steps.length)} sur ${steps.length}`;
 
   return (
-    <div className="mx-auto w-full max-w-[88rem] px-4 py-6 sm:px-6 sm:py-10">
+    <div className={`${SITE_SHELL} py-12 sm:py-16`}>
       <BackLink href="/applications">Mes candidatures</BackLink>
 
-      <header className="mt-5 border-b border-border pb-6 sm:mt-6">
+      <header className="mt-8">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <Badge tone={status.tone} size="md">
             {status.label}
@@ -106,44 +107,47 @@ export function ApplicationDetailView({
           </p>
         </div>
 
-        <h1 className="mt-3 max-w-3xl text-headline sm:text-display">
+        <h1 className="mt-4 max-w-3xl text-display-sm sm:text-display">
           {listing.title}
         </h1>
       </header>
 
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-12">
-        <section
-          aria-label="Suivi de la candidature"
-          className="flex flex-col gap-6 rounded-xl border border-border bg-surface p-5 sm:p-7 lg:col-span-12"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-title-lg">Suivi de votre candidature</h2>
-            <span className="font-mono text-xs text-muted tabular-nums">
-              {stepLabel}
-            </span>
-          </div>
-          <ApplicationJourney steps={steps} />
-          <ApplicationStatusBanner application={application} />
-        </section>
-
-        <div className="flex min-w-0 flex-col gap-8 lg:col-span-8">
+      <div className="mt-10 grid items-start gap-8 lg:grid-cols-12">
+        <div className="flex min-w-0 flex-col gap-10 lg:col-span-8">
+          <section
+            aria-label="Suivi de la candidature"
+            className="flex flex-col gap-6 rounded-xl border border-border bg-surface p-7"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-title-lg">Suivi de votre candidature</h2>
+              <span className="font-mono text-xs text-muted tabular-nums">
+                {stepLabel}
+              </span>
+            </div>
+            <ApplicationJourney steps={steps} />
+            <ApplicationStatusBanner application={application} />
+          </section>
           <section
             aria-label="Les faits à retenir"
-            className="grid gap-6 border-y border-border py-6 sm:grid-cols-2 sm:gap-8"
+            className="grid gap-4 sm:grid-cols-2"
           >
-            <Fact
-              label="Période du remplacement"
-              value={listing.dateRange ?? "Non communiquée"}
-              hint={
-                listing.startDate && listing.endDate
-                  ? formatDurationDays(listing.startDate, listing.endDate)
-                  : undefined
-              }
-            />
-            <Fact
-              label="Rémunération annoncée"
-              value={listing.remuneration ?? "Non précisée"}
-            />
+            <div className="rounded-xl bg-surface-2 p-6">
+              <Fact
+                label="Période du remplacement"
+                value={listing.dateRange ?? "Non communiquée"}
+                hint={
+                  listing.startDate && listing.endDate
+                    ? formatDurationDays(listing.startDate, listing.endDate)
+                    : undefined
+                }
+              />
+            </div>
+            <div className="rounded-xl bg-surface-2 p-6">
+              <Fact
+                label="Rémunération annoncée"
+                value={listing.remuneration ?? "Non précisée"}
+              />
+            </div>
           </section>
 
           <ApplicationMessage
@@ -154,7 +158,7 @@ export function ApplicationDetailView({
 
           <section
             aria-labelledby="dossier-heading"
-            className="flex flex-col gap-4"
+            className="flex flex-col gap-6"
           >
             <header className="flex items-baseline justify-between gap-3">
               <h2 id="dossier-heading" className="text-headline-md">
@@ -165,7 +169,7 @@ export function ApplicationDetailView({
               </span>
             </header>
 
-            <dl className="divide-y divide-border border-y border-border">
+            <dl className="divide-y divide-border rounded-xl bg-surface-2 px-4">
               <TraceRow label="Envoyée le">
                 {formatDateTime(application.createdAt)}
               </TraceRow>
@@ -188,7 +192,7 @@ export function ApplicationDetailView({
               </TraceRow>
             </dl>
 
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-4">
               <h3 className="text-title-md">Historique des changements</h3>
               <ApplicationHistory
                 events={events}
@@ -216,10 +220,10 @@ export function ApplicationDetailView({
           )}
         </div>
 
-        <aside className="lg:col-span-4">
-          <section className="flex h-full flex-col gap-6 rounded-xl border border-border bg-surface p-5 sm:p-7">
+        <aside className="lg:sticky lg:top-8 lg:col-span-4">
+          <section className="flex h-fit flex-col gap-6 rounded-xl border border-border bg-surface p-6">
             <div className="flex flex-col gap-5">
-              <header className="flex flex-col gap-1 border-b border-border pb-4">
+              <header className="flex flex-col gap-1 pb-1">
                 <p className="text-xs text-primary">L'annonce en rappel</p>
                 <h2 className="text-title-lg text-balance">
                   {listing.practiceName ?? listing.title}
@@ -242,7 +246,7 @@ export function ApplicationDetailView({
               </p>
             </div>
 
-            <footer className="border-t border-border pt-4">
+            <footer className="pt-1">
               <Button
                 href={`/listings/${listing.id}`}
                 variant="primary"

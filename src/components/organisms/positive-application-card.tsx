@@ -32,7 +32,7 @@ export function PositiveApplicationCard({
       href={`/applications/${application.id}`}
       style={style}
       className={cn(
-        "group flex flex-col justify-between gap-5 rounded-card border border-primary/50 bg-surface-2 p-5 transition-colors hover:bg-surface-3 focus-visible:outline-offset-[-2px]",
+        "group flex flex-col justify-between gap-5 rounded-xl border border-primary/45 bg-surface p-6 transition-colors hover:bg-surface-2 focus-visible:outline-offset-[-2px]",
         className,
       )}
     >
@@ -59,7 +59,7 @@ export function PositiveApplicationCard({
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-4 border-t border-border pt-4">
+      <div className="flex items-center justify-between gap-4 rounded-lg bg-surface-2 px-4 py-3">
         <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
           {listing.dateRange && (
             <span className="text-sm text-foreground tabular-nums">

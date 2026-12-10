@@ -28,7 +28,10 @@ export function ProfileIdentityFields({
   const [place, setPlace] = useState<SelectedPlace | null>(null);
 
   return (
-    <div className="flex flex-col gap-6 rounded-xl border border-border bg-surface p-6 sm:p-7 lg:col-span-4">
+    <div
+      id="section-identite"
+      className="flex scroll-mt-24 flex-col gap-6 rounded-xl border border-border bg-surface p-6 sm:p-7"
+    >
       <FormGroup label="Identité professionnelle">
         <div className="flex min-w-0 flex-col gap-3">
           <label htmlFor="specialty" className="field-label">

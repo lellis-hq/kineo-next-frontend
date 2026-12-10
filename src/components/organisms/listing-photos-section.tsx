@@ -15,7 +15,7 @@ export function ListingPhotosSection({
     <section
       id="listing-photos"
       aria-label="Photos de l'annonce"
-      className="flex flex-col gap-4 border-t border-border pt-8"
+      className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-7"
     >
       {loading ? (
         <p className="text-sm text-muted">Chargement des photos…</p>

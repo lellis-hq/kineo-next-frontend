@@ -55,28 +55,40 @@ export function ListingCandidatesSection({
   return (
     <section
       aria-label="Candidatures reçues"
-      className="flex flex-col gap-4 border-t border-border pt-8"
+      className="flex flex-col gap-5 rounded-xl border border-border bg-surface p-7"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-headline-md">Candidatures reçues</h3>
+        <h3 className="text-title-lg">Candidatures reçues</h3>
 
         {!loading && !error && candidates.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1">
-            {CANDIDATE_FILTERS.map((filter) => (
-              <button
-                key={filter.id}
-                type="button"
-                aria-pressed={candidateFilter === filter.id}
-                onClick={() => setCandidateFilter(filter.id)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                  candidateFilter === filter.id
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted hover:text-foreground"
-                }`}
-              >
-                {filter.label} ({filterCounts[filter.id]})
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {CANDIDATE_FILTERS.map((filter) => {
+              const active = candidateFilter === filter.id;
+              return (
+                <button
+                  key={filter.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setCandidateFilter(filter.id)}
+                  className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-label-sm transition-colors ${
+                    active
+                      ? "bg-primary text-primary-foreground"
+                      : "border border-border bg-surface-2 text-muted hover:text-foreground"
+                  }`}
+                >
+                  <span>{filter.label}</span>
+                  <span
+                    className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-mono text-[11px] font-semibold tabular-nums ${
+                      active
+                        ? "bg-primary-foreground/15 text-primary-foreground"
+                        : "bg-surface-3 text-foreground"
+                    }`}
+                  >
+                    {filterCounts[filter.id]}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         )}
       </div>

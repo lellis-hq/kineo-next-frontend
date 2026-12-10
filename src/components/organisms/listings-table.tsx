@@ -9,6 +9,7 @@ import {
 } from "@/components/molecules/listing-table-cells";
 import { SpecialtyIcon } from "@/components/molecules/specialty-icon";
 import { cn } from "@/lib/cn";
+import { useTableRowFocus } from "@/lib/hooks/use-table-row-focus";
 import {
   type BrowseListing,
   type ListingSpotlight,
@@ -54,6 +55,7 @@ export const ListingsTable = forwardRef<
 ) {
   const tableRef = useRef<HTMLTableElement>(null);
   const router = useRouter();
+  const { tabIndexFor, onRowFocus, onRowKeyDown } = useTableRowFocus();
 
   useImperativeHandle(
     ref,
@@ -89,7 +91,7 @@ export const ListingsTable = forwardRef<
      */
     <div
       className={cn(
-        "table-flush hidden min-h-0 overflow-auto border-b border-border @md:block",
+        "table-flush hidden min-h-0 overflow-auto @md:block",
         className,
       )}
     >
@@ -131,8 +133,19 @@ export const ListingsTable = forwardRef<
                 data-listing-id={listing.id}
                 data-selected={selected ? "" : undefined}
                 style={rowEnterStyle(index)}
+                tabIndex={tabIndexFor(listing.id, index)}
+                onFocus={() => {
+                  onRowFocus(listing.id);
+                  onHoveredChange?.(listing.id);
+                }}
+                onBlur={() => onHoveredChange?.(null)}
+                onKeyDown={(event) =>
+                  onRowKeyDown(event, () =>
+                    router.push(`/listings/${listing.id}`),
+                  )
+                }
                 className={cn(
-                  "row-enter cursor-pointer",
+                  "row-enter cursor-pointer focus-visible:outline-offset-[-2px]",
                   selected && "is-selected",
                   spotlightClass(spotlight, listing.id),
                 )}

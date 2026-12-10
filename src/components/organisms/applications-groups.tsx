@@ -78,7 +78,7 @@ export function ApplicationsGroups({
       {pending.length > 0 && (
         <section
           aria-labelledby="pending-heading"
-          className="flex flex-col gap-3"
+          className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-6"
         >
           <div className="flex items-baseline justify-between gap-2">
             <h2 id="pending-heading" className="text-headline-md">
@@ -104,7 +104,7 @@ export function ApplicationsGroups({
       {closed.length > 0 && (
         <section
           aria-labelledby="closed-heading"
-          className="flex flex-col gap-3"
+          className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-6"
         >
           <div className="flex items-center justify-between gap-2">
             <h2 id="closed-heading" className="text-headline-md text-muted">

@@ -1,5 +1,6 @@
-import Link from "next/link";
+import { Button } from "@/components/atoms/button";
 import { SearchIcon } from "@/components/atoms/icons";
+import { FilterTab } from "@/components/molecules/filter-tab";
 import { SegmentedControl } from "@/components/molecules/segmented-control";
 import {
   APPLICATION_FILTERS,
@@ -40,10 +41,10 @@ export function ApplicationsToolbar({
   return (
     <section
       aria-labelledby="applications-heading"
-      className="flex flex-col gap-4 border-b border-border pb-6"
+      className="flex flex-col gap-6"
     >
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1.5">
           <h1
             id="applications-heading"
             className="text-balance text-display-sm sm:text-display"
@@ -52,40 +53,31 @@ export function ApplicationsToolbar({
           </h1>
           <p className="text-sm text-muted">{summarySentence(data)}</p>
         </div>
-        <Link
+        <Button
           href="/listings"
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-label-lg text-primary-foreground transition-colors hover:bg-primary-hover"
+          className="shrink-0 gap-2 rounded-full px-5 py-2.5 text-label-lg"
         >
           <SearchIcon aria-hidden="true" className="size-4" />
           Explorer les annonces
-        </Link>
+        </Button>
       </div>
 
-      <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+      <div className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-surface p-4 lg:flex-row lg:items-center">
         <div
           role="tablist"
           aria-label="Filtrer les candidatures par statut"
           className="flex flex-wrap items-center gap-2"
         >
-          {APPLICATION_FILTERS.map((option) => {
-            const active = option.id === currentFilter;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => onFilterChange(option.id)}
-                className={
-                  active
-                    ? "rounded-full bg-primary px-4 py-2 text-label-lg text-primary-foreground transition-colors"
-                    : "rounded-full border border-border bg-surface-2 px-4 py-2 text-label-lg text-muted transition-colors hover:text-foreground"
-                }
-              >
-                {option.label} ({countForBucket(option, data)})
-              </button>
-            );
-          })}
+          {APPLICATION_FILTERS.map((option) => (
+            <FilterTab
+              key={option.id}
+              as="tab"
+              label={option.label}
+              count={countForBucket(option, data)}
+              active={option.id === currentFilter}
+              onClick={() => onFilterChange(option.id)}
+            />
+          ))}
         </div>
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">

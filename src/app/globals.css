@@ -798,6 +798,10 @@
     vertical-align: middle;
   }
 
+  .listings-table tbody tr:hover:not(.is-selected) td {
+    background: var(--surface-2);
+  }
+
   /*
    * The chosen row's bar, as an inset `box-shadow`: it reserves no room and
    * survives `border-collapse`. Hover shows a fainter bar.
@@ -815,8 +819,8 @@
     box-shadow: inset 2px 0 0 var(--primary);
   }
 
-  .listings-table tbody tr.is-selected {
-    background: var(--surface-2);
+  .listings-table tbody tr.is-selected td {
+    background: color-mix(in srgb, var(--primary) 8%, var(--surface-2));
   }
 
   /*
@@ -834,6 +838,9 @@
 
   .listings-table tbody tr.row-spotlight {
     outline-color: var(--primary);
+  }
+
+  .listings-table tbody tr.row-spotlight td {
     background-color: color-mix(in srgb, var(--primary) 8%, var(--surface-2));
   }
 
@@ -853,11 +860,25 @@
 
   /*
    * The dot inside the marker box: animations scale this child, never the box.
-   * The shadow lifts it off the light tiles.
+   * A cream halo separates it from the tiles, the shadow lifts it off them.
    */
   .maplibregl-marker .marker-dot {
-    box-shadow: 0 2px 6px rgb(0 0 0 / 35%);
-    transition: box-shadow 150ms ease;
+    box-shadow:
+      0 0 0 2px rgb(255 255 255 / 60%),
+      0 2px 6px rgb(0 0 0 / 35%);
+    transition:
+      box-shadow 150ms ease,
+      transform 150ms ease;
+  }
+
+  /*
+   * A group wears the sand ring: the accent marks what is a cluster rather
+   * than a single posting, without reading as a selection.
+   */
+  .maplibregl-marker .marker-dot.is-cluster {
+    box-shadow:
+      0 0 0 2px var(--primary),
+      0 2px 6px rgb(0 0 0 / 35%);
   }
 
   .maplibregl-marker:hover .marker-dot,
@@ -870,7 +891,13 @@
   }
 
   /* The selection: a solid cream ring that outlives the pointer. */
+  .maplibregl-marker.is-active {
+    /* Kept above its neighbours when dots overlap. */
+    z-index: 2;
+  }
+
   .maplibregl-marker.is-active .marker-dot {
+    transform: scale(1.12);
     box-shadow:
       0 0 0 3px var(--primary),
       0 2px 6px rgb(0 0 0 / 35%);
@@ -932,12 +959,9 @@
     width: calc(var(--spacing) * 9);
     height: calc(var(--spacing) * 9);
     border-radius: 9999px;
+    border: 1px solid var(--map-line);
     background: rgb(255 255 255 / 90%);
     box-shadow: 0 2px 10px rgb(22 21 15 / 20%);
-  }
-
-  .maplibregl-ctrl-group button + button {
-    border-top: none;
   }
 
   .maplibregl-ctrl-group button:not(:disabled):is(:hover, :active) {
@@ -952,6 +976,7 @@
   .maplibregl-ctrl-attrib.maplibregl-compact {
     background: #ffffff;
     color: #6b675e;
+    border: 1px solid var(--map-line);
     border-radius: 9999px;
     font-size: 0.6875rem;
     box-shadow: 0 2px 10px rgb(22 21 15 / 12%);
@@ -992,9 +1017,9 @@
     overflow: hidden;
     width: 17.5rem;
     max-width: calc(100vw - 2rem);
-    border-radius: 1rem;
+    border-radius: 1.25rem;
     background: var(--map-card);
-    border: 0;
+    border: 1px solid var(--map-line);
     box-shadow:
       0 1px 3px rgb(22 21 15 / 10%),
       0 8px 24px rgb(22 21 15 / 16%);
@@ -1006,12 +1031,14 @@
   }
 
   .maplibregl-popup-close-button {
-    right: 0.625rem;
-    top: 0.625rem;
-    padding: 0 0.25rem;
-    width: 1.5rem;
-    height: 1.5rem;
+    right: 0.75rem;
+    top: 0.75rem;
+    padding: 0;
+    width: 1.75rem;
+    height: 1.75rem;
     border-radius: 9999px;
+    border: 1px solid var(--map-line);
+    background: var(--map-card);
     font-size: 1rem;
     line-height: 1;
     color: var(--map-faint);

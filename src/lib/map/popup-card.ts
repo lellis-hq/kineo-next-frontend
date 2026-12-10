@@ -54,7 +54,7 @@ export function markSelectedEntry(
   }
 }
 
-const CARD = "flex flex-col gap-3 p-3 text-left text-map-ink";
+const CARD = "flex flex-col gap-3.5 p-4 text-left text-map-ink";
 
 function singleCard(
   place: MapPlace,
@@ -76,7 +76,11 @@ function singleCard(
 
   const posting = el("div", "flex min-w-0 flex-col gap-1 px-0.5");
   posting.append(
-    el("h3", "line-clamp-3 text-sm leading-snug font-medium", listing.title),
+    el(
+      "h3",
+      "line-clamp-3 text-[15px] leading-snug font-medium",
+      listing.title,
+    ),
     twoTone(listing.practiceName, listing.city, "place"),
   );
   root.append(posting);
@@ -149,12 +153,12 @@ function identity(
   detail: HTMLElement,
   labelClass?: string,
 ): HTMLElement {
-  const row = el("div", "flex shrink-0 items-center gap-2.5 pr-7");
+  const row = el("div", "flex shrink-0 items-center gap-3 pr-9");
   const text = el("div", "flex min-w-0 flex-col gap-0.5");
   text.append(
     el(
       "p",
-      `truncate text-control leading-tight font-semibold tabular-nums${labelClass ? ` ${labelClass}` : ""}`,
+      `truncate text-[13px] leading-tight font-semibold tabular-nums${labelClass ? ` ${labelClass}` : ""}`,
       label,
     ),
     detail,
@@ -166,7 +170,7 @@ function identity(
 function disc(content: Node): HTMLElement {
   const mark = el(
     "span",
-    "grid size-7 shrink-0 place-items-center rounded-full bg-map-ink text-map-card",
+    "grid size-8 shrink-0 place-items-center rounded-full bg-map-ink text-map-card",
   );
   mark.append(content);
   return mark;
@@ -248,7 +252,7 @@ function entryButton(
 /* ── Actions ───────────────────────────────────────────────────────────── */
 
 const PILL_OUTLINE =
-  "flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-map-line bg-map-card text-xs font-medium text-map-ink transition-colors hover:bg-map-wash";
+  "flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-map-line bg-map-card text-xs font-medium text-map-ink transition-colors hover:bg-map-wash";
 
 /**
  * The camera move — a button, since the marker's double-click is unreachable
@@ -264,7 +268,7 @@ function zoomButton(
   const label = zoomLabel(place);
   const button = el(
     "button",
-    `${PILL_OUTLINE} ${size === "wide" ? "w-full px-4" : "w-8"}`,
+    `${PILL_OUTLINE} ${size === "wide" ? "w-full px-4" : "w-9"}`,
   );
   button.type = "button";
   button.append(icon("crosshair", "size-3.5 text-map-muted"));
@@ -295,7 +299,7 @@ function listingLink(
 ): HTMLElement {
   const link = el(
     "a",
-    "group/open flex h-8 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full bg-map-ink px-4 text-xs font-medium text-map-card transition-opacity hover:opacity-85",
+    "group/open flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full bg-map-ink px-4 text-xs font-medium text-map-card transition-opacity hover:opacity-85",
   );
   link.href = `/listings/${listing.id}`;
   link.append(

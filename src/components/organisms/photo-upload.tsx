@@ -60,8 +60,8 @@ export function PhotoUpload({
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-baseline gap-2">
-          <h3 className="text-headline-md">{heading}</h3>
-          <span className="font-data text-xs text-muted tabular-nums">
+          <h3 className="text-title-lg">{heading}</h3>
+          <span className="font-data text-label-sm text-muted tabular-nums">
             {photos.length} / {LISTING_IMAGES_MAX}
           </span>
         </div>
@@ -70,7 +70,7 @@ export function PhotoUpload({
             variant="outline"
             onClick={() => input.current?.click()}
             disabled={pending || remaining === 0}
-            className="bg-surface-2 px-3.5 py-2 hover:bg-surface-3"
+            className="rounded-full bg-surface-2 px-3.5 py-1.5 text-label-sm hover:border-primary hover:bg-surface-2"
           >
             <PlusIcon className="size-4" />
             Ajouter

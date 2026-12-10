@@ -8,15 +8,19 @@ import { BOARD_GRID, BOARD_MAIN, BOARD_RAIL, BOARD_SHELL } from "@/lib/layout";
  */
 export function BoardShell({
   rail,
+  header,
   children,
   className,
 }: {
   rail: ReactNode;
+  /** Optional editorial band above the grid (title, summary, actions). */
+  header?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
   return (
     <div className={cn(BOARD_SHELL, className)}>
+      {header}
       <div className={BOARD_GRID}>
         <div className={BOARD_RAIL}>{rail}</div>
         <div className={BOARD_MAIN}>{children}</div>

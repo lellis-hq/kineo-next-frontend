@@ -28,6 +28,7 @@ import type {
 
 const SORTS: readonly { value: BrowseSort; label: string }[] = [
   { value: "recent", label: "Plus récentes" },
+  { value: "urgent", label: "Urgence" },
   { value: "startDate", label: "Date de début" },
 ];
 
@@ -112,8 +113,8 @@ export function ListingsToolbar({
         overlay={onMap}
       />
 
-      {/* No map in « Liste seule », so this chip cannot cover map controls. */}
-      {!onMap && <LocateChip onLocate={locate} />}
+      {/* With the map it wears the white pill; without one, it is a plain chip. */}
+      <LocateChip onLocate={locate} overlay={onMap} />
 
       <SelectPill
         id="browse-sort"

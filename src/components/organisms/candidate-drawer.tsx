@@ -106,29 +106,32 @@ export function CandidateDrawer({
       </div>
 
       {application.message && (
-        <blockquote className="border-y border-border py-6 text-sm leading-relaxed text-foreground/90">
-          «&nbsp;{application.message}&nbsp;»
-        </blockquote>
+        <div className="flex flex-col gap-2 rounded-xl bg-surface-2 p-5">
+          <span className="text-label-sm tracking-wider text-muted uppercase">
+            Message du candidat
+          </span>
+          <p className="text-sm leading-relaxed text-foreground">
+            «&nbsp;{application.message}&nbsp;»
+          </p>
+        </div>
       )}
 
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-5">
-        <div className="flex flex-col gap-1">
-          <dt className="text-xs text-muted">Annonce visée</dt>
-          <dd className="text-sm font-medium text-foreground">
-            {listing.title}
-          </dd>
+      <dl className="grid grid-cols-2 gap-3">
+        <div className="flex flex-col gap-0.5 rounded-xl bg-surface-2 p-4">
+          <dt className="text-label-sm text-muted">Annonce visée</dt>
+          <dd className="text-title-md text-foreground">{listing.title}</dd>
         </div>
         {listing.dateRange && (
-          <div className="flex flex-col gap-1">
-            <dt className="text-xs text-muted">Période</dt>
-            <dd className="text-sm font-medium text-foreground tabular-nums">
+          <div className="flex flex-col gap-0.5 rounded-xl bg-surface-2 p-4">
+            <dt className="text-label-sm text-muted">Période</dt>
+            <dd className="text-title-md text-foreground tabular-nums">
               {listing.dateRange}
             </dd>
           </div>
         )}
         {application.viewedAt && (
-          <div className="flex flex-col gap-1">
-            <dt className="text-xs text-muted">Consultée le</dt>
+          <div className="flex flex-col gap-0.5 rounded-xl bg-surface-2 p-4">
+            <dt className="text-label-sm text-muted">Consultée le</dt>
             <dd className="text-sm text-foreground tabular-nums">
               {formatDate(application.viewedAt)}
             </dd>
@@ -138,8 +141,8 @@ export function CandidateDrawer({
           application.rejectionBucket,
           application.rejectionReason,
         ) && (
-          <div className="col-span-2 flex flex-col gap-1">
-            <dt className="text-xs text-muted">Motif indiqué</dt>
+          <div className="col-span-2 flex flex-col gap-0.5 rounded-xl bg-surface-2 p-4">
+            <dt className="text-label-sm text-muted">Motif indiqué</dt>
             <dd className="text-sm text-foreground">
               {rejectionReasonLabel(
                 application.rejectionBucket,
