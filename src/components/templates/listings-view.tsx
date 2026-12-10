@@ -22,6 +22,9 @@ export interface ListingsViewProps {
   /** A slot because it can only be rendered in a browser. */
   map: ReactNode;
   layout: BrowseLayout;
+  /** The matching total and whether any filter narrows it, for the header. */
+  total: number;
+  filtered: boolean;
 }
 
 /**
@@ -35,6 +38,8 @@ export function ListingsView({
   toolbar,
   map,
   layout,
+  total,
+  filtered,
 }: ListingsViewProps) {
   const showMap = layout !== "list";
   const showList = layout !== "map";
@@ -48,8 +53,8 @@ export function ListingsView({
               Annonces
             </h1>
             <p className="text-sm text-muted">
-              {toolbar.total} annonce{plural(toolbar.total)}{" "}
-              {toolbar.filtered
+              {total} annonce{plural(total)}{" "}
+              {filtered
                 ? "correspondent à vos filtres"
                 : "de remplacement à découvrir"}
             </p>

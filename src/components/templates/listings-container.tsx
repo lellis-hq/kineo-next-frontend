@@ -148,6 +148,8 @@ export function ListingsContainer({
         onLayoutChange: browse.setLayout,
       }}
       layout={browse.layout}
+      total={resource.data.total}
+      filtered={browse.filtered}
       results={{
         listings: resource.data.listings,
         total: resource.data.total,
