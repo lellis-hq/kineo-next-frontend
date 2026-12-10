@@ -1,6 +1,7 @@
 import type { Ref } from "react";
 import { ActiveFilterChips } from "@/components/molecules/active-filter-chips";
 import { EmptyState } from "@/components/molecules/empty-state";
+import { InlineRetryBanner } from "@/components/molecules/inline-retry-banner";
 import { Pagination } from "@/components/molecules/pagination";
 import { Panel } from "@/components/molecules/panel";
 import { SegmentedControl } from "@/components/molecules/segmented-control";
@@ -78,6 +79,9 @@ interface ListingsResultsPanelProps {
   listings: BrowseListing[];
   total: number;
   loading: boolean;
+  /** A failed refresh; the rows on screen may be stale. */
+  error?: unknown;
+  onRetry?: () => void;
   paging: ListingsPaging;
   selection: ListingsSelection;
   filtering: ListingsFiltering;
@@ -91,6 +95,8 @@ export function ListingsResultsPanel({
   listings,
   total,
   loading,
+  error,
+  onRetry,
   paging,
   selection,
   filtering,
@@ -156,6 +162,14 @@ export function ListingsResultsPanel({
       }
     >
       {loading && <div className="browse-progress" aria-hidden="true" />}
+      {error && onRetry ? (
+        <InlineRetryBanner
+          noun="Les annonces"
+          onRetry={onRetry}
+          error={error}
+          className="mx-0 mb-3 max-w-none px-0 pt-0"
+        />
+      ) : null}
       <ActiveFilterChips
         filters={filters}
         onFiltersChange={onFiltersChange}

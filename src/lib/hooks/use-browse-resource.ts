@@ -28,7 +28,7 @@ export function useBrowseResource(
     [],
   );
 
-  const { data, loading } = usePaginatedResource({
+  const { data, error, loading, reload } = usePaginatedResource({
     initialData,
     view,
     isDefaultView: isDefaultBrowseView,
@@ -53,7 +53,9 @@ export function useBrowseResource(
 
   return {
     data,
+    error,
     loading,
+    reload,
     tableRef,
     mapRef,
     onScreenIds,

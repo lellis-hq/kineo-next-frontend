@@ -39,6 +39,9 @@ export interface ListingsFacetsRailProps {
   onSelectionClear: () => void;
   /** A filter or sort change is in flight (a page turn changes no aggregate). */
   busy?: boolean;
+  /** The last facets or places refresh failed; the counts on screen are old. */
+  stale?: boolean;
+  onRetry?: () => void;
 }
 
 export function ListingsFacetsRail({
@@ -49,6 +52,8 @@ export function ListingsFacetsRail({
   onSelectionReveal,
   onSelectionClear,
   busy = false,
+  stale = false,
+  onRetry,
 }: ListingsFacetsRailProps) {
   const rail = adaptFacetsRail(facets, filters.specialty);
 
@@ -81,6 +86,13 @@ export function ListingsFacetsRail({
       <output className="sr-only" aria-live="polite">
         {busy ? "Actualisation…" : ""}
       </output>
+
+      {stale && (
+        <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
+          Actualisation impossible, les chiffres affichés peuvent être anciens.
+          {onRetry && <TextButton onClick={onRetry}>Réessayer</TextButton>}
+        </p>
+      )}
 
       <Panel title="Annonces urgentes" action={<PanelExpand />}>
         {facets.total === 0 ? (

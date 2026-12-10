@@ -19,9 +19,10 @@ import { SPECIALTY_LABELS } from "@/lib/profile";
 import type { Specialty } from "@/lib/types/api";
 
 /**
- * The browse screen's view, read from and written to the URL — unlike the
- * console screens, so a filtered search can be shared and walked back through.
- * The layout stays client state: a visual reflow isn't worth a round trip.
+ * The browse screen's view, read from and written to the URL: filters, sort,
+ * page and layout all live there, so a filtered search can be shared and
+ * walked back through. Native history writes keep the server page from
+ * re-rendering: the client fetches the new view instead of re-seeding it.
  */
 export function useBrowseView() {
   const pathname = usePathname();

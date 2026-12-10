@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { readBrowseCache, writeBrowseCache } from "@/lib/browse-cache";
 import type {
   BrowseFacets,
@@ -21,21 +21,27 @@ export function useBrowseFacets(initial: BrowseFacets, view: BrowseView) {
   const key = browseQuery(view, { specialty: undefined });
   const [facets, setFacets] = useState(initial);
   const [loading, setLoading] = useState(false);
+  const [stale, setStale] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
   const guard = useRaceGuard();
   const viewRef = useLatest(view);
   const seededKey = useRef(key);
+  const retry = useCallback(() => setRetryKey((n) => n + 1), []);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: retryKey is an intentional re-run trigger after a failed read.
   useEffect(() => {
     guard.revoke();
     const cached = readBrowseCache<BrowseFacets>(`facets:${key}`);
     if (cached !== undefined) {
       setFacets(cached);
       setLoading(false);
+      setStale(false);
       return;
     }
     if (key === seededKey.current) {
       setFacets(initial);
       setLoading(false);
+      setStale(false);
       return;
     }
 
@@ -48,18 +54,20 @@ export function useBrowseFacets(initial: BrowseFacets, view: BrowseView) {
         writeBrowseCache(`facets:${key}`, loaded);
         setFacets(loaded);
         setLoading(false);
+        setStale(false);
       })
       .catch(() => {
         if (guard.isStale(mine)) return;
         guard.settled();
         // Keep the previous counts: a failed summary is not an empty one.
         setLoading(false);
+        setStale(true);
       });
 
     return () => guard.cancel();
-  }, [key, initial, guard]);
+  }, [key, initial, guard, retryKey]);
 
-  return { facets, loading };
+  return { facets, loading, stale, retry };
 }
 
 export function useBrowsePlaces(
@@ -70,10 +78,14 @@ export function useBrowsePlaces(
   const key = browseQuery(view);
   const [places, setPlaces] = useState(initial);
   const [loading, setLoading] = useState(false);
+  const [stale, setStale] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
   const guard = useRaceGuard();
   const viewRef = useLatest(view);
   const seededKey = useRef(key);
+  const retry = useCallback(() => setRetryKey((n) => n + 1), []);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: retryKey is an intentional re-run trigger after a failed read.
   useEffect(() => {
     guard.revoke();
     if (!enabled) {
@@ -84,6 +96,7 @@ export function useBrowsePlaces(
     if (cached !== undefined) {
       setPlaces(cached);
       setLoading(false);
+      setStale(false);
       return;
     }
     // A list-only first render has no seeded places: fetch them when the map
@@ -91,6 +104,7 @@ export function useBrowsePlaces(
     if (key === seededKey.current && initial !== null) {
       setPlaces(initial);
       setLoading(false);
+      setStale(false);
       return;
     }
 
@@ -105,15 +119,17 @@ export function useBrowsePlaces(
           setPlaces(loaded);
         }
         setLoading(false);
+        setStale(false);
       })
       .catch(() => {
         if (guard.isStale(mine)) return;
         guard.settled();
         setLoading(false);
+        setStale(true);
       });
 
     return () => guard.cancel();
-  }, [key, initial, enabled, guard]);
+  }, [key, initial, enabled, guard, retryKey]);
 
-  return { places, loading };
+  return { places, loading, stale, retry };
 }

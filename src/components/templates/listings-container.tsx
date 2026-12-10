@@ -129,6 +129,11 @@ export function ListingsContainer({
         onSelectionReveal: picking.revealSelection,
         onSelectionClear: picking.clearSelection,
         busy,
+        stale: facets.stale || places.stale,
+        onRetry: () => {
+          facets.retry();
+          places.retry();
+        },
       }}
       toolbar={{
         filters: browse.filters,
@@ -147,6 +152,8 @@ export function ListingsContainer({
         listings: resource.data.listings,
         total: resource.data.total,
         loading: resource.loading,
+        error: resource.error,
+        onRetry: resource.reload,
         paging: {
           page: resource.data.page,
           totalPages: resource.data.totalPages,

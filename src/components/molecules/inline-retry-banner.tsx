@@ -1,5 +1,6 @@
 import { Button } from "@/components/atoms/button";
 import { ApiError } from "@/lib/api-client";
+import { cn } from "@/lib/cn";
 import { STRIP_CONTAINER } from "@/lib/layout";
 
 /**
@@ -11,16 +12,19 @@ export function InlineRetryBanner({
   noun,
   onRetry,
   error,
+  className,
 }: {
   noun: string;
   onRetry: () => void;
   /** Read only to tell a 429 apart. */
   error?: unknown;
+  /** Overrides the page-strip geometry when embedded in a panel. */
+  className?: string;
 }) {
   const rateLimited = error instanceof ApiError && error.status === 429;
 
   return (
-    <div role="alert" className={STRIP_CONTAINER}>
+    <div role="alert" className={cn(STRIP_CONTAINER, className)}>
       <p className="text-sm text-danger">
         {rateLimited
           ? "Trop de requêtes envoyées trop vite. Patientez un instant avant de réessayer."

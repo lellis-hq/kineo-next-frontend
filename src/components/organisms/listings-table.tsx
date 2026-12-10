@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { forwardRef, useImperativeHandle, useRef } from "react";
+import { forwardRef, useImperativeHandle, useRef, useState } from "react";
 import { Badge } from "@/components/atoms/badge";
 import { ListingMapButton } from "@/components/molecules/listing-map-button";
 import {
@@ -54,6 +54,8 @@ export const ListingsTable = forwardRef<
 ) {
   const tableRef = useRef<HTMLTableElement>(null);
   const router = useRouter();
+  // Roving tab stop: only one row is in the tab order, arrows move it.
+  const [focusedId, setFocusedId] = useState<string | null>(null);
 
   useImperativeHandle(
     ref,
@@ -89,7 +91,7 @@ export const ListingsTable = forwardRef<
      */
     <div
       className={cn(
-        "table-flush hidden min-h-0 overflow-auto border-b border-border @md:block",
+        "table-flush hidden min-h-0 overflow-auto @md:block",
         className,
       )}
     >
@@ -131,8 +133,43 @@ export const ListingsTable = forwardRef<
                 data-listing-id={listing.id}
                 data-selected={selected ? "" : undefined}
                 style={rowEnterStyle(index)}
+                tabIndex={
+                  focusedId === null
+                    ? index === 0
+                      ? 0
+                      : -1
+                    : focusedId === listing.id
+                      ? 0
+                      : -1
+                }
+                onFocus={() => {
+                  setFocusedId(listing.id);
+                  onHoveredChange?.(listing.id);
+                }}
+                onBlur={() => onHoveredChange?.(null)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    router.push(`/listings/${listing.id}`);
+                    return;
+                  }
+                  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") {
+                    return;
+                  }
+                  event.preventDefault();
+                  const next =
+                    listings[index + (event.key === "ArrowDown" ? 1 : -1)];
+                  if (!next) return;
+                  // Focusing the next row triggers its own onFocus.
+                  event.currentTarget
+                    .closest("tbody")
+                    ?.querySelector<HTMLElement>(
+                      `tr[data-listing-id="${CSS.escape(next.id)}"]`,
+                    )
+                    ?.focus();
+                }}
                 className={cn(
-                  "row-enter cursor-pointer",
+                  "row-enter cursor-pointer focus-visible:outline-offset-[-2px]",
                   selected && "is-selected",
                   spotlightClass(spotlight, listing.id),
                 )}
