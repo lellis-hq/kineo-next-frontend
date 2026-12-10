@@ -1,8 +1,6 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { PlusIcon, ZapIcon } from "@/components/atoms/icons";
-import { SelectPill } from "@/components/atoms/select-pill";
 import { Skeleton } from "@/components/atoms/skeleton";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { InlineAlert } from "@/components/molecules/inline-alert";
@@ -10,6 +8,10 @@ import { CandidateDrawer } from "@/components/organisms/candidate-drawer";
 import type { ListingAction } from "@/components/organisms/listing-actions";
 import { ListingFormDrawer } from "@/components/organisms/listing-form-drawer";
 import { ListingInspector } from "@/components/organisms/listing-inspector";
+import {
+  type MyListingsFilters,
+  MyListingsHeader,
+} from "@/components/organisms/my-listings-header";
 import { MyListingsRail } from "@/components/organisms/my-listings-rail";
 import { errorMessage } from "@/lib/api-errors";
 import { plural } from "@/lib/format";
@@ -22,11 +24,8 @@ import {
   ACTION_SUCCESS,
   deleteListing,
   type ListingStatusCounts,
-  type ListingsFilter,
   listingFilterBuckets,
   type MyListing,
-  PILOTAGE_SORT_OPTIONS,
-  type PilotageSortKey,
   publishListing,
   recruitingCount,
 } from "@/lib/listings";
@@ -41,12 +40,7 @@ type FormMode =
 export interface MyListingsViewProps {
   listings: MyListing[];
   counts: ListingStatusCounts;
-  filters: {
-    current: ListingsFilter;
-    urgentOnly: boolean;
-    onChange: (filter: ListingsFilter) => void;
-    onUrgentToggle: () => void;
-  };
+  filters: MyListingsFilters;
   pagination: {
     page: number;
     total: number;
@@ -194,74 +188,14 @@ export function MyListingsView({
 
   return (
     <div className={`${SITE_SHELL} flex flex-col gap-6 py-4 lg:py-6`}>
-      <header className="flex flex-col gap-4 border-b border-border pb-4">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div className="flex flex-col gap-1">
-            <h1 className="text-balance text-display-sm sm:text-display">
-              Mes annonces
-            </h1>
-            <p className="text-sm text-muted">{subtitle}</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => void openForm({ kind: "create" })}
-            className="inline-flex w-fit items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
-          >
-            <PlusIcon aria-hidden="true" className="size-4" />
-            Nouvelle annonce
-          </button>
-        </div>
-
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
-            {buckets.map((bucket) => {
-              const active = filters.current === bucket.id;
-              return (
-                <button
-                  key={bucket.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => filters.onChange(bucket.id)}
-                  className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                    active
-                      ? "bg-primary text-primary-foreground"
-                      : "border border-border bg-surface-2 text-muted hover:text-foreground"
-                  }`}
-                >
-                  {bucket.label} ({bucket.count})
-                </button>
-              );
-            })}
-
-            <button
-              type="button"
-              aria-pressed={filters.urgentOnly}
-              onClick={filters.onUrgentToggle}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                filters.urgentOnly
-                  ? "bg-primary text-primary-foreground"
-                  : "border border-border bg-surface-2 text-muted hover:text-foreground"
-              }`}
-            >
-              <ZapIcon
-                aria-hidden="true"
-                className={`size-3.5 ${filters.urgentOnly ? "" : "text-warning"}`}
-              />
-              Urgentes
-            </button>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-2">
-            <SelectPill
-              label="Tri :"
-              ariaLabel="Trier les annonces"
-              value={sortKey}
-              onChange={(next) => setSortKey(next as PilotageSortKey)}
-              options={PILOTAGE_SORT_OPTIONS}
-            />
-          </div>
-        </div>
-      </header>
+      <MyListingsHeader
+        subtitle={subtitle}
+        buckets={buckets}
+        filters={filters}
+        sortKey={sortKey}
+        onSortChange={setSortKey}
+        onCreate={() => void openForm({ kind: "create" })}
+      />
 
       {counts.total === 0 ? (
         <EmptyState
