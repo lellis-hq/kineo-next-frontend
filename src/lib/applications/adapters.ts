@@ -9,6 +9,7 @@ import type {
   ApiApplicationStatusCounts,
   ApplicationAction,
   ApplicationDecisionSource,
+  ApplicationRejectionBucket,
   ApplicationStatus,
 } from "../types/api";
 import type { BadgeTone } from "../ui-tokens";
@@ -39,6 +40,8 @@ export interface ApplicationStatusHint {
   status: ApplicationStatus;
   decisionSource: ApplicationDecisionSource | null;
   rejectionReason?: string;
+  /** Which situation a rejection is; the backend classifies it. */
+  rejectionBucket?: ApplicationRejectionBucket | null;
 }
 
 /**
@@ -107,12 +110,26 @@ export function decisionSummary(entry: ApplicationStatusHint): string {
       : "Aucun motif n'a été communiqué par le cabinet.";
   }
 
+  if (entry.status === "REJECTED") {
+    if (entry.rejectionBucket === "POSTING_ENDED") {
+      return "L'annonce a été clôturée ou annulée par le cabinet. Votre candidature n'a pas abouti pour cette raison.";
+    }
+    if (entry.rejectionBucket === "PASSED_OVER") {
+      return "Un autre candidat a été retenu pour cette annonce.";
+    }
+  }
+
   const base = DECISION_SUMMARIES[entry.decisionSource].summary;
   const decidedByPractice =
     entry.decisionSource === "PRACTICE_REJECTED" ||
     entry.decisionSource === "PRACTICE_ACCEPTED";
+  // The platform's reasons are internal English sentences, never shown to the
+  // applicant: the bucket above already turned them into French.
+  const platformReason =
+    entry.rejectionBucket === "POSTING_ENDED" ||
+    entry.rejectionBucket === "PASSED_OVER";
 
-  if (decidedByPractice && entry.rejectionReason) {
+  if (decidedByPractice && entry.rejectionReason && !platformReason) {
     return `${base} Son motif : « ${entry.rejectionReason} »`;
   }
 
