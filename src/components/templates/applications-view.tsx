@@ -3,13 +3,11 @@
 import { useMemo, useState } from "react";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { Pagination } from "@/components/molecules/pagination";
+import { ApplicationList } from "@/components/organisms/application-list";
+import { ApplicationListRow } from "@/components/organisms/application-list-row";
 import { ApplicationsGroups } from "@/components/organisms/applications-groups";
-import {
-  ApplicationList,
-  ApplicationListRow,
-  PositiveApplicationCard,
-} from "@/components/organisms/applications-sections";
 import { ApplicationsToolbar } from "@/components/organisms/applications-toolbar";
+import { PositiveApplicationCard } from "@/components/organisms/positive-application-card";
 import {
   type ApplicationsData,
   type ApplicationsFilter,

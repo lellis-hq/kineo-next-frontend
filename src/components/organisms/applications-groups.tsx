@@ -2,11 +2,9 @@
 
 import { useState } from "react";
 import { ChevronDownIcon } from "@/components/atoms/icons";
-import {
-  ApplicationList,
-  ApplicationListRow,
-  PositiveApplicationCard,
-} from "@/components/organisms/applications-sections";
+import { ApplicationList } from "@/components/organisms/application-list";
+import { ApplicationListRow } from "@/components/organisms/application-list-row";
+import { PositiveApplicationCard } from "@/components/organisms/positive-application-card";
 import {
   type ApplicationEntry,
   type ApplicationsData,
