@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CandidateRejectReasonForm } from "@/components/molecules/candidate-reject-form";
 import { ConfirmDialog } from "@/components/molecules/confirm-dialog";
 import { PendingButton } from "@/components/molecules/pending-button";
 import { cn } from "@/lib/cn";
@@ -50,7 +51,6 @@ export function CandidateDecisionPanel({
     canCancelPlacement,
   } = candidateActionFlags(application);
   const [rejecting, setRejecting] = useState(false);
-  const [reason, setReason] = useState("");
   const [confirming, setConfirming] = useState<
     "accept" | "cancelPlacement" | null
   >(null);
@@ -63,42 +63,12 @@ export function CandidateDecisionPanel({
       {deciding && (rejecting || hasDecisionActions) && (
         <div className="border-t border-border pt-3">
           {rejecting ? (
-            <div className="flex flex-col gap-2">
-              <span className="text-xs text-muted">
-                Motif du refus (facultatif, partagé avec le candidat)
-              </span>
-              <textarea
-                value={reason}
-                onChange={(event) => setReason(event.target.value)}
-                rows={2}
-                maxLength={500}
-                aria-label="Motif du refus"
-                placeholder="Ex. : profil déjà pourvu sur cette période."
-                className="field-input resize-none text-sm"
-              />
-              <div className="flex flex-wrap items-center justify-end gap-2">
-                <PendingButton
-                  variant="ghost"
-                  pending={false}
-                  disabled={busy}
-                  idleLabel="Annuler"
-                  className="px-3.5 py-1.5 text-xs"
-                  onClick={() => {
-                    setRejecting(false);
-                    setReason("");
-                  }}
-                />
-                <PendingButton
-                  variant="danger"
-                  pending={pendingAction === "reject"}
-                  disabled={busy}
-                  idleLabel="Confirmer le refus"
-                  pendingLabel="Refus…"
-                  className="px-4 py-1.5 text-xs"
-                  onClick={() => onReject(reason.trim() || undefined)}
-                />
-              </div>
-            </div>
+            <CandidateRejectReasonForm
+              busy={busy}
+              pending={pendingAction === "reject"}
+              onCancel={() => setRejecting(false)}
+              onConfirm={onReject}
+            />
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
