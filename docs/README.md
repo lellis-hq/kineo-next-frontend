@@ -31,6 +31,7 @@ This directory is a self-contained documentation set for the Kineo frontend. It 
 ## Guides
 
 - [Getting started](guides/getting-started.md) - prerequisites, environment variables, local backend services, and the command reference.
+- [Testing](guides/testing.md) - the four layers, the commands, and how the E2E suite finds a server.
 
 ## Reference
 

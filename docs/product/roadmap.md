@@ -20,8 +20,9 @@ The platform is evolving beyond the core user journey. The phases below are a ro
 
 ## Phase 3 - Reliability and scale
 
-- [ ] **CI.** `src/lib` has unit tests through `bun run test` with Bun's own runner, but there is no CI yet. The API client's error parsing and the GDPR erasure flow remain unverified; the adapters the browse feed depends on are covered.
-- [ ] **Component tests.** Screen logic outside `src/lib` is covered only by manual exercise, above all the map's WebGL lifecycle.
+- [x] **CI.** `.github/workflows/ci.yml` runs lint, typecheck, the coverage floor, the build, and Playwright when `E2E_BASE_URL` is configured.
+- [x] **Component tests.** happy-dom + React Testing Library cover the drawer, the candidate decision panel, the history, and the hooks.
+- [ ] **More component tests.** Screen logic outside `src/lib` is still mostly covered by manual exercise, above all the map's WebGL lifecycle.
 - [ ] **A generated API contract.** Derive response types from the OpenAPI document instead of transcribing them, so a backend field change surfaces as a type error.
 - [ ] **Web Vitals monitoring.** Instrument and report core performance metrics.
 - [ ] **Design-system consolidation.** Unify component naming and surface styles across pages.
