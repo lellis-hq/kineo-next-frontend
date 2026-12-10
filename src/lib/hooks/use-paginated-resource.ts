@@ -51,6 +51,9 @@ export function usePaginatedResource<T, V>({
   afterLoad.current = onLoaded;
   afterRestore.current = onRestored;
 
+  const loader = useRef(load);
+  loader.current = load;
+
   const defaultView = useRef(isDefaultView);
   defaultView.current = isDefaultView;
 
@@ -76,7 +79,8 @@ export function usePaginatedResource<T, V>({
       setError(null);
       setLoading(true);
 
-      load(target, { signal: controller.signal })
+      loader
+        .current(target, { signal: controller.signal })
         .then((loaded) => {
           if (isStale(mine)) return;
           settled();
@@ -95,7 +99,7 @@ export function usePaginatedResource<T, V>({
           setError(err);
         });
     },
-    [start, isStale, settled, load, router, cacheKey],
+    [start, isStale, settled, router, cacheKey],
   );
 
   const restore = useCallback(() => {
