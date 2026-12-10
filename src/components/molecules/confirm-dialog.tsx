@@ -27,6 +27,7 @@ export function ConfirmDialog({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const descriptionId = useId();
   const [container, setContainer] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -34,17 +35,14 @@ export function ConfirmDialog({
   }, []);
 
   useEffect(() => {
-    if (!container) return;
+    if (!open || !container) return;
     const dialog = ref.current;
-    if (!dialog) return;
-    if (open && !dialog.open) {
+    if (dialog && !dialog.open) {
       dialog.showModal();
-    } else if (!open && dialog.open) {
-      dialog.close();
     }
   }, [open, container]);
 
-  if (!container) {
+  if (!open || !container) {
     return null;
   }
 
@@ -52,6 +50,7 @@ export function ConfirmDialog({
     <dialog
       ref={ref}
       aria-labelledby={titleId}
+      aria-describedby={descriptionId}
       onCancel={(event) => {
         event.preventDefault();
         onCancel();
@@ -63,7 +62,9 @@ export function ConfirmDialog({
           <h2 id={titleId} className="text-title-lg">
             {title}
           </h2>
-          <p className="text-sm leading-relaxed text-muted">{description}</p>
+          <p id={descriptionId} className="text-sm leading-relaxed text-muted">
+            {description}
+          </p>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
           <Button variant="ghost" onClick={onCancel} disabled={pending}>

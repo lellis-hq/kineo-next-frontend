@@ -159,30 +159,36 @@ export function CandidateDecisionPanel({
       )}
 
       <ConfirmDialog
-        open={confirming === "accept"}
-        title="Accepter ce candidat ?"
-        description="L'annonce sera marquée comme pourvue et les autres candidatures en cours seront automatiquement refusées. Vous pourrez annuler cette acceptation depuis le dossier tant que l'annonce le permet."
-        confirmLabel="Accepter le candidat"
-        pendingLabel="Acceptation…"
-        pending={pendingAction === "accept"}
+        open={confirming !== null}
+        title={
+          confirming === "cancelPlacement"
+            ? "Annuler l'acceptation ?"
+            : "Accepter ce candidat ?"
+        }
+        description={
+          confirming === "cancelPlacement"
+            ? "Le candidat ne sera plus considéré comme retenu. L'annonce repassera en cours et les candidatures refusées automatiquement pourront être réactivées."
+            : "L'annonce sera marquée comme pourvue et les autres candidatures en cours seront automatiquement refusées. Vous pourrez annuler cette acceptation depuis le dossier tant que l'annonce le permet."
+        }
+        confirmLabel={
+          confirming === "cancelPlacement"
+            ? "Annuler l'acceptation"
+            : "Accepter le candidat"
+        }
+        pendingLabel={
+          confirming === "cancelPlacement" ? "Annulation…" : "Acceptation…"
+        }
+        pending={
+          confirming === "cancelPlacement"
+            ? pendingAction === "cancelPlacement"
+            : pendingAction === "accept"
+        }
+        tone={confirming === "cancelPlacement" ? "danger" : "primary"}
         onConfirm={() => {
+          const action = confirming;
           setConfirming(null);
-          onAccept();
-        }}
-        onCancel={() => setConfirming(null)}
-      />
-
-      <ConfirmDialog
-        open={confirming === "cancelPlacement"}
-        title="Annuler l'acceptation ?"
-        description="Le candidat ne sera plus considéré comme retenu. L'annonce repassera en cours et les candidatures refusées automatiquement pourront être réactivées."
-        confirmLabel="Annuler l'acceptation"
-        pendingLabel="Annulation…"
-        pending={pendingAction === "cancelPlacement"}
-        tone="danger"
-        onConfirm={() => {
-          setConfirming(null);
-          onCancelPlacement();
+          if (action === "cancelPlacement") onCancelPlacement();
+          else if (action === "accept") onAccept();
         }}
         onCancel={() => setConfirming(null)}
       />
