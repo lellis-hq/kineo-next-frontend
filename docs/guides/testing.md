@@ -12,7 +12,7 @@ Four layers, each with one tool:
 
 ## Unit and component
 
-`bun run test` runs every `*.spec.ts(x)` under `src`, each file isolated (`--isolate`) so a `mock.module()` in one spec cannot leak into the next. The DOM comes from `happydom.ts` and the matchers from `test-setup.ts`, both preloaded through `bunfig.toml`.
+`bun run test` runs every `*.spec.ts(x)` under `src`, each file isolated (`--isolate`) so a `mock.module()` in one spec cannot leak into the next. Use the script rather than a bare `bun test`: without isolation, a mocked module stays mocked for the files that follow. The DOM comes from `happydom.ts` and the matchers from `test-setup.ts`, both preloaded through `bunfig.toml`.
 
 Component tests live beside their component (`*.spec.tsx`). Hooks are tested with `renderHook`; `next/navigation` is replaced through `test-mocks/next-navigation.ts` because the App Router runtime does not run in a DOM test.
 
