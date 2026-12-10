@@ -11,7 +11,11 @@
     "format": "biome format --write",
     "knip": "knip",
     "api:types": "openapi-typescript ${BACKEND_URL:-http://localhost:3000}/api-json -o src/lib/types/api.gen.ts",
-    "test": "bun test src"
+    "test": "bun test src --isolate",
+    "test:watch": "bun test src --isolate --watch",
+    "test:coverage": "bun run scripts/coverage-gate.ts",
+    "e2e": "playwright test",
+    "e2e:ui": "playwright test --ui"
   },
   "dependencies": {
     "better-auth": "^1.7.6",
@@ -24,9 +28,12 @@
   "devDependencies": {
     "@biomejs/biome": "2.4.2",
     "@happy-dom/global-registrator": "^21.0.4",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4.3.3",
+    "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
     "@types/bun": "^1.4.2",
     "@types/node": "^20.19.43",
     "@types/react": "^19.3.0",
