@@ -54,7 +54,10 @@ export function ApplicationMessage({
 
   if (editing) {
     return (
-      <section aria-label="Votre message" className="flex flex-col gap-4">
+      <section
+        aria-label="Votre message"
+        className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-7"
+      >
         <h2 className="text-headline-md">Votre message</h2>
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
           <CountedTextarea
@@ -85,7 +88,10 @@ export function ApplicationMessage({
   }
 
   return (
-    <section aria-label="Votre message" className="flex flex-col gap-4">
+    <section
+      aria-label="Votre message"
+      className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-7"
+    >
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-headline-md">Votre message</h2>
         {canEdit && (
@@ -101,7 +107,7 @@ export function ApplicationMessage({
       </div>
 
       {message ? (
-        <blockquote className="border-l-2 border-primary/50 pl-5 text-sm leading-relaxed whitespace-pre-line text-foreground">
+        <blockquote className="rounded-lg bg-surface-2 p-4 text-sm leading-relaxed whitespace-pre-line text-foreground">
           {message}
         </blockquote>
       ) : (

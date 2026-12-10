@@ -76,7 +76,7 @@ export function ApplicationListRow({
   return (
     <Link
       href={`/applications/${application.id}`}
-      className="group grid grid-cols-1 items-center gap-3 rounded-control px-2 py-5 transition-colors hover:bg-surface-2/60 focus-visible:outline-offset-[-2px] md:grid-cols-12"
+      className="group grid grid-cols-1 items-center gap-3 rounded-lg bg-surface-2 px-5 py-4 transition-colors hover:bg-surface-3 focus-visible:outline-offset-[-2px] md:grid-cols-12"
     >
       <div className="flex min-w-0 flex-col gap-1 md:col-span-5">
         <span className="truncate text-title-md text-foreground">

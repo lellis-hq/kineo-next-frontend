@@ -82,7 +82,7 @@ export function ApplicationWithdraw({
           />
         </form>
       ) : (
-        <div className="flex flex-col gap-4 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 flex-col gap-1">
             <h2 className="text-sm font-medium text-foreground">
               Vous n'êtes plus disponible ?
