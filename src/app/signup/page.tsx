@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LoadingState } from "@/components/molecules/loading-state";
 import { SignUpContainer } from "@/components/templates/signup-container";
 import { EMAIL_MAX_LENGTH } from "@/lib/auth-validation";
+
+export const metadata: Metadata = {
+  title: "Créer un compte — Kineo",
+  description:
+    "Créez votre compte Kineo pour publier des annonces de remplacement ou candidater.",
+};
 
 /**
  * `?email=` arrives from the landing page's plain GET form. Read behind a
