@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { Skeleton } from "@/components/atoms/skeleton";
+import { ConfirmDialog } from "@/components/molecules/confirm-dialog";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { InlineAlert } from "@/components/molecules/inline-alert";
 import { CandidateDrawer } from "@/components/organisms/candidate-drawer";
@@ -93,6 +94,7 @@ export function MyListingsView({
   const [formMode, setFormMode] = useState<FormMode>(null);
   const [practices, setPractices] = useState<MyPractice[]>([]);
   const [lifecyclePending, setLifecyclePending] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   const {
     photos,
@@ -165,7 +167,6 @@ export function MyListingsView({
 
   const handleDelete = useCallback(async () => {
     if (!selectedListing) return;
-    if (!window.confirm("Supprimer définitivement ce brouillon ?")) return;
     setLifecyclePending(true);
     setLifecycleError(null);
     try {
@@ -267,7 +268,7 @@ export function MyListingsView({
                       listing: selectedListing,
                     }),
                   onPublish: () => void handlePublish(),
-                  onDelete: () => void handleDelete(),
+                  onDelete: () => setConfirmingDelete(true),
                   onCloseListing: () =>
                     listingAction.run(
                       selectedListing.id,
@@ -350,6 +351,21 @@ export function MyListingsView({
           onCancelPlacement={() => cancelPlacement(drawerApplication)}
         />
       )}
+
+      <ConfirmDialog
+        open={confirmingDelete}
+        title="Supprimer ce brouillon ?"
+        description="Cette annonce sera définitivement supprimée. Cette action est irréversible."
+        confirmLabel="Supprimer le brouillon"
+        pendingLabel="Suppression…"
+        pending={lifecyclePending}
+        tone="danger"
+        onConfirm={() => {
+          setConfirmingDelete(false);
+          void handleDelete();
+        }}
+        onCancel={() => setConfirmingDelete(false)}
+      />
     </div>
   );
 }
