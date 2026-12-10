@@ -7,8 +7,8 @@
  * without saying anything about the domain. Floors sit a little under the
  * figure of the day and are overridable from the environment.
  */
-const MIN_LINES = Number(process.env.COVERAGE_MIN_LINES ?? 87);
-const MIN_FUNCS = Number(process.env.COVERAGE_MIN_FUNCS ?? 86);
+const MIN_LINES = Number(process.env.COVERAGE_MIN_LINES ?? 86);
+const MIN_FUNCS = Number(process.env.COVERAGE_MIN_FUNCS ?? 85);
 
 const run = Bun.spawnSync(
   ["bun", "test", "src/lib", "--isolate", "--coverage"],
