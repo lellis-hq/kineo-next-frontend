@@ -40,7 +40,16 @@ export function CandidateRow({
 
   return (
     <article
-      onClick={onOpenDossier}
+      onClick={(event) => {
+        if (
+          (event.target as HTMLElement).closest(
+            "button, a, input, textarea, select, label",
+          )
+        ) {
+          return;
+        }
+        onOpenDossier();
+      }}
       onKeyDown={(event) => {
         if (event.target !== event.currentTarget) return;
         if (event.key === "Enter" || event.key === " ") {
