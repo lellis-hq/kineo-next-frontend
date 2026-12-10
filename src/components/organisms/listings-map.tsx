@@ -107,7 +107,7 @@ export const ListingsMap = forwardRef<ListingsMapHandle, ListingsMapProps>(
     return (
       <div
         className={cn(
-          "relative size-full overflow-hidden rounded-card",
+          "relative size-full overflow-hidden rounded-card border border-border",
           className,
         )}
         // `application`: the markers inside are focusable controls.
@@ -134,7 +134,7 @@ export const ListingsMap = forwardRef<ListingsMapHandle, ListingsMapProps>(
             // A page with no geocoded practice has nothing to frame.
             disabled={pagePoints.length === 0}
             onClick={() => map.framePlaces(pagePoints)}
-            className="grid size-9 cursor-pointer place-items-center rounded-full bg-map-card text-map-ink shadow-map-control transition-colors hover:bg-map-card disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
+            className="grid size-9 cursor-pointer place-items-center rounded-full border border-map-line bg-map-card text-map-ink shadow-map-control transition-colors hover:bg-map-card disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
           >
             <CrosshairIcon className="size-4" />
           </button>
@@ -143,25 +143,47 @@ export const ListingsMap = forwardRef<ListingsMapHandle, ListingsMapProps>(
         </div>
 
         {/* The canvas says nothing to a screen reader; these counts do. */}
-        <output
-          aria-live="polite"
-          className="pointer-events-none absolute bottom-3 left-3 flex flex-col items-start gap-1.5"
-        >
-          {unlocated > 0 && (
-            <p className="rounded-full bg-map-card px-3 py-1.5 text-2xs text-map-ink shadow-map-soft">
-              {unlocated} annonce{plural(unlocated)} sans coordonnées, visible
-              {plural(unlocated)} dans la liste seulement
-            </p>
-          )}
+        <div className="pointer-events-none absolute bottom-3 left-3 flex flex-col items-start gap-1.5">
+          <output
+            aria-live="polite"
+            className="flex flex-col items-start gap-1.5"
+          >
+            {unlocated > 0 && (
+              <p className="rounded-full border border-map-line bg-map-card px-3 py-1.5 text-2xs text-map-ink shadow-map-soft">
+                {unlocated} annonce{plural(unlocated)} sans coordonnées, visible
+                {plural(unlocated)} dans la liste seulement
+              </p>
+            )}
 
-          {/* `/places` keeps the practices with the most open listings. */}
-          {truncated && (
-            <p className="rounded-full bg-map-card px-3 py-1.5 text-2xs text-map-ink shadow-map-soft">
-              {places.length} cabinets sur {totalPlaces} représentés — les plus
-              actives
+            {/* `/places` keeps the practices with the most open listings. */}
+            {truncated && (
+              <p className="rounded-full border border-map-line bg-map-card px-3 py-1.5 text-2xs text-map-ink shadow-map-soft">
+                {places.length} cabinets sur {totalPlaces} représentés — les
+                plus actives
+              </p>
+            )}
+          </output>
+
+          {/* Only when a group exists: a lone dot needs no key. */}
+          {places.some((place) => place.count > 1) && (
+            <p className="inline-flex items-center gap-3 rounded-full border border-map-line bg-map-card px-3 py-1.5 text-2xs text-map-ink shadow-map-soft">
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className="size-2 rounded-full bg-background"
+                />
+                Annonce
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className="size-4 rounded-full bg-background ring-2 ring-primary"
+                />
+                Groupe
+              </span>
             </p>
           )}
-        </output>
+        </div>
       </div>
     );
   },
@@ -191,7 +213,7 @@ function FullscreenToggle({
       type="button"
       aria-label="Plein écran"
       aria-pressed={fullscreen}
-      className="grid size-9 cursor-pointer place-items-center rounded-full bg-map-card text-map-ink shadow-map-control transition-colors hover:bg-map-card"
+      className="grid size-9 cursor-pointer place-items-center rounded-full border border-map-line bg-map-card text-map-ink shadow-map-control transition-colors hover:bg-map-card"
       onClick={() => {
         const node = containerRef.current?.parentElement;
         if (!node) return;
